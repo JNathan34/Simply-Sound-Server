@@ -16,7 +16,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
-from downtify.auth import access, browser_login, chat, dj, recovery, social
+from downtify.auth import access, browser_login, chat, dj, listening, recovery, social
 from downtify.auth.core import (
     SESSION_COOKIE,
     SESSION_TTL,
@@ -114,6 +114,15 @@ def message_media(request: Request, key: int):
             'Content-Disposition': 'attachment',
         },
     )
+
+
+@router.post('/api/puffdeck/account')
+def sound_account(
+    request: Request, response: Response, cmd: listening.AccountRequest
+):
+    response.headers['Cache-Control'] = 'private, no-store'
+    uid = _listener(request).user_id
+    return listening.command(_store().users.db, app_state.state, uid, cmd)
 
 
 @router.post('/api/puffdeck/dj')
@@ -993,6 +1002,7 @@ async def _new_device(
             'server_id': identity.server_id if identity else '',
             'name': identity.name if identity else '',
         },
+        'accountId': user['id'],
         'user': {'username': user['username'], 'role': user['role']},
     }
 

@@ -1750,3 +1750,65 @@ def test_own_account_details(client):
     assert _sign_in(client, 'another', 'test-account-password').status_code == 200
     assert client.get(url).json()['email'] == ''
     assert client.post(url, json=dict(email='next@example.org', password='test-account-password')).status_code == 400
+
+
+def test_account_playback_survives_device_change(client, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    store = app_state.state.auth
+    history = PlayHistory(tmp_path / 'history.db')
+    monkeypatch.setattr(app_state.state, 'play_history', history)
+    monkeypatch.setattr(app_state.state, 'discover', None)
+    songs = {'t1': dict(title='Song', artist='Artist', album='Record', duration=32)}
+    monkeypatch.setattr(app_state.state, 'library_sync', SimpleNamespace(row_for=songs.get))
+    for name in ('listener1', 'listener2'):
+        store.users.create(name, PASSWORD)
+    url = '/api/puffdeck/account'
+
+    def phone(name):
+        login = _sign_in_app(client, name).json()
+        uid = login['accountId']
+
+        def send(action='sync', status=200, **kw):
+            headers = {'Authorization': 'Bearer ' + login['token']}
+            body = {'action': action, 'accountId': uid, **kw}
+            r = client.post(url, headers=headers, json=body)
+            assert r.status_code == status, r.text[:100]
+            if status == 200:
+                assert 'no-store' in r.headers['cache-control']
+            return r.json()
+
+        return send
+
+    a, b = phone('listener1'), phone('listener2')
+    assert not a()['plays']
+    uid = a()['accountId']
+    assert client.post(url, json=dict(accountId=uid, action='sync')).status_code == 401
+    b(accountId=uid, status=403)
+    b('listen', accountId=uid, status=403, track='t1', play='abc')
+    a('listen', status=404, track='missing', play='missing')
+    for _ in range(2):
+        a('listen', track='t1', play='abc')
+    a('recent', key='album:1', value='{"title":"Record"}', time=5)
+    a('preferences', value='{"theme":"dark"}', time=5)
+    a('preferences', value='{}', time=1)
+    a('playback', value='{"index":2}', time=5)
+    history.record(uid, play_row(title='Web song', artist='Band'))
+    fresh = b()
+    assert fresh['total'] == 0 and not fresh['plays'] and not fresh['recent']
+    assert 'playback' not in fresh and 'preferences' not in fresh
+    again = phone('listener1')
+    result = again()
+    assert result['total'] == 2
+    assert result['plays'][0]['track'] == 't1'
+    assert result['plays'][0]['seconds'] == 32
+    assert result['plays'][1]['title'] == 'Web song'
+    assert not again(after=result['plays'][1]['id'])['plays']
+    assert result['preferences'] == '{"theme":"dark"}'
+    assert result['playback'] == '{"index":2}'
+    assert result['recent'] == ['{"title":"Record"}']
+    for i in range(500):
+        history.record(uid, play_row(title=str(i), artist='Band'))
+    page = again()
+    assert page['more'] and len(page['plays']) == 500
+    assert len(again(after=page['plays'][-1]['id'])['plays']) == 2

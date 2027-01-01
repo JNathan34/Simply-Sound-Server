@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from PIL import Image
 from pydantic import BaseModel, Field
 
-from downtify.auth import chat
+from downtify.auth import chat, listening
 from downtify.auth.banner import MAX_ENCODED, BannerCrop, animated_banner
 
 
@@ -116,6 +116,7 @@ class Social:
                 )""")
 
             chat.init(conn)
+            listening.init(conn)
 
     def command(self, uid, username, cmd):
         if cmd.action in {

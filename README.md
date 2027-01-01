@@ -46,6 +46,8 @@ With Android 0.10.43 or later, hosts invite accepted friends directly. Friends c
 
 A friend request shows your display name, username and thumbnail. Only accepted friends can open your full profile or send you songs. Profile photos, banners, bios, pinned song IDs, friendships and shared song IDs stay in the account database. Removing a friend clears the shared inbox between those accounts. The server never proxies audio through a room.
 
+Android 0.10.44 syncs counted plays, recent listening contexts, playback position and queue, and personal preferences through `POST /api/puffdeck/account`. The server checks the authenticated user on every request, including offline retries. The app keeps a per-account offline cache. A new account starts with empty history even on a shared music library. Older unlabelled offline reports are never assigned to the next person signing in.
+
 Android 0.10.16 adds three ordered song pins and an optional listening summary. Existing pinned songs stay first. Listeners always see their own totals. Sharing is off by default and only mutual friends can see shared totals. Songs and artists count distinct entries. Estimated listening time adds the full durations of counted plays, including repeats. No individual play history is shared.
 
 Route this path to Simply Sound Server along with the rest of the API. Remove any separate legacy companion proxy rule after backing up its SQLite file. The old companion database is separate and its friend links are not imported automatically.
