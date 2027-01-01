@@ -18,7 +18,7 @@
         </div>
       </div>
       <section class="entry-content">
-        <header v-if="page !== 'qr'">
+        <header v-if="page !== 'qr' && page !== 'pending'">
           <h1 class="text-display text-3xl font-bold tracking-tight">
             {{ recovering ? 'Reset password' : signup ? 'Sign up' : 'Welcome back' }}
           </h1>
@@ -27,12 +27,24 @@
               : verifying ? 'If ' + email.trim() + ' is linked to an account, a code is on its way. It expires in 10 minutes.'
               : 'Enter your email to get a six-digit reset code.' }}
           </p>
-          <p v-if="changed || sent" class="entry-copy" role="status">
-            {{ changed ? 'Password updated. Log in with your new password.'
-              : 'Request sent. You can log in once the server owner approves it.' }}
+          <p v-if="changed" class="entry-copy" role="status">
+            Password updated. Log in with your new password.
           </p>
         </header>
         <BrowserLogin v-if="page === 'qr'" @back="show('login')" />
+        <div v-else-if="page === 'pending'" class="flex flex-col gap-6">
+          <div class="pending-icon"><AppIcon name="clock" :size="32" /></div>
+          <div role="status">
+            <h1 class="text-display text-3xl font-bold tracking-tight">Pending approval</h1>
+            <p class="entry-copy">
+              Your request is waiting for the server owner’s approval.
+              Once approved, log in again to start listening.
+            </p>
+          </div>
+          <UiButton class="entry-action" variant="primary" size="lg" @click="show('login')">
+            Back to login
+          </UiButton>
+        </div>
         <form v-else-if="recovering" :key="page" class="flex flex-col gap-4" @submit.prevent="resetPassword(false)">
           <UiInput v-if="!verifying" v-model="email" label="Email address" type="email" autocomplete="email" />
           <template v-else>
@@ -171,7 +183,6 @@ let timer
 onUnmounted(() => clearInterval(timer))
 const signup = computed(() => page.value === 'signup')
 const email = ref('')
-const sent = ref(false)
 const username = ref('')
 const password = ref('')
 const busy = ref(false)
@@ -270,7 +281,6 @@ function show(next) {
   if ((next === 'forgot' || next === 'signup') && !email.value.includes('@')) email.value = ''
   page.value = next
   error.value = ''
-  sent.value = false
   password.value = ''
 }
 
@@ -285,8 +295,7 @@ async function submit() {
         email: email.value.trim(),
         password: password.value,
       })
-      show('login')
-      sent.value = true
+      show('pending')
     } catch (err) {
       if (err?.response?.status === 422) recheck()
       error.value = err?.response?.data?.detail || 'Could not send your request.'
@@ -297,7 +306,8 @@ async function submit() {
   }
   const result = await auth.signIn(email.value.trim().replace(/^@/, ''), password.value)
   if (result !== true) {
-    if (result === 'Wrong username or password')
+    if (result === 'pending_approval') show('pending')
+    else if (result === 'Wrong username or password')
       error.value = 'Check your email or username and password.'
     else if (result === 'tooMany') error.value = t('auth.tooMany')
     else error.value = String(result)
@@ -405,6 +415,15 @@ function startOidc() {
 .name-control.available { border-color: var(--positive); }
 .name-control.taken, .name-control.invalid { border-color: var(--color-danger); outline-color: color-mix(in srgb, var(--color-danger) 14%, transparent); }
 .positive, .entry-link { color: var(--positive); }
+.pending-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: var(--positive);
+  background: color-mix(in srgb, var(--positive) 12%, transparent);
+}
 .entry-link { cursor: pointer; font-weight: 700; padding-block: 8px; }
 .entry-link:hover { text-decoration: underline; }
 .password-field { position: relative; }

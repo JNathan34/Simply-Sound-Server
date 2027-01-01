@@ -31,7 +31,7 @@ from downtify.auth.core import (
     trusted_proxies_from_env,
 )
 from downtify.auth.oidc import clean_oidc_username
-from downtify.auth.users import MIN_PASSWORD_LENGTH, ROLE_ADMIN, UserError
+from downtify.auth.users import MIN_PASSWORD_LENGTH, ROLE_ADMIN, PendingApproval, UserError
 from downtify.core.server_identity import server_info
 from downtify.core.server_port import (
     MAX_PORT,
@@ -527,6 +527,13 @@ async def oidc_callback(request: Request) -> Response:
     return response
 
 
+async def _login_user(store, username, password):
+    try:
+        return await asyncio.to_thread(store.users.authenticate, username, password)
+    except PendingApproval as exc:
+        raise HTTPException(status_code=403, detail='pending_approval') from exc
+
+
 @router.post('/api/auth/login')
 async def login(request: Request, response: Response) -> dict[str, Any]:
     """Sign a browser in: ``{username, password}`` -> ``{signed_in,
@@ -551,9 +558,7 @@ async def login(request: Request, response: Response) -> dict[str, Any]:
     payload = await _json(request)
     username = str(payload.get('username') or '').strip()[:254]
     password = str(payload.get('password') or '')
-    user = await asyncio.to_thread(
-        store.users.authenticate, username, password
-    )
+    user = await _login_user(store, username, password)
     log = app_state.state.activity
     if user is None:
         app_state.state.login_limiter.fail(ip)
@@ -951,9 +956,7 @@ async def sign_in_device(request: Request) -> dict[str, Any]:
     payload = await _json(request)
     username = str(payload.get('username') or '').strip()[:254]
     password = str(payload.get('password') or '')
-    user = await asyncio.to_thread(
-        store.users.authenticate, username, password
-    )
+    user = await _login_user(store, username, password)
     log = app_state.state.activity
     client = clean_device_name(payload.get('device_name'))
     if user is None:

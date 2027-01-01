@@ -33,6 +33,7 @@ import json
 import re
 import secrets
 import threading
+import time
 from contextlib import AbstractContextManager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -78,6 +79,10 @@ PREFERENCES: dict[str, type] = {
 
 class UserError(ValueError):
     """A request about users that can't be done; the message says why."""
+
+
+class PendingApproval(Exception):
+    """The credentials match a live request, which cannot start a session."""
 
 
 def _b64(data: bytes) -> str:
@@ -381,19 +386,33 @@ class UserStore:
     def authenticate(
         self, username: str, password: str
     ) -> Optional[dict[str, Any]]:
-        """The user, when *username* and *password* match; else ``None``.
-        Takes as long either way."""
+        """Return an approved user or None. Raise PendingApproval only for
+        verified request credentials. Check exactly one password in all cases."""
 
+        identifier = str(username or '').strip()
+        pending = None
         with self._connect() as conn:
             row = conn.execute(
                 'SELECT * FROM users WHERE lower(username) = lower(?) OR id IN '
                 '(SELECT user_id FROM sound_profiles WHERE email = lower(?))',
-                (str(username or '').strip(), str(username or '').strip()),
+                (identifier, identifier),
             ).fetchone()
-        stored = row['password_hash'] if row else self._dummy_hash
-        ok = verify_password(str(password or ''), stored)
-        if row is None or not ok:
+            if row is None:
+                pending = conn.execute(
+                    'SELECT password_hash FROM sound_requests '
+                    'WHERE (name_key=? OR email=?) AND requested>=?',
+                    (
+                        identifier.lower(),
+                        identifier.lower(),
+                        int(time.time()) - 30 * 86400,
+                    ),
+                ).fetchone()
+        match = row or pending
+        stored = match['password_hash'] if match else self._dummy_hash
+        if not verify_password(str(password or ''), stored) or match is None:
             return None
+        if pending is not None:
+            raise PendingApproval
         return public_user(row)
 
     def record_login(self, user_id: int, ip: str) -> None:

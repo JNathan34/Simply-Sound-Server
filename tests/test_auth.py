@@ -1278,8 +1278,17 @@ def test_sound_signup_requires_approval(client, monkeypatch):
     )
     assert client.post('/api/auth/signup', json=payload).status_code == 202
     assert client.get('/api/users/requests').status_code == 401
-    assert _sign_in_app(client, 'radio').status_code == 401
-    assert _sign_in(client, 'radio@example.com', PASSWORD).status_code == 401
+    for response in (
+        _sign_in_app(client, 'RADIO'),
+        _sign_in_app(client, 'radio@example.com'),
+        _sign_in(client, 'radio', PASSWORD),
+        _sign_in(client, 'RADIO@example.com', PASSWORD),
+    ):
+        assert response.status_code == 403
+        assert response.json() == {'detail': 'pending_approval'}
+        assert 'set-cookie' not in response.headers
+    assert not client.get('/api/auth/status').json()['signed_in']
+    assert client.get('/api/queue').status_code == 401
     assert _sign_in(client).status_code == 200
     (item,) = client.get('/api/users/requests').json()
     assert set(item) == {'id', 'username', 'email', 'requested'}
@@ -1294,6 +1303,21 @@ def test_sound_signup_requires_approval(client, monkeypatch):
     assert _sign_in(client, 'radio@example.com', PASSWORD).status_code == 200
     assert client.get('/api/users/requests').status_code == 403
     assert client.post(url, json={}).status_code == 403
+
+
+def test_pending_login_requires_valid_credentials_and_unexpired_request(client, monkeypatch):
+    monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter())
+    monkeypatch.setattr(app_state.state, 'login_limiter', RateLimiter())
+    payload = dict(username='radio', email='radio@example.com', password=PASSWORD)
+    assert client.post('/api/auth/signup', json=payload).status_code == 202
+    for sign_in in (_sign_in, _sign_in_app):
+        wrong = sign_in(client, 'radio@example.com', 'wrong')
+        assert wrong.status_code == 401
+        assert wrong.json() == sign_in(client, 'unknown', 'wrong').json()
+    with app_state.state.auth.users.db.connect() as conn:
+        conn.execute('UPDATE sound_requests SET requested=0')
+    assert _sign_in(client, 'radio@example.com', PASSWORD).status_code == 401
+    assert _sign_in_app(client, 'radio').status_code == 401
 
 
 def test_sound_decline(client, monkeypatch):
