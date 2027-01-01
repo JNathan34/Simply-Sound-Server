@@ -3819,6 +3819,8 @@ export default {
       other: '{count} utilisateurs',
     },
     add: 'Ajouter un utilisateur',
+    email: 'Adresse e-mail (facultatif)',
+    emailHint: 'Pour se connecter et réinitialiser le mot de passe.',
     you: 'Vous',
     edit: 'Modifier {name}',
     delete: 'Supprimer {name}',

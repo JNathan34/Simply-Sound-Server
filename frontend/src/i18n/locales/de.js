@@ -3834,6 +3834,8 @@ export default {
       other: '{count} Benutzer',
     },
     add: 'Benutzer hinzufügen',
+    email: 'E-Mail-Adresse (optional)',
+    emailHint: 'Zur Anmeldung und zum Zurücksetzen des Passworts.',
     you: 'Du',
     edit: '{name} bearbeiten',
     delete: '{name} löschen',

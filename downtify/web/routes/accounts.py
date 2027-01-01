@@ -287,8 +287,7 @@ def list_users() -> list[dict[str, Any]]:
 
 @router.post('/api/users')
 async def create_user(request: Request) -> dict[str, Any]:
-    """Add an account: ``{username, password, role}`` (``admin`` or
-    ``user``, default ``user``)."""
+    """Add an account with an optional email for sign-in and recovery."""
 
     _accounts_on()
     payload = await _json(request)
@@ -298,6 +297,7 @@ async def create_user(request: Request) -> dict[str, Any]:
             payload.get('username'),
             payload.get('password'),
             str(payload.get('role') or ROLE_USER),
+            email=payload.get('email'),
         )
     except UserError as exc:
         raise _bad(exc) from exc

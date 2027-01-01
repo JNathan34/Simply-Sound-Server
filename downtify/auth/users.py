@@ -196,7 +196,6 @@ class UserStore:
         if self.db.dialect is Dialect.SQLITE:
             self._init_db()
         from downtify.auth.access import init_accounts  # noqa: PLC0415 - uses the helpers above
-
         from downtify.auth.social import Social  # noqa: PLC0415
 
         init_accounts(self)
@@ -528,21 +527,37 @@ class UserStore:
     # Changing
 
     def create(
-        self, username: Any, password: Any, role: str = ROLE_USER
+        self,
+        username: Any,
+        password: Any,
+        role: str = ROLE_USER,
+        *,
+        email: Any = None,
     ) -> dict[str, Any]:
+        from downtify.auth.access import link_email  # noqa: PLC0415 - imports UserError
+
         name = clean_username(username)
         secret = check_password_rules(password)
         if role not in ROLES:
             raise UserError('Unknown role')
+        if isinstance(email, str):
+            email = email.strip() or None
+        hashed = hash_password(secret)
         try:
-            with self._connect() as conn:
-                conn.execute(
+            with self.db.transaction(lock=True) as conn:
+                user_id = insert_returning_id(
+                    conn,
                     'INSERT INTO users (username, password_hash, role, '
                     'created_at) VALUES (?, ?, ?, ?)',
-                    (name, hash_password(secret), role, _now()),
+                    (name, hashed, role, _now()),
                 )
+                if email is not None:
+                    # Nested transactions share this connection. A rejected
+                    # address also rolls back the new username and password.
+                    link_email(self, user_id, email)
         except IntegrityError as exc:
             raise UserError('That username is taken') from exc
+        self._changed()
         return self.by_username(name) or {}
 
     def update(

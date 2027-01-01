@@ -3555,6 +3555,8 @@ export default {
       other: '{count} 位使用者',
     },
     add: '新增使用者',
+    email: '電子郵件地址（選填）',
+    emailHint: '用於登入及重設密碼。',
     you: '你',
     edit: '編輯 {name}',
     delete: '刪除 {name}',

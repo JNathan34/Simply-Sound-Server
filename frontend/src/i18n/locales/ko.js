@@ -3710,6 +3710,8 @@ export default {
       other: '사용자 {count}명',
     },
     add: '사용자 추가',
+    email: '이메일 주소 (선택 사항)',
+    emailHint: '로그인 및 비밀번호 재설정에 사용됩니다.',
     you: '나 (본인)',
     edit: '{name} 편집',
     delete: '{name} 삭제',

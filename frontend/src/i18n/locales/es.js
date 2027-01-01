@@ -3788,6 +3788,8 @@ export default {
       other: '{count} usuarios',
     },
     add: 'Añadir usuario',
+    email: 'Correo electrónico (opcional)',
+    emailHint: 'Para iniciar sesión y restablecer la contraseña.',
     you: 'Tú',
     edit: 'Editar {name}',
     delete: 'Eliminar {name}',

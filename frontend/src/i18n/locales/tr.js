@@ -3734,6 +3734,8 @@ export default {
       other: '{count} kullanıcı',
     },
     add: 'Kullanıcı ekle',
+    email: 'E-posta adresi (isteğe bağlı)',
+    emailHint: 'Oturum açmak ve şifreyi sıfırlamak için kullanılır.',
     you: 'Siz',
     edit: '{name} düzenle',
     delete: '{name} sil',

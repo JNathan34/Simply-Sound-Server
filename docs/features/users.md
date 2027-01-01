@@ -122,7 +122,7 @@ The rest of **General** — theme, language, showing lyrics in the player, album
 
 In **Settings → Users** an admin can:
 
-- **Add a user** — username (3 to 32 letters, digits, `.`, `-` or `_`), password (at least 8 characters) and role.
+- **Add a user** — username (3 to 32 letters, digits, `.`, `-` or `_`), password (at least 8 characters) and role. Optionally enter their email address for sign-in and password recovery. An address already linked to an account or awaiting approval is unavailable.
 - **Edit** a user — rename them, make them an admin or a user, or give them a new password (which signs them out of their browsers; their apps stay paired).
 - **Delete** a user — their apps are unpaired and their browsers signed out. Their files stay on disk (admins can still see them); their likes, playlists, podcast subscriptions, watches, suggestions history and traffic counters go with them.
 - **Sign out everyone** — every app of every user is unpaired and every browser signed out, yours too.

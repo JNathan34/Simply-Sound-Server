@@ -3504,6 +3504,8 @@ export default {
     hint: '可登录此服务器的用户。管理员可以更改全部内容，普通用户可以收听、搜索、下载及管理自己的账户。',
     count: { one: '{count} 位用户', other: '{count} 位用户' },
     add: '添加用户',
+    email: '电子邮箱（可选）',
+    emailHint: '用于登录和重置密码。',
     you: '你',
     edit: '编辑 {name}',
     delete: '删除 {name}',

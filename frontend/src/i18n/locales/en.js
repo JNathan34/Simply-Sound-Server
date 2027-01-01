@@ -3690,6 +3690,8 @@ export default {
       other: '{count} users',
     },
     add: 'Add user',
+    email: 'Email address (optional)',
+    emailHint: 'They can use this address to sign in and reset their password.',
     you: 'You',
     edit: 'Edit {name}',
     delete: 'Delete {name}',

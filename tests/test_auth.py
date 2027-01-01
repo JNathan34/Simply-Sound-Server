@@ -1195,6 +1195,43 @@ def test_session_cookie_survives_malformed_sibling_cookie() -> None:
     assert auth.session_cookie(scope) == 'valid_session_token'
 
 
+def test_admin_creates_user_with_sign_in_and_recovery_email(client, reset_mail):
+    assert _sign_in(client).status_code == 200
+    payload = dict(username='radio', email=' Radio@Example.COM ', password=PASSWORD)
+    created = client.post('/api/users', json=payload)
+    assert created.status_code == 200
+    assert 'email' not in created.json()
+    client.cookies.clear()
+    signed_in = _sign_in_app(client, 'RADIO@example.com').json()['user']
+    assert signed_in['username'] == created.json()['username'] == 'radio'
+    assert 'email' not in signed_in
+    assert _sign_in(client, 'radio@example.com', PASSWORD).status_code == 200
+    assert client.post('/api/users', json=payload).status_code == 403
+    client.cookies.clear()
+    reset = client.post(RESET + 'request', json={'email': 'radio@example.com'})
+    assert reset.status_code == 202
+    assert len(reset_mail) == 1
+    assert reset_mail[0][0] == 'radio@example.com'
+
+
+def test_rejected_admin_email_does_not_create_user(client, monkeypatch):
+    monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter())
+    pending = dict(username='pending', password=PASSWORD, email='wait@example.com')
+    assert client.post('/api/auth/signup', json=pending).status_code == 202
+    assert _sign_in(client).status_code == 200
+    taken = dict(username='taken', password=PASSWORD, email='used@example.com')
+    assert client.post('/api/users', json=taken).status_code == 200
+    payload = dict(username='retry', password=PASSWORD)
+    for email in ('bad', ['bad@example.com'], 'USED@example.com', ' Wait@example.com '):
+        result = client.post('/api/users', json=dict(payload, email=email))
+        assert result.status_code == 400
+        assert 'email' in result.json()['detail']
+        assert app_state.state.auth.users.by_username('retry') is None
+    assert client.post('/api/users', json=dict(payload, email=' ')).status_code == 200
+    client.cookies.clear()
+    assert _sign_in_app(client, 'retry').status_code == 200
+
+
 def test_sound_signup_requires_approval(client, monkeypatch):
     monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter())
     assert client.get('/api/server/info').json()['capabilities'][

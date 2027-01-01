@@ -3784,6 +3784,8 @@ export default {
       other: '{count} utenti',
     },
     add: 'Aggiungi utente',
+    email: 'Indirizzo email (facoltativo)',
+    emailHint: 'Per accedere e reimpostare la password.',
     you: 'Tu',
     edit: 'Modifica {name}',
     delete: 'Elimina {name}',

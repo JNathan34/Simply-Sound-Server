@@ -3772,6 +3772,8 @@ export default {
       other: '{count} felhasználó',
     },
     add: 'Felhasználó hozzáadása',
+    email: 'E-mail-cím (opcionális)',
+    emailHint: 'A bejelentkezéshez és a jelszó visszaállításához.',
     you: 'Te',
     edit: '{name} szerkesztése',
     delete: '{name} törlése',

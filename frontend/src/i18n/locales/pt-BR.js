@@ -3765,6 +3765,8 @@ export default {
       other: '{count} usuários',
     },
     add: 'Adicionar usuário',
+    email: 'Endereço de e-mail (opcional)',
+    emailHint: 'Para entrar e redefinir a senha.',
     you: 'Você',
     edit: 'Editar {name}',
     delete: 'Excluir {name}',

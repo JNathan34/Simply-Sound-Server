@@ -162,6 +162,14 @@
           autocomplete="off"
         />
         <UiInput
+          v-if="!editing.id"
+          v-model="editing.email"
+          type="email"
+          :label="t('users.email')"
+          :hint="t('users.emailHint')"
+          autocomplete="off"
+        />
+        <UiInput
           v-model="editing.password"
           type="password"
           :label="editing.id ? t('users.newPassword') : t('account.password')"
@@ -453,6 +461,7 @@ function openCreate() {
   editing.value = {
     id: 0,
     username: '',
+    email: '',
     password: '',
     role: 'user',
     quotaMode: MODE_DEFAULT,
@@ -504,6 +513,7 @@ async function submit() {
     } else {
       const res = await API.createUser({
         username: form.username.trim(),
+        email: form.email.trim() || undefined,
         password: form.password,
         role: form.role,
       })

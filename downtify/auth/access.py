@@ -35,7 +35,7 @@ def init_accounts(users):
 
 
 def clean_email(value):
-    email = str(value or '').strip().lower()
+    email = value.strip().lower() if isinstance(value, str) else ''
     if len(email) > 254 or not re.fullmatch(
         r'[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+', email
     ):
@@ -44,9 +44,9 @@ def clean_email(value):
 
 
 def link_email(users, user_id, value):
-    """Attach an address once, only after verifying an existing password."""
+    """Attach an address at creation or after verifying an existing password."""
     email = clean_email(value)
-    unavailable = 'Account already linked or email unavailable.'
+    unavailable = 'That email or account is already linked or awaiting approval.'
     try:
         with users.db.transaction(lock=True) as conn:
             if conn.execute(
