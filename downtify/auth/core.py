@@ -583,11 +583,17 @@ class AuthStore:
     # Web sessions
 
     def create_session(
-        self, user_id: int, ip: str = '', user_agent: str = ''
+        self, user_id: int, ip: str = '', user_agent: str = '', *, approved_by: str = ''
     ) -> str:
         token = secrets.token_urlsafe(32)
         now = _now()
-        with self._connect() as conn:
+        # A phone may have been revoked between approval and the browser's next poll.
+        with (self.db.transaction(lock=True) if approved_by else self._connect()) as conn:
+            if approved_by and not conn.execute(
+                'SELECT 1 FROM auth_devices WHERE id=? AND user_id=? AND revoked_at IS NULL',
+                (approved_by, user_id),
+            ).fetchone():
+                return ''
             conn.execute(
                 """INSERT INTO auth_sessions
                    (id_hash, created_at, expires_at, touched_at, ip,
@@ -1012,6 +1018,8 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_m('POST'), r'^/api/auth/pair$', PUBLIC),
         (_m('POST'), r'^/api/auth/token$', PUBLIC),
         (_m('POST'), r'^/api/auth/signup$', PUBLIC),
+        (_m('POST'), r'^/api/auth/browser/(start|poll)$', PUBLIC),
+        (_m('POST'), r'^/api/auth/browser/phone$', CLIENT),
         (_m('POST'), r'^/api/auth/password-reset/(request|confirm)$', PUBLIC),
         # The Doctor's AI helper: an assistant has no account; the
         # endpoint checks the helper's own key (downtify/doctor/ai.py).

@@ -1881,6 +1881,8 @@ export default {
   signOutEverywhere,
   listUsers,
   requestAccount,
+  startBrowserLogin: (zone) => API.post('/api/auth/browser/start', { zone }, { timeout: 10000 }),
+  pollBrowserLogin: (proof) => API.post('/api/auth/browser/poll', proof, { timeout: 10000 }),
   requestPasswordReset: (email) => API.post('/api/auth/password-reset/request', { email }),
   confirmPasswordReset: (email, code, password) =>
     API.post('/api/auth/password-reset/confirm', { email, code, password }),

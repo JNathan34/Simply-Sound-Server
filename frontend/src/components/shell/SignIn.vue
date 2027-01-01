@@ -1,7 +1,7 @@
 <template>
   <main class="sound-entry flex min-h-dvh items-center justify-center px-6 py-10 text-fg">
     <section class="flex w-full max-w-[360px] flex-col gap-6">
-      <header class="flex flex-col items-center text-center">
+      <header v-if="page !== 'qr'" class="flex flex-col items-center text-center">
         <AppLogo :size="120" class="entry-mark" />
         <h1 class="text-display mt-5 text-3xl font-bold tracking-tight">{{ recovering ? 'Reset password' : 'Simply Sound' }}</h1>
         <p v-if="recovering || changed" class="mt-2 text-sm text-muted" role="status">
@@ -15,7 +15,8 @@
             : 'Request sent. Log in once the server owner approves your account.' }}
         </p>
       </header>
-      <form v-if="recovering" class="flex flex-col gap-4" @submit.prevent="resetPassword(false)">
+      <BrowserLogin v-if="page === 'qr'" @back="show('login')" />
+      <form v-else-if="recovering" class="flex flex-col gap-4" @submit.prevent="resetPassword(false)">
         <UiInput v-if="!verifying" v-model="email" label="Email address" type="email" autocomplete="email" />
         <template v-else>
           <UiInput v-model="code" label="Six-digit code" inputmode="numeric" autocomplete="one-time-code" />
@@ -46,6 +47,14 @@
         </UiButton>
         <button v-if="signup || linking" type="button" class="cursor-pointer py-2 text-sm font-semibold" :disabled="busy" @click="show('login')">Back to login</button>
         <template v-else>
+          <button v-if="auth.status.value?.browser_login" type="button"
+            class="cursor-pointer flex items-center justify-center gap-2 rounded-full border border-line-3 py-3 text-sm font-semibold hover:bg-surface"
+            :disabled="busy" @click="show('qr')">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+              <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 13v4m-7 3h4m3-1v3"/>
+            </svg>
+            Log in with QR code
+          </button>
           <button v-if="auth.status.value?.password_reset" type="button"
             class="cursor-pointer self-center py-2 text-sm font-semibold" :disabled="busy" @click="show('forgot')">
             Forgot password?
@@ -104,6 +113,7 @@
 // model/auth.js).
 import { computed, onUnmounted, ref, watch } from 'vue'
 import AppLogo from '../ui/AppLogo.vue'
+import BrowserLogin from './BrowserLogin.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
 import UiModal from '../ui/UiModal.vue'

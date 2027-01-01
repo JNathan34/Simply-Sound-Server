@@ -16,7 +16,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
-from downtify.auth import access, chat, recovery, social
+from downtify.auth import access, browser_login, chat, recovery, social
 from downtify.auth.core import (
     SESSION_COOKIE,
     SESSION_TTL,
@@ -388,6 +388,7 @@ async def auth_status(request: Request) -> dict[str, Any]:
         'account_requests': requests_enabled()
         and not store.auth_disabled
         and getattr(app_state.state, 'local_login_enabled', True),
+        'browser_login': not store.auth_disabled and getattr(app_state.state, 'local_login_enabled', True),
         'password_reset': recovery.enabled() and not store.auth_disabled
         and getattr(app_state.state, 'local_login_enabled', True),
         'min_password_length': MIN_PASSWORD_LENGTH,
@@ -746,6 +747,60 @@ def _limit(request, limiter):
     if wait:
         raise _too_many(wait)
     limiter.fail(ip)
+
+
+_browser_starts = RateLimiter(limit=30, window=120)
+
+
+@router.post('/api/auth/browser/start')
+async def start_browser_login(request: Request, response: Response):
+    _require_accounts()
+    _limit(request, _browser_starts)
+    response.headers['Cache-Control'] = 'no-store'
+    data = await _json(request)
+    return browser_login.logins.start(request.headers, data.get('zone'))
+
+
+@router.post('/api/auth/browser/phone')
+async def answer_browser_login(request: Request, response: Response):
+    _require_accounts()
+    me = _me(request)
+    if me.kind != 'device' or not me.device_id:
+        raise HTTPException(403, 'Open Simply Sound on your phone.')
+    response.headers['Cache-Control'] = 'no-store'
+    data = await _json(request)
+    return browser_login.logins.phone(data.get('scan'), me, data.get('action'))
+
+
+@router.post('/api/auth/browser/poll')
+async def finish_browser_login(request: Request, response: Response):
+    _require_accounts()
+    response.headers['Cache-Control'] = 'no-store'
+    data = await _json(request)
+    state, item = browser_login.logins.exchange(
+        data.get('scan'), data.get('secret'), data.get('cancel') is True,
+    )
+    if item is not None:
+        store = _store()
+        ip = _ip(request)
+        if await asyncio.to_thread(store.session_user, session_cookie(request.scope)):
+            raise HTTPException(409, 'This browser is already signed in.')
+        token = await asyncio.to_thread(
+            store.create_session, item.user_id, ip, request.headers.get('user-agent', ''),
+            approved_by=item.device_id,
+        )
+        if not token:
+            raise HTTPException(410, 'Approval expired.')
+        await asyncio.to_thread(store.users.record_login, item.user_id, ip)
+        log = app_state.state.activity
+        if log is not None:
+            user = await asyncio.to_thread(store.users.get, item.user_id)
+            await asyncio.to_thread(
+                log.record, 'login', user_id=item.user_id, username=(user or {}).get('username', ''),
+                client=activity_service.client_label(request, None), ip=ip,
+            )
+        _set_session(response, request, token)
+    return {'state': state}
 
 
 _reset_send = RateLimiter(limit=10, window=900)

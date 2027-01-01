@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "uk.plexpoint.puffdeck",
+      "sha256_cert_fingerprints": [
+        "0F:A8:74:B3:8D:A5:60:8F:67:94:40:B9:0B:AB:E5:C6:28:1E:E7:B2:8B:45:33:5C:BC:88:05:1A:5B:1F:3F:C4"
+      ]
+    }
+  }
+]

@@ -59,3 +59,22 @@ after 10 minutes, five wrong guesses, a successful reset, or a restart.
 Wait a minute before requesting another code. Each address can receive three
 codes per hour. A successful reset signs out the account on all devices and
 sends a confirmation email. Neither email includes a password.
+
+### Log in with your phone
+
+On the web login screen, choose **Log in with QR code**. Scan with the phone
+camera, open Simply Sound on Android and check that the numbers match on both
+screens. Only approve a login you initiated on a device you control. Device,
+time zone and approximate country (when the proxy supplies it) are hints.
+No GPS permission is needed.
+
+Use the same server on both devices. The QR holds a single-use request ID
+that expires after two minutes. The browser keeps a separate secret in the
+open tab. Refreshing or closing the page discards that secret. The phone must
+already be signed in and its login must still be valid at redemption.
+
+The production Android app handles the PlexPoint sign-in link directly.
+For other hosts, keep the bundled `sign-in/phone.html` and `sign-in/open.js`
+available over HTTPS so the phone browser can offer **Open Simply Sound**.
+For a custom Android build and domain, update the Android App Link filter,
+link parser and `.well-known/assetlinks.json` package and signing fingerprint.

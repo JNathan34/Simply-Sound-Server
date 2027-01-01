@@ -1573,3 +1573,67 @@ def test_reset_off_without_sender(client, reset_mail, monkeypatch):
     assert not client.get('/api/auth/status').json()['password_reset']
     assert client.post(RESET + 'request', json={'email': ADDRESS}).status_code == 503
     assert not reset_mail
+
+
+def _browser_start(client):
+    reply = client.post('/api/auth/browser/start', json={'zone': 'Europe/London'},
+                        headers={'User-Agent': 'Windows Chrome/132', 'CF-IPCountry': 'GB'})
+    assert reply.status_code == 200
+    assert reply.headers['cache-control'] == 'no-store'
+    return reply.json()
+
+
+def _phone(client):
+    app_state.state.auth.users.create('listener', PASSWORD)
+    data = _sign_in_app(client, 'listener').json()
+    return {'Authorization': 'Bearer ' + data['token']}
+
+
+def test_browser_login_explicit_one_time_approval(client):
+    phone = _phone(client)
+    entry = _browser_start(client)
+    scan = {'scan': entry['scan']}
+    path = '/api/auth/browser/'
+    assert client.post(path+'phone', json={**scan,'action':'approve'}).status_code == 401
+    preview = client.post(path+'phone', json={**scan,'action':'preview'}, headers=phone).json()
+    assert preview['number'] == entry['number']
+    assert preview['device'] == 'Chrome on Windows'
+    assert preview['zone'] == 'Europe/London' and preview['country'] == 'GB'
+    assert 'secret' not in preview
+    assert client.post(path+'poll', json=entry).json()['state'] == 'waiting'
+    assert client.post(path+'phone', json={**scan,'action':'approve'}, headers=phone).json()['state'] == 'approved'
+    assert client.post(path+'phone', json={**scan,'action':'approve'}, headers=phone).status_code == 410
+    assert client.post(path+'poll', json=scan).status_code == 403
+    assert client.post(path+'poll', json={**scan,'secret':_browser_start(client)['secret']}).status_code == 403
+    assert not client.get('/api/auth/status').json()['signed_in']
+    reply = client.post(path+'poll', json=entry)
+    assert reply.json() == {'state': 'approved'}
+    assert 'httponly' in reply.headers['set-cookie'].lower()
+    assert client.get('/api/auth/status').json()['user']['username'] == 'listener'
+    assert client.post(path+'poll', json=entry).status_code == 410
+    assert client.post(path+'phone', json={'scan':_browser_start(client)['scan'],'action':'approve'}).status_code == 403
+
+
+def test_browser_login_deny_expire_cancel_revoke(client, monkeypatch):
+    from downtify.auth import browser_login
+    phone = _phone(client)
+    path = '/api/auth/browser/'
+    def answer(entry, action='approve'):
+        return client.post(path+'phone', json={'scan': entry['scan'], 'action':action}, headers=phone)
+    denied = _browser_start(client)
+    assert answer(denied, 'deny').status_code == 200
+    assert client.post(path+'poll', json=denied).json()['state'] == 'denied'
+    cancelled = _browser_start(client)
+    assert client.post(path+'poll', json={**cancelled,'cancel':True}).json()['state'] == 'cancelled'
+    assert answer(cancelled).status_code == 410
+    now = time.monotonic()
+    monkeypatch.setattr(browser_login,'time',SimpleNamespace(monotonic=lambda:now))
+    expired = _browser_start(client)
+    now += 121
+    assert answer(expired).status_code == 410
+    assert client.post(path+'poll', json=expired).status_code == 410
+    revoked = _browser_start(client)
+    assert answer(revoked).status_code == 200
+    app_state.state.auth.revoke_user(app_state.state.auth.users.authenticate('listener',PASSWORD)['id'])
+    assert client.post(path+'poll', json=revoked).status_code == 410
+    assert not client.get('/api/auth/status').json()['signed_in']
