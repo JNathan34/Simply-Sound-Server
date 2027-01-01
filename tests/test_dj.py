@@ -6,25 +6,31 @@ import pytest
 from fastapi import HTTPException
 
 from downtify.auth import dj
+from downtify.playlists import manual
 from downtify.services import batches
 
 
 def test_history_is_optional_and_only_uses_requester():
     class History:
-        def summary(self, uid, limit):
+        @staticmethod
+        def summary(uid, limit):
             assert uid == 2
             return dict(top_tracks=[{'title': 'Top'}], hours=['private'])
 
     cmd = dj.Mix(action='mix', tracks=['Local'], taste=['liked'])
     text = dj.prompt(cmd, History(), 2)
-    assert 'Top' in text and 'private' not in text and 'liked' in text
+    assert 'Top' in text
+    assert 'private' not in text
+    assert 'liked' in text
     cmd.personal = False
     text = dj.prompt(cmd, History(), 7)
-    assert 'Top' not in text and 'liked' not in text and 'Local' in text
+    assert 'Top' not in text
+    assert 'liked' not in text
+    assert 'Local' in text
 
 
 def test_choice_validation_and_source_limits():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='question'):
         dj.validate(
             dj.Mix(action='ask'),
             dict(question='Mood?', options=['a', 'a', 'b']),
@@ -59,10 +65,20 @@ def test_device_link_and_isolation(tmp_path, monkeypatch):
             await asyncio.sleep(0)
             return await self.account()
 
-        async def account(self):
+        @staticmethod
+        async def account():
             return 'example@example.test'
 
-        async def generate(self, prompt, schema, cwd):
+        @staticmethod
+        async def generate(prompt, schema, cwd):
+            if schema is dj.CHAT:
+                assert 'Late nights' in prompt
+                return dict(
+                    kind='answer',
+                    message='Try this.',
+                    options=[],
+                    songs=[dict(index=0)],
+                )
             assert schema is dj.PLAYLIST
             return dict(
                 title='Test', note='Mix', songs=[dict(index=0)], target=1
@@ -82,12 +98,20 @@ def test_device_link_and_isolation(tmp_path, monkeypatch):
         )
         with pytest.raises(HTTPException):
             await jobs.request(a, mix, None)
+        chat = dj.Mix(
+            action='chat',
+            turns=[dict(role='listener', text='Late nights')],
+            tracks=['Song'],
+        )
+        with pytest.raises(HTTPException):
+            await jobs.request(a, chat, None)
         state = await jobs.request(a, dj.Mix(action='connect'), None)
         assert state['busy']
         await asyncio.sleep(0)
         assert state['code'] == 'EXAMPLE'
         await asyncio.gather(*jobs.tasks.values())
-        assert state['connected'] and 'code' not in state
+        assert state['connected']
+        assert 'code' not in state
         for other in (b, c):
             assert await jobs.request(other, status, None) == {}
             with pytest.raises(HTTPException):
@@ -95,6 +119,11 @@ def test_device_link_and_isolation(tmp_path, monkeypatch):
         result = await jobs.request(a, mix, None)
         await asyncio.gather(*jobs.tasks.values())
         assert result['songs'] == [dict(index=0)]
+        result = await jobs.request(a, chat, None)
+        await asyncio.gather(*jobs.tasks.values())
+        assert result['message'] == 'Try this.'
+        assert result['songs'] == [dict(index=0)]
+        assert await jobs.request(b, status, None) == {}
         await jobs.request(a, dj.Mix(action='disconnect'), None)
         assert await jobs.request(a, status, None) == {}
         assert not list(tmp_path.iterdir())
@@ -105,7 +134,6 @@ def test_device_link_and_isolation(tmp_path, monkeypatch):
 def test_only_append_successful_downloads_in_order_to_own_playlist(
     monkeypatch,
 ):
-    from downtify.playlists import manual
 
     seen = []
     monkeypatch.setattr(
@@ -121,3 +149,57 @@ def test_only_append_successful_downloads_in_order_to_own_playlist(
     assert not batches._append_downloads('Test', 5, results)
     assert batches._append_downloads('Test', 4, results)
     assert seen == ['a.flac', 'b.flac']
+
+
+def test_chat_cards_choices_and_draft():
+    cmd = dj.Mix(
+        action='chat',
+        tracks=[str(i) for i in range(20)],
+        turns=[dict(role='listener', text='Why?', songs=['My reference'])],
+        personal=False,
+        taste=['Private'],
+        title='Night',
+        draft=['Artist — Track'],
+    )
+    prompt = dj.prompt(cmd, object(), 3)
+    assert 'My reference' in prompt
+    assert 'Artist — Track' in prompt
+    assert 'Private' not in prompt
+    result = dict(
+        kind='answer',
+        message='Try this.',
+        options=['One', 'Two', 'Two', '  ', 'Three', 'Four'],
+        songs=[
+            dict(index=-1, title='External', artist='Artist'),
+            dict(index=99),
+        ]
+        + [dict(index=i) for i in range(9)],
+    )
+    answer = dj.validate(cmd, result)
+    assert answer['options'] == ['One', 'Two', 'Three']
+    assert answer['songs'] == [dict(index=i) for i in range(6)]
+    assert not answer['title']
+    assert answer['target'] == 0
+    result.update(kind='mix', title='Night', target=9, options=[])
+    assert dj.validate(cmd, result) == dict(kind='source')
+    cmd.sourceChosen = True
+    assert len(dj.validate(cmd, result)['songs']) == 9
+    result.update(songs=[])
+    assert dj.validate(cmd, result)['kind'] == 'answer'
+
+
+def test_chat_limits_and_free_text():
+    cmd = dj.Mix(action='chat')
+    answer = dj.validate(
+        cmd, dict(kind='answer', message='Fine', options=[], songs=[])
+    )
+    assert answer['message'] == 'Fine'
+    assert not answer['options']
+    assert not answer['songs']
+    with pytest.raises(ValueError, match='songs'):
+        dj.Mix(
+            action='chat',
+            turns=[dict(role='listener', text='', songs=['a'] * 7)],
+        )
+    with pytest.raises(ValueError, match='empty reply'):
+        dj.validate(cmd, dict(kind='answer', message='', options=[], songs=[]))

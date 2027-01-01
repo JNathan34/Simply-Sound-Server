@@ -98,7 +98,9 @@ Android 0.10.38 adds AI DJ in the profile drawer. Use a trusted HTTPS server wit
 
 Each phone connects through [OpenAI device login](https://developers.openai.com/codex/auth/). Device code login needs to be enabled in ChatGPT security or by the workspace admin. Only approve a code initiated on your own phone. The host can access the stored Codex login. Treat the volume and backups like passwords. Disconnect from the waveform button in AI DJ before changing servers. Device revocation removes that device's stored login.
 
-The first source question is local. Follow-up questions and playlist revisions use the connected listener's Codex allowance. There is no shared key or API fallback. Requests send music metadata, never audio. Personalisation adds the listener's favourite and recent songs and aggregated play history. Disabling it leaves only the conversation and candidate song metadata. Drafts and pending sign-ins are temporary. Restarting the server interrupts active requests.
+Android 0.10.41 adds conversational replies, optional quick answers and song cards. Ask about music, attach up to six library songs or paste a Simply Sound track link. Choose the source for a mix, then review it before saving. Older apps can still use the original playlist flow.
+
+Each chat request uses the connected listener's Codex allowance. There is no shared key or API fallback. Requests send music metadata, never audio. Personalisation adds the listener's favourite and recent songs and aggregated play history. Disabling it leaves only the conversation and candidate song metadata. Drafts and pending sign-ins are temporary. Restarting the server interrupts active requests.
 
 Only explicitly approved playlist saves can enqueue downloads through the existing download service and its permission checks. Use only music you are authorised to download. The server appends successful matches to the owned playlist when the batch finishes. Failed or unmatched songs are omitted.
 
