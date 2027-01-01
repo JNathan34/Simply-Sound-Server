@@ -86,7 +86,16 @@ def sound_social(request: Request, cmd: social.Command):
     if _store().auth_disabled or me.kind not in ('device', 'session'):
         # A 401 revokes the Android pairing, even for unrelated playback.
         raise HTTPException(403, 'Profiles require individual accounts')
-    return _store().users.social.command(me.user_id, me.username, cmd)
+    result = _store().users.social.command(me.user_id, me.username, cmd)
+    # The social command has already checked reciprocal friendship.
+    profile = result.get('profile')
+    history = app_state.state.play_history
+    owner = cmd.peer or me.user_id
+    if profile and history is not None and (
+        owner == me.user_id or profile['shareStats']
+    ):
+        profile['totals'] = history.profile_totals(owner)
+    return result
 
 
 def _own_device(request: Request, device_id: str) -> dict[str, Any]:

@@ -48,6 +48,7 @@ from downtify.auth.oidc import OIDCConfig, OIDCProvider
 from downtify.auth.users import hash_password, verify_password
 from downtify.core import paths as core_paths
 from downtify.core.server_identity import ServerIdentity
+from downtify.player.play_history import PlayHistory, play_row
 from downtify.services import state as app_state
 from downtify.web import app as web_app
 from downtify.web import routers
@@ -1252,7 +1253,7 @@ def test_sound_shared_open_identity_has_no_profile(client, monkeypatch):
     assert response.status_code == 403
 
 
-def test_sound_listeners_can_socialise(client):
+def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     import base64
     from io import BytesIO
     from PIL import Image
@@ -1308,7 +1309,37 @@ def test_sound_listeners_can_socialise(client):
     assert incoming['state'] == 'request'
     b = incoming['id']
     assert alice('accept', peer=b)['people'][0]['state'] == 'friend'
-    assert bob('profile', peer=a) == dict(profile=dict(own, friends=1))
+    history = PlayHistory(tmp_path / 'listens.db')
+    monkeypatch.setattr(app_state.state, 'play_history', history)
+    assert own['pins'] == ['one']
+    assert own['shareStats'] is False
+    assert 'totals' not in bob('profile', peer=a)['profile']
+    play = play_row(artist='Someone', title='One', seconds=240)
+    history.record(a, play)
+    history.record(a, play)
+    history.record(b, play_row(artist='Other', title='Three', seconds=130))
+    totals = dict(tracks=1, artists=1, plays=2, seconds=480)
+    assert alice('profile')['profile']['totals'] == totals
+    for bad in (['a', 'b', 'c', 'd'], ['a', 'a'], [' '], ['']):
+        alice('update_profile', 422, profile=dict(data, pins=bad))
+    three = dict(data, pins=['three', 'one', 'two'], shareStats=True)
+    own = alice('update_profile', profile=three)['profile']
+    assert own['anthem'] == 'three'
+    assert own['pins'] == three['pins']
+    assert own['totals'] == totals
+    assert bob('profile', peer=a) == dict(profile=own)
+    # Older apps only send an anthem. They cannot erase the other pins.
+    older = alice('update_profile', profile=dict(data, anthem='four'))[
+        'profile'
+    ]
+    assert older['pins'] == ['four', 'one', 'two']
+    assert older['shareStats']
+    cleared = alice(
+        'update_profile', profile=dict(data, pins=[], shareStats=False)
+    )['profile']
+    assert not cleared['pins']
+    assert not cleared['anthem']
+    assert 'totals' not in bob('profile', peer=a)['profile']
     bob('send', peer=a, track='one')
     assert alice('friends')['inbox'] == [dict(name='bob', track='one')]
     assert bob('remove', peer=a)['people'] == []
@@ -1347,9 +1378,10 @@ def test_deleting_listener_removes_social_data(client):
     command(first, 'accept', peer=second)
     command(first, 'send', peer=second, track='track')
     command(second, 'send', peer=first, track='other')
+    command(first, 'update_profile', profile=dict(pins=['one', 'two']))
     users.delete(first)
     with users.db.connect() as conn:
-        for table in ('sound_inbox', 'sound_links'):
+        for table in ('sound_inbox', 'sound_links', 'sound_showcase'):
             assert not conn.execute(f'SELECT 1 FROM {table}').fetchone()
         assert not conn.execute(
             'SELECT 1 FROM sound_people WHERE id=?', (first,)

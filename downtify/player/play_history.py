@@ -321,6 +321,21 @@ class PlayHistory:
             for row in rows
         }
 
+    def profile_totals(self, user_id: int) -> dict[str, int]:
+        """Lifetime counts only. Seconds are the duration of recorded plays."""
+        with self._connect() as conn:
+            totals = conn.execute(
+                'SELECT COUNT(*) AS plays, COALESCE(SUM(seconds), 0) AS '
+                "seconds, COUNT(DISTINCT NULLIF(track_key, '')) AS tracks, "
+                "COUNT(DISTINCT NULLIF(artist_key, '')) AS artists "
+                'FROM play_history WHERE user_id = ?',
+                (user_id,),
+            ).fetchone()
+        return {
+            key: int(totals[key])
+            for key in ('plays', 'seconds', 'tracks', 'artists')
+        }
+
     def summary(
         self,
         user_id: int,

@@ -15,7 +15,10 @@ from pydantic import BaseModel, Field
 class Profile(BaseModel):
     name: str = Field(default='', max_length=40)
     bio: str = Field(default='', max_length=160)
-    accent: int = Field(default=0, ge=0, le=5)
+    pins: list[Annotated[str, Field(min_length=1, max_length=256)]] | None = (
+        Field(default=None, max_length=3)
+    )
+    shareStats: bool | None = None
     avatar: str = Field(default='', max_length=120000)
     banner: str = Field(default='', max_length=580000)
     anthem: str = Field(default='', max_length=256)
@@ -84,6 +87,13 @@ class Social:
                     banner TEXT DEFAULT '', anthem TEXT DEFAULT ''
                 )""")
             conn.execute("""
+                CREATE TABLE IF NOT EXISTS sound_showcase (
+                    id BIGINT PRIMARY KEY REFERENCES sound_people(id) ON DELETE CASCADE,
+                    second_pin TEXT NOT NULL DEFAULT '',
+                    third_pin TEXT NOT NULL DEFAULT '',
+                    share_stats INTEGER NOT NULL DEFAULT 0
+                )""")
+            conn.execute("""
                 CREATE TABLE IF NOT EXISTS sound_links (
                     sender BIGINT REFERENCES users(id) ON DELETE CASCADE,
                     recipient BIGINT REFERENCES users(id) ON DELETE CASCADE,
@@ -103,6 +113,12 @@ class Social:
         if cmd.action == 'update_profile':
             data = cmd.profile
             require(data and not cmd.peer, 422)
+            if data.pins is not None:
+                require(
+                    len(set(data.pins)) == len(data.pins)
+                    and all(pin.strip() for pin in data.pins),
+                    422,
+                )
             # Preserve existing JPEGs when editing text without another lossy encode.
             with self.db.connect() as read:
                 old = read.execute(
@@ -130,17 +146,41 @@ class Social:
                 (uid, new_code()),
             )
             if cmd.action == 'update_profile':
+                # Legacy clients only edit the first pin. Keep any others
+                # and the owner's sharing preference on those writes.
+                old_prefs = conn.execute(
+                    'SELECT * FROM sound_showcase WHERE id=?', (uid,)
+                ).fetchone()
+                pins = data.pins
+                if pins is None:
+                    pins = [data.anthem]
+                    if old_prefs:
+                        pins.extend((
+                            old_prefs['second_pin'],
+                            old_prefs['third_pin'],
+                        ))
+                    pins = list(dict.fromkeys(filter(None, pins)))
+                first, second, third = (pins + ['', '', ''])[:3]
+                share = data.shareStats
+                if share is None:
+                    share = bool(old_prefs and old_prefs['share_stats'])
                 conn.execute(
-                    """UPDATE sound_people SET name=?,bio=?,accent=?,avatar=?,thumb=?,banner=?,anthem=?
+                    """INSERT INTO sound_showcase (id,second_pin,third_pin,share_stats)
+                       VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET
+                       second_pin=excluded.second_pin,third_pin=excluded.third_pin,
+                       share_stats=excluded.share_stats""",
+                    (uid, second, third, int(share)),
+                )
+                conn.execute(
+                    """UPDATE sound_people SET name=?,bio=?,avatar=?,thumb=?,banner=?,anthem=?
                               WHERE id=?""",
                     (
                         ' '.join(data.name.split()),
                         data.bio.strip(),
-                        data.accent,
                         avatar,
                         thumb,
                         banner,
-                        data.anthem,
+                        first,
                         uid,
                     ),
                 )
@@ -165,8 +205,10 @@ def connected(conn, a, b):
 
 def profile(conn, uid):
     row = conn.execute(
-        """SELECT p.name,u.username AS handle,p.bio,p.accent,p.avatar,p.banner,p.anthem
-                          FROM sound_people p JOIN users u ON u.id=p.id WHERE p.id=?""",
+        """SELECT p.name,u.username AS handle,p.bio,p.avatar,p.banner,p.anthem,
+                   s.second_pin,s.third_pin,s.share_stats
+            FROM sound_people p JOIN users u ON u.id=p.id
+            LEFT JOIN sound_showcase s ON s.id=p.id WHERE p.id=?""",
         (uid,),
     ).fetchone()
     count = conn.execute(
@@ -174,7 +216,19 @@ def profile(conn, uid):
                     ON l.sender=r.recipient AND l.recipient=r.sender WHERE l.sender=?""",
         (uid,),
     ).fetchone()
-    return dict(row, friends=count['n'])
+    result = dict(row, friends=count['n'])
+    result['pins'] = list(
+        filter(
+            None,
+            (
+                result['anthem'],
+                result.pop('second_pin'),
+                result.pop('third_pin'),
+            ),
+        )
+    )
+    result['shareStats'] = bool(result.pop('share_stats'))
+    return result
 
 
 def friends(conn, uid, cmd):
@@ -224,7 +278,7 @@ def friends(conn, uid, cmd):
     people = conn.execute(
         """
         SELECT p.id,COALESCE(NULLIF(p.name,''),u.username) AS name,u.username AS handle,
-               p.thumb AS avatar,p.accent,CASE WHEN a.sender IS NULL THEN 'request'
+               p.thumb AS avatar,CASE WHEN a.sender IS NULL THEN 'request'
                WHEN b.sender IS NULL THEN 'pending' ELSE 'friend' END AS state
         FROM sound_people p JOIN users u ON u.id=p.id
         LEFT JOIN sound_links a ON a.sender=? AND a.recipient=p.id

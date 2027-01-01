@@ -630,6 +630,9 @@ class UserStore:
                     (user_id, user_id),
                 )
                 conn.execute(
+                    'DELETE FROM sound_showcase WHERE id = ?', (user_id,)
+                )
+                conn.execute(
                     'DELETE FROM sound_people WHERE id = ?', (user_id,)
                 )
                 conn.execute('DELETE FROM users WHERE id = ?', (user_id,))

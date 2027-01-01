@@ -27,7 +27,9 @@ Android and web sign-in use email and password. Code pairing is retired. Under *
 
 Simply Sound Android 0.10.0 and later use the built-in `POST /api/puffdeck` route. All signed-in listeners can exchange friend codes and host or join a room. Keep authentication enabled. Use one server worker. Rooms live in memory and expire 45 seconds after the host stops checking in.
 
-A friend request shows your display name, username, accent and thumbnail. Only accepted friends can open your full profile or send you songs. Profile photos, banners, bios, pinned song IDs, friendships and shared song IDs stay in the account database. Removing a friend clears the shared inbox between those accounts. The server never proxies audio through a room.
+A friend request shows your display name, username and thumbnail. Only accepted friends can open your full profile or send you songs. Profile photos, banners, bios, pinned song IDs, friendships and shared song IDs stay in the account database. Removing a friend clears the shared inbox between those accounts. The server never proxies audio through a room.
+
+Android 0.10.16 adds three ordered song pins and an optional listening summary. Existing pinned songs stay first. Listeners always see their own totals. Sharing is off by default and only mutual friends can see shared totals. Songs and artists count distinct entries. Estimated listening time adds the full durations of counted plays, including repeats. No individual play history is shared.
 
 Route this path to Simply Sound Server along with the rest of the API. Remove any separate legacy companion proxy rule after backing up its SQLite file. The old companion database is separate and its friend links are not imported automatically.
 
