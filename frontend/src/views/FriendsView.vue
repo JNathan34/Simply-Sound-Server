@@ -96,7 +96,7 @@
             class="grid gap-4 p-5 text-center lg:hidden"
           >
             <p class="text-muted text-sm">
-              Find friends by their @username to chat and listen together.
+              Find friends by username to chat and listen together.
             </p>
             <button
               class="sound-btn soft justify-self-center"
@@ -167,11 +167,12 @@
     <UiModal :open="adding" title="Add friend" @close="adding = false">
       <label class="sound-input"
         ><AppIcon name="search" :size="20" /><input
-          v-model="query"
+          :value="query"
+          @input="query = usernameInput($event.target)"
           type="search"
           maxlength="33"
           autocomplete="off"
-          placeholder="@username"
+          placeholder="Search by username"
           aria-label="Find by username"
       /></label>
       <p v-if="searching" class="p-4 text-sm text-muted">Searching…</p>
@@ -317,6 +318,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { social } from '/src/model/social'
 import { rooms } from '/src/model/rooms'
 import { avatar } from '/src/lib/social'
+import { usernameInput } from '/src/lib/username'
 import API from '/src/model/api'
 import { useUi } from '/src/model/ui'
 import { usePlayer } from '/src/model/player'

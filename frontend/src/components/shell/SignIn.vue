@@ -17,16 +17,19 @@
           </div>
         </div>
       </div>
-      <section class="entry-content">
+      <section ref="entry" class="entry-content">
         <header v-if="page !== 'qr' && page !== 'pending'">
           <h1 class="text-display text-3xl font-bold tracking-tight">
-            {{ checkingEmail ? 'Verify your email' : recovering ? 'Reset password' : signup ? 'Sign up' : 'Welcome back' }}
+            {{ checkingEmail ? 'Verify your email' : choosingPassword ? 'Create a password' : recovering ? 'Reset password' : signup ? 'Sign up' : 'Welcome back' }}
           </h1>
           <p v-if="checkingEmail" class="entry-copy">
             We sent a six-digit code to <strong>{{ email.trim() }}</strong>. It expires in 10 minutes.
           </p>
+          <p v-else-if="choosingPassword" class="entry-copy">
+            We’ll send a six-digit verification code to <strong>{{ email.trim() }}</strong>.
+          </p>
           <p v-else-if="recovering || signup" class="entry-copy">
-            {{ signup ? 'Verify your email before the server owner reviews your request.'
+            {{ signup ? 'Enter your email and choose a username. You’ll set a password next.'
               : verifying ? 'If ' + email.trim() + ' is linked to an account, a code is on its way. It expires in 10 minutes.'
               : 'Enter your email to get a six-digit reset code.' }}
           </p>
@@ -59,7 +62,22 @@
           <button type="button" class="entry-link disabled:opacity-60" :disabled="busy || seconds > 0"
             @click="sendSignupCode">{{ seconds ? 'Resend code in ' + seconds + 's' : 'Resend code' }}</button>
           <button type="button" class="cursor-pointer py-2 text-sm text-muted" :disabled="busy"
-            @click="editSignup">Change email</button>
+            @click="show('signup')">Change email</button>
+        </form>
+        <form v-else-if="choosingPassword" class="flex flex-col gap-5" @submit.prevent="sendSignupCode">
+          <!-- Associate the password with the email from the previous step for password managers. -->
+          <input type="hidden" autocomplete="username" :value="email.trim()" />
+          <UiInput v-model="password" :readonly="busy" type="password" :label="t('auth.password')" icon="lock"
+            placeholder="At least 8 characters" autocomplete="new-password" :error="passwordError" />
+          <UiInput v-model="confirm" :readonly="busy" type="password" label="Confirm password" icon="lock"
+            placeholder="Enter your password again" autocomplete="new-password" :error="confirmError"
+            @change="confirmEdited = true" />
+          <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
+          <UiButton type="submit" variant="primary" size="lg" class="entry-action"
+            :loading="busy" :disabled="!passwordsReady">Send code</UiButton>
+          <button type="button" class="entry-link text-sm" :disabled="busy" @click="show('signup')">
+            Back
+          </button>
         </form>
         <form v-else-if="recovering" :key="page" class="flex flex-col gap-4" @submit.prevent="resetPassword(false)">
           <UiInput v-if="!verifying" v-model="email" label="Email address" type="email" autocomplete="email" />
@@ -81,12 +99,13 @@
             @click="show(verifying ? 'forgot' : 'login')">{{ verifying ? 'Change email' : 'Back to login' }}</button>
         </form>
         <form v-else-if="localLoginEnabled" :key="page" class="flex flex-col gap-5" @submit.prevent="submit">
+          <UiInput v-if="signup" v-model="email" label="Email address" type="email" inputmode="email" icon="mail"
+            placeholder="you@example.com" autocomplete="email" :error="emailError" @change="emailEdited = true" />
           <div v-if="signup" class="username-field">
             <label for="signup-name" class="text-[13px] font-semibold text-fg-3">{{ t('auth.username') }}</label>
             <div class="name-control" :class="nameState">
-              <span aria-hidden="true" class="text-muted">@</span>
               <input id="signup-name" :value="username" :readonly="busy" autocomplete="username" autocapitalize="none"
-                spellcheck="false" placeholder="username" aria-describedby="username-status"
+                spellcheck="false" placeholder="Choose a username" aria-describedby="username-status"
                 :aria-invalid="nameInvalid" class="min-w-0 flex-1 text-sm outline-none"
                 @input="updateUsername" />
               <AppIcon v-if="nameState === 'available'" name="check" class="positive" :size="21" :stroke-width="2.5" />
@@ -97,20 +116,20 @@
               {{ nameMessage }}
             </span>
           </div>
-          <UiInput v-model="email" :readonly="busy" :label="signup ? 'Email address' : 'Email or username'"
-            :type="signup ? 'email' : 'text'" inputmode="email" icon="mail"
-            placeholder="you@example.com" :autocomplete="signup ? 'email' : 'username'" />
-          <div class="password-field">
-            <UiInput v-model="password" :readonly="busy" type="password" :label="t('auth.password')" icon="lock"
-              :placeholder="signup ? 'At least 8 characters' : 'Enter your password'"
-              :autocomplete="signup ? 'new-password' : 'current-password'" />
-            <button v-if="!signup && auth.status.value?.password_reset" type="button"
-              class="entry-link forgot" :disabled="busy" @click="show('forgot')">Forgot password?</button>
-          </div>
+          <template v-else>
+            <UiInput v-model.username="email" :readonly="busy" label="Email or username" inputmode="email" icon="mail"
+              placeholder="you@example.com" autocomplete="username" />
+            <div class="password-field">
+              <UiInput v-model="password" :readonly="busy" type="password" :label="t('auth.password')" icon="lock"
+                placeholder="Enter your password" autocomplete="current-password" />
+              <button v-if="auth.status.value?.password_reset" type="button"
+                class="entry-link forgot" :disabled="busy" @click="show('forgot')">Forgot password?</button>
+            </div>
+          </template>
           <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
           <UiButton type="submit" variant="primary" size="lg" class="entry-action"
             :loading="busy" :disabled="!ready">
-            {{ signup ? 'Send code' : 'Log in' }}
+            {{ signup ? 'Next' : 'Log in' }}
           </UiButton>
           <template v-if="!signup && auth.status.value?.browser_login">
             <div class="divider">or</div>
@@ -182,6 +201,7 @@ import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
 import UiModal from '../ui/UiModal.vue'
 import API from '/src/model/api'
+import { usernameInput } from '/src/lib/username'
 import { useUsernameCheck } from '/src/model/useUsernameCheck'
 import { useAuth } from '/src/model/auth'
 import { useI18n } from '/src/i18n'
@@ -189,6 +209,12 @@ import { useI18n } from '/src/i18n'
 const { t } = useI18n()
 const auth = useAuth()
 const page = ref('login')
+const entry = ref(null)
+watch(page, (next) => {
+  if (['signup', 'signup-password', 'verify-signup'].includes(next)) {
+    entry.value?.querySelector('input:not([type="hidden"])')?.focus()
+  }
+}, { flush: 'post' })
 const verifying = computed(() => page.value === 'verify')
 const recovering = computed(() => page.value === 'forgot' || verifying.value)
 const changed = ref(false)
@@ -198,10 +224,13 @@ const seconds = ref(0)
 let timer
 onUnmounted(() => clearInterval(timer))
 const signup = computed(() => page.value === 'signup')
+const choosingPassword = computed(() => page.value === 'signup-password')
 const checkingEmail = computed(() => page.value === 'verify-signup')
 const email = ref('')
 const username = ref('')
 const password = ref('')
+const emailEdited = ref(false)
+const confirmEdited = ref(false)
 const busy = ref(false)
 const oidcBusy = ref(false)
 const error = ref('')
@@ -211,7 +240,7 @@ const localLoginEnabled = computed(
   () => auth.status.value?.local_login_enabled !== false
 )
 const oidcEnabled = computed(() => auth.status.value?.oidc_enabled === true)
-const { nameState, recheck } = useUsernameCheck(username, signup, API.checkUsername)
+const { nameState } = useUsernameCheck(username, signup, API.checkUsername)
 const nameInvalid = computed(() => ['invalid', 'taken'].includes(nameState.value))
 const nameMessage = computed(() => ({
   idle: '3–32 letters, numbers, dots, dashes or underscores.',
@@ -221,15 +250,28 @@ const nameMessage = computed(() => ({
   available: 'Username available',
   offline: 'We’ll check your username when you submit.',
 })[nameState.value])
-const ready = computed(() =>
-  email.value.trim() && password.value &&
-  (!signup.value || ['available', 'offline'].includes(nameState.value))
-)
+const emailValid = computed(() => {
+  const value = email.value.trim()
+  return value.length <= 254 && /^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$/.test(value)
+})
+const emailError = computed(() => emailEdited.value && !emailValid.value ? 'Enter a valid email address.' : '')
+const ready = computed(() => signup.value
+  ? emailValid.value && ['available', 'offline'].includes(nameState.value)
+  : !!email.value.trim() && !!password.value)
+const passwordLength = computed(() => Array.from(password.value).length)
+const passwordError = computed(() =>
+  passwordLength.value > 256 ? 'Use 256 characters or fewer.'
+    : confirm.value && passwordLength.value < 8 ? 'Use at least 8 characters.' : '')
+const confirmError = computed(() =>
+  confirm.value !== password.value && (confirmEdited.value || !password.value.startsWith(confirm.value))
+    ? 'Passwords do not match.' : '')
+const passwordsReady = computed(() =>
+  passwordLength.value >= 8 && passwordLength.value <= 256 && password.value === confirm.value)
 
 watch(nameState, state => {
   if (state === 'taken') error.value = ''
 })
-watch([username, email, password], () => { error.value = '' })
+watch([username, email, password, confirm], () => { error.value = '' }, { flush: 'sync' })
 const oidcError = computed(
   () => new URLSearchParams(window.location.search).get('auth_error') === 'oidc'
 )
@@ -243,10 +285,8 @@ watch(
 )
 
 function updateUsername(event) {
-  const input = event.target
-  const name = input.value.trim().replace(/^@/, '')
-  if (input.value !== name) input.value = name
-  username.value = name
+  username.value = usernameInput(event.target).trim()
+  if (event.target.value !== username.value) event.target.value = username.value
 }
 
 function useNotice() {
@@ -268,20 +308,9 @@ function updateCode(event) {
   error.value = ''
 }
 
-function editSignup() {
-  clearInterval(timer)
-  seconds.value = 0
-  code.value = ''
-  error.value = ''
-  page.value = 'signup'
-}
-
 async function sendSignupCode() {
-  if (busy.value || (checkingEmail.value && seconds.value)) return
-  if (password.value.length < 8 || password.value.length > 256) {
-    error.value = 'Use 8 to 256 characters for your password.'
-    return
-  }
+  if (busy.value || !passwordsReady.value || (!choosingPassword.value && !checkingEmail.value)) return
+  if (checkingEmail.value && seconds.value) return
   error.value = ''
   busy.value = true
   try {
@@ -292,7 +321,7 @@ async function sendSignupCode() {
     startResendTimer()
   } catch (err) {
     const response = err?.response
-    if (response?.status === 422 && signup.value) recheck()
+    if (response?.status === 422) show('signup')
     if (response?.status === 429 && checkingEmail.value)
       startResendTimer(Number(response.headers?.['retry-after']) || 60)
     error.value = response?.data?.detail || 'Could not send a verification email. Try again later.'
@@ -302,7 +331,7 @@ async function sendSignupCode() {
 }
 
 async function verifySignup() {
-  if (busy.value || !checkingEmail.value || !/^[0-9]{6}$/.test(code.value)) return
+  if (busy.value || !checkingEmail.value || !passwordsReady.value || !/^[0-9]{6}$/.test(code.value)) return
   busy.value = true
   error.value = ''
   try {
@@ -313,7 +342,7 @@ async function verifySignup() {
     if (!data?.pending) throw new Error()
     show('pending')
   } catch (err) {
-    if (err?.response?.status === 422) editSignup()
+    if (err?.response?.status === 422) show('signup')
     error.value = err?.response?.data?.detail || 'Could not verify your email. Try again.'
   } finally {
     busy.value = false
@@ -353,10 +382,13 @@ async function resetPassword(resend) {
 
 function show(next) {
   clearInterval(timer)
+  seconds.value = 0
   code.value = ''
   confirm.value = ''
+  confirmEdited.value = false
+  emailEdited.value = false
   changed.value = false
-  if (next !== 'signup') username.value = ''
+  if (next !== 'signup' && next !== 'signup-password') username.value = ''
   if ((next === 'forgot' || next === 'signup') && !email.value.includes('@')) email.value = ''
   page.value = next
   error.value = ''
@@ -365,7 +397,7 @@ function show(next) {
 
 async function submit() {
   if (!ready.value || busy.value) return
-  if (signup.value) return sendSignupCode()
+  if (signup.value) return show('signup-password')
   busy.value = true
   error.value = ''
   const result = await auth.signIn(email.value.trim().replace(/^@/, ''), password.value)

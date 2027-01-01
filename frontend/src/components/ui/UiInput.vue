@@ -63,6 +63,7 @@
 <script setup>
 import { computed, ref, useId } from 'vue'
 import AppIcon from './AppIcon.vue'
+import { usernameInput } from '/src/lib/username'
 import { useI18n } from '/src/i18n'
 
 const props = defineProps({
@@ -98,7 +99,7 @@ const inputType = computed(() =>
 )
 
 function onInput(event) {
-  let raw = event.target.value
+  let raw = props.modelModifiers.username ? usernameInput(event.target) : event.target.value
   if (props.modelModifiers.trim) raw = raw.trim()
   emit(
     'update:modelValue',

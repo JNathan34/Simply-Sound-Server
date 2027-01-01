@@ -156,7 +156,7 @@
         @submit.prevent="submit"
       >
         <UiInput
-          v-model="editing.username"
+          v-model.username="editing.username"
           :label="t('account.username')"
           icon="user"
           autocomplete="off"

@@ -5,7 +5,7 @@
       <p class="text-sm text-muted">{{ prompt ? 'Use your email to sign in and recover your password. Only you can see it on your profile.' : 'Your name and username appear on your profile. Your email and date of birth stay private.' }}</p>
       <div v-if="!prompt" class="grid gap-3 sm:grid-cols-2">
         <UiInput v-model="fields.name" label="Display name" autocomplete="nickname" />
-        <UiInput v-model="fields.username" label="Username" autocomplete="username" />
+        <UiInput v-model.username="fields.username" label="Username" autocomplete="username" />
         <UiInput v-model="fields.birthday" label="Date of birth (optional)" type="date" autocomplete="bday" />
       </div>
       <UiInput v-model="fields.email" type="email" label="Email address" autocomplete="email" />

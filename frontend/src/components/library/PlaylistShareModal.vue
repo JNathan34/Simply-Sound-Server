@@ -45,7 +45,7 @@
         <template v-else>
           <UiInput
             v-if="usernames.length > 8"
-            v-model="filter"
+            v-model.username="filter"
             :label="t('sharing.findUser')"
             icon="search"
           />
