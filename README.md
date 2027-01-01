@@ -8,7 +8,7 @@ This is a modified distribution of [Downtify 3.16.1](https://github.com/henrique
 
 Clone this repository and run `docker compose up -d --build`. The dashboard listens on port 8000. Change the initial administrator password before exposing the server and put it behind HTTPS. Use the same HTTPS address in Simply Sound 0.9.0 or newer. New installations use the upstream first-run account described in [the original documentation](UPSTREAM.md).
 
-**Upgrading a server** Stop the previous container, back up the database and configuration, and preserve all existing mounts, environment variables, network settings and user IDs. The example Compose file points at fresh local directories. Point the replacement at your existing data before starting it. Never run both containers against the same database. Startup adds two tables to the auth database. To roll back, stop the new version and restore the backup with the original image.
+**Upgrading a server** Stop the previous container, back up the database and configuration, and preserve all existing mounts, environment variables, network settings and user IDs. The example Compose file points at fresh local directories. Point the replacement at your existing data before starting it. Never run both containers against the same database. Startup adds five tables to the auth database. To roll back, stop the new version and restore the backup with the original image.
 
 ## Approve access
 
@@ -16,6 +16,14 @@ Clone this repository and run `docker compose up -d --build`. The dashboard list
 2. Sign in to the web dashboard as an administrator. Go to **Settings → Users → Access requests** and use **Refresh** to check for requests. Check ordinary email addresses with the applicant yourself. This build sends no verification or approval email.
 3. Choose **Approve** to create a listener or **Decline** to delete the request. Requests expire after 30 days. An approved listener can log in with email or username. Only administrators can review requests.
 4. Set `SIMPLY_ACCOUNT_REQUESTS=false` to close sign-ups. Existing accounts can still sign in. Require authentication and leave password login enabled. Keep upstream browser OIDC auto-provisioning disabled if you require administrator approval for all new accounts.
+
+## Profiles, friends and listening rooms
+
+Simply Sound Android 0.10.0 and later use the built-in `POST /api/puffdeck` route. All signed-in listeners can exchange friend codes and host or join a room. Keep authentication enabled. Use one server worker. Rooms live in memory and expire 45 seconds after the host stops checking in.
+
+A friend request shows your display name, username, accent and thumbnail. Only accepted friends can open your full profile or send you songs. Profile photos, banners, bios, pinned song IDs, friendships and shared song IDs stay in the account database. Removing a friend clears the shared inbox between those accounts. The server never proxies audio through a room.
+
+Route this path to Simply Sound Server along with the rest of the API. Remove any separate legacy companion proxy rule after backing up its SQLite file. The old companion database is separate and its friend links are not imported automatically.
 
 ## Checks
 

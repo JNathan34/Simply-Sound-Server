@@ -1330,3 +1330,80 @@ def test_sound_decline(client, monkeypatch):
     )
     assert client.get('/api/users/requests').json() == []
     assert _sign_in_app(client, 'radio').status_code == 401
+
+
+def test_sound_listeners_can_socialise(client):
+    import base64
+    from io import BytesIO
+    from PIL import Image
+
+    url = '/api/puffdeck'
+    assert client.post(url, json={'action': 'friends'}).status_code == 401
+
+    def listener(name):
+        app_state.state.auth.users.create(name, PASSWORD)
+        login = _sign_in_app(client, name).json()
+        assert login['user']['role'] == 'user'
+
+        def send(action, status=200, **data):
+            response = client.post(
+                url,
+                headers={'Authorization': 'Bearer ' + login['token']},
+                json=dict(action=action, **data),
+            )
+            assert response.status_code == status, response.text[:200]
+            return response.json()
+
+        return send
+
+    alice, bob = listener('alice'), listener('bob')
+    assert not alice('friends')['people']
+    code = alice('friends')['code']
+    photo = BytesIO()
+    Image.new('RGB', (80, 80), 'red').save(photo, 'JPEG')
+    img = base64.b64encode(photo.getvalue()).decode()
+    data = dict(
+        name='Alice A',
+        bio='Loud music',
+        accent=2,
+        avatar=img,
+        banner=img,
+        anthem='one',
+    )
+    alice('update_profile', 422, profile=dict(bio='a' * 161))
+    alice('update_profile', 422, profile=dict(avatar='invalid'))
+    own = alice('update_profile', profile=data)['profile']
+    assert own['avatar'] and own['banner'] and own['handle'] == 'alice'
+    assert alice('profile')['profile'] == own
+    bob('invite', 404, code='invalid')
+    request = bob('invite', code=code.lower())['people'][0]
+    assert request['state'] == 'pending' and request['name'] == 'Alice A'
+    assert request['avatar'] and 'banner' not in request
+    a = request['id']
+    bob('profile', 403, peer=a)
+    bob('update_profile', 422, peer=a, profile=data)
+    bob('send', 403, peer=a, track='one')
+    incoming = alice('friends')['people'][0]
+    assert incoming['state'] == 'request'
+    b = incoming['id']
+    assert alice('accept', peer=b)['people'][0]['state'] == 'friend'
+    assert bob('profile', peer=a) == dict(profile=dict(own, friends=1))
+    bob('send', peer=a, track='one')
+    assert alice('friends')['inbox'] == [dict(name='bob', track='one')]
+    assert bob('remove', peer=a)['people'] == []
+    assert alice('friends')['inbox'] == []
+    bob('profile', 403, peer=a)
+
+    room = alice('host')
+    assert room['host'] and not room['track']
+    key = room['code']
+    bob('poll', 403, code=key)
+    assert bob('join', code=key)['members'] == ['alice', 'bob']
+    bob('pulse', 403, code=key, track='two')
+    bob('add', code=key, track='one')
+    assert alice('pulse', code=key)['pending'] == [dict(id=1, track='one')]
+    assert not alice('pulse', code=key, track='one', ack=1)['pending']
+    assert bob('poll', code=key)['track'] == 'one'
+    alice('leave', code=key)
+    bob('poll', 404, code=key)
+    assert bob('host')['host']

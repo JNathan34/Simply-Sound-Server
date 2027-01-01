@@ -1,0 +1,306 @@
+"""Simply Sound listener profiles, reciprocal friendships and ephemeral rooms."""
+
+import base64
+import secrets
+import threading
+from io import BytesIO
+from time import monotonic, time_ns
+from typing import Annotated
+
+from fastapi import HTTPException
+from PIL import Image
+from pydantic import BaseModel, Field
+
+
+class Profile(BaseModel):
+    name: str = Field(default='', max_length=40)
+    bio: str = Field(default='', max_length=160)
+    accent: int = Field(default=0, ge=0, le=5)
+    avatar: str = Field(default='', max_length=120000)
+    banner: str = Field(default='', max_length=580000)
+    anthem: str = Field(default='', max_length=256)
+
+
+class Command(BaseModel):
+    action: str = Field(max_length=20)
+    code: str = Field(default='', max_length=32)
+    peer: int = Field(default=0, ge=0, le=2147483647)
+    track: str = Field(default='', max_length=256)
+    position: int = Field(default=0, ge=0, le=604800000)
+    playing: bool = False
+    queue: list[Annotated[str, Field(max_length=256)]] = Field(
+        default_factory=list, max_length=12
+    )
+    ack: int = Field(default=0, ge=0)
+    profile: Profile | None = None
+
+
+def require(condition, status=403):
+    if not condition:
+        raise HTTPException(status)
+
+
+def new_code():
+    return secrets.token_hex(5).upper()
+
+
+def picture(encoded, width, height):
+    """Decode small JPEGs only. Strip metadata and generate the list thumbnail."""
+    if not encoded:
+        return '', ''
+    try:
+        with Image.open(
+            BytesIO(base64.b64decode(encoded, validate=True)), formats=['JPEG']
+        ) as image:
+            require(image.width <= width and image.height <= height, 422)
+            rgb = image.convert('RGB')
+            rgb.info.clear()
+
+            def jpeg():
+                stream = BytesIO()
+                rgb.save(stream, 'JPEG', quality=86)
+                return base64.b64encode(stream.getvalue()).decode('ascii')
+
+            full = jpeg()
+            if width != height:
+                return full, ''
+            rgb.thumbnail((96, 96))
+            return full, jpeg()
+    except (ValueError, OSError, Image.DecompressionBombError) as error:
+        raise HTTPException(422, 'Invalid photo') from error
+
+
+class Social:
+    def __init__(self, db):
+        self.db = db
+        self.rooms = {}
+        self.lock = threading.Lock()
+        with db.connect() as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS sound_people (
+                    id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                    code TEXT UNIQUE NOT NULL, name TEXT DEFAULT '', bio TEXT DEFAULT '',
+                    accent INTEGER DEFAULT 0, avatar TEXT DEFAULT '', thumb TEXT DEFAULT '',
+                    banner TEXT DEFAULT '', anthem TEXT DEFAULT ''
+                )""")
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS sound_links (
+                    sender BIGINT REFERENCES users(id) ON DELETE CASCADE,
+                    recipient BIGINT REFERENCES users(id) ON DELETE CASCADE,
+                    PRIMARY KEY(sender, recipient)
+                )""")
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS sound_inbox (
+                    sender BIGINT REFERENCES users(id) ON DELETE CASCADE,
+                    recipient BIGINT REFERENCES users(id) ON DELETE CASCADE,
+                    track TEXT, sent BIGINT, PRIMARY KEY(sender, recipient, track)
+                )""")
+
+    def command(self, uid, username, cmd):
+        if cmd.action in {'host', 'join', 'pulse', 'add', 'leave', 'poll'}:
+            with self.lock:
+                return room(self.rooms, uid, username, cmd)
+        if cmd.action == 'update_profile':
+            data = cmd.profile
+            require(data and not cmd.peer, 422)
+            # Preserve existing JPEGs when editing text without another lossy encode.
+            with self.db.connect() as read:
+                old = read.execute(
+                    'SELECT avatar,thumb,banner FROM sound_people WHERE id=?',
+                    (uid,),
+                ).fetchone()
+            if old and data.avatar == old['avatar']:
+                avatar, thumb = old['avatar'], old['thumb']
+            else:
+                avatar, thumb = picture(data.avatar, 256, 256)
+            if old and data.banner == old['banner']:
+                banner = old['banner']
+            else:
+                banner, _ = picture(data.banner, 1200, 480)
+        with self.db.transaction(lock=True) as conn:
+            conn.execute(
+                'INSERT INTO sound_people (id,code) VALUES (?,?) ON CONFLICT(id) DO NOTHING',
+                (uid, new_code()),
+            )
+            if cmd.action == 'update_profile':
+                conn.execute(
+                    """UPDATE sound_people SET name=?,bio=?,accent=?,avatar=?,thumb=?,banner=?,anthem=?
+                              WHERE id=?""",
+                    (
+                        ' '.join(data.name.split()),
+                        data.bio.strip(),
+                        data.accent,
+                        avatar,
+                        thumb,
+                        banner,
+                        data.anthem,
+                        uid,
+                    ),
+                )
+            if cmd.action in ('profile', 'update_profile'):
+                peer = cmd.peer or uid
+                require(
+                    peer == uid
+                    or (
+                        connected(conn, uid, peer)
+                        and connected(conn, peer, uid)
+                    )
+                )
+                return dict(profile=profile(conn, peer))
+            return friends(conn, uid, cmd)
+
+
+def connected(conn, a, b):
+    return conn.execute(
+        'SELECT 1 FROM sound_links WHERE sender=? AND recipient=?', (a, b)
+    ).fetchone()
+
+
+def profile(conn, uid):
+    row = conn.execute(
+        """SELECT p.name,u.username AS handle,p.bio,p.accent,p.avatar,p.banner,p.anthem
+                          FROM sound_people p JOIN users u ON u.id=p.id WHERE p.id=?""",
+        (uid,),
+    ).fetchone()
+    count = conn.execute(
+        """SELECT count(*) AS n FROM sound_links l JOIN sound_links r
+                    ON l.sender=r.recipient AND l.recipient=r.sender WHERE l.sender=?""",
+        (uid,),
+    ).fetchone()
+    return dict(row, friends=count['n'])
+
+
+def friends(conn, uid, cmd):
+    peer = cmd.peer
+    if cmd.action in ('invite', 'accept'):
+        if cmd.action == 'invite':
+            row = conn.execute(
+                'SELECT id FROM sound_people WHERE code=?',
+                (cmd.code.strip().upper(),),
+            ).fetchone()
+            require(row and row['id'] != uid, 404)
+            peer = row['id']
+        else:
+            require(connected(conn, peer, uid))
+        conn.execute(
+            'INSERT INTO sound_links VALUES(?,?) ON CONFLICT DO NOTHING',
+            (uid, peer),
+        )
+    elif cmd.action == 'remove':
+        for a, b in ((uid, peer), (peer, uid)):
+            conn.execute(
+                'DELETE FROM sound_links WHERE sender=? AND recipient=?',
+                (a, b),
+            )
+            conn.execute(
+                'DELETE FROM sound_inbox WHERE sender=? AND recipient=?',
+                (a, b),
+            )
+    elif cmd.action == 'send':
+        require(
+            cmd.track
+            and connected(conn, uid, peer)
+            and connected(conn, peer, uid)
+        )
+        conn.execute(
+            """INSERT INTO sound_inbox VALUES(?,?,?,?) ON CONFLICT(sender,recipient,track)
+                     DO UPDATE SET sent=excluded.sent""",
+            (uid, peer, cmd.track, time_ns()),
+        )
+        conn.execute(
+            """DELETE FROM sound_inbox WHERE recipient=? AND sent < (
+                        SELECT sent FROM sound_inbox WHERE recipient=? ORDER BY sent DESC LIMIT 1 OFFSET 99)""",
+            (peer, peer),
+        )
+    else:
+        require(cmd.action == 'friends', 400)
+    people = conn.execute(
+        """
+        SELECT p.id,COALESCE(NULLIF(p.name,''),u.username) AS name,u.username AS handle,
+               p.thumb AS avatar,p.accent,CASE WHEN a.sender IS NULL THEN 'request'
+               WHEN b.sender IS NULL THEN 'pending' ELSE 'friend' END AS state
+        FROM sound_people p JOIN users u ON u.id=p.id
+        LEFT JOIN sound_links a ON a.sender=? AND a.recipient=p.id
+        LEFT JOIN sound_links b ON b.recipient=? AND b.sender=p.id
+        WHERE a.sender IS NOT NULL OR b.sender IS NOT NULL ORDER BY name,p.id""",
+        (uid, uid),
+    ).fetchall()
+    inbox = conn.execute(
+        """SELECT COALESCE(NULLIF(p.name,''),u.username) AS name,i.track
+        FROM sound_inbox i JOIN sound_people p ON p.id=i.sender JOIN users u ON u.id=p.id
+        WHERE i.recipient=? ORDER BY i.sent DESC LIMIT 100""",
+        (uid,),
+    ).fetchall()
+    code = conn.execute(
+        'SELECT code FROM sound_people WHERE id=?', (uid,)
+    ).fetchone()['code']
+    return dict(
+        code=code,
+        people=[dict(r) for r in people],
+        inbox=[dict(r) for r in inbox],
+    )
+
+
+def room(rooms, uid, name, cmd):
+    now = monotonic()
+    for key in list(rooms):
+        if now - rooms[key]['updated'] > 45:
+            del rooms[key]
+    code = cmd.code.upper()
+    if cmd.action == 'host':
+        for key in list(rooms):
+            if rooms[key]['host'] == uid:
+                del rooms[key]
+        code = new_code()
+        rooms[code] = dict(
+            host=uid, members={}, pending=[], serial=0, updated=now
+        )
+    state = rooms.get(code)
+    require(state, 404)
+    members = state['members']
+    host = uid == state['host']
+    for key in list(members):
+        if now - members[key][1] > 45:
+            del members[key]
+    if cmd.action == 'join':
+        require(not host and (uid in members or len(members) < 24), 409)
+    elif cmd.action != 'host':
+        require(uid in members)
+    if cmd.action == 'leave':
+        members.pop(uid)
+        if host:
+            del rooms[code]
+        return {}
+    if cmd.action == 'pulse':
+        require(host)
+    members[uid] = (name, now)
+    if cmd.action in ('host', 'pulse'):
+        require(host)
+        require(all(len(item) <= 256 for item in cmd.queue), 400)
+        state.update(
+            track=cmd.track,
+            position=cmd.position,
+            playing=cmd.playing,
+            updated=now,
+            queue=cmd.queue,
+        )
+        state['pending'] = [
+            item for item in state['pending'] if item['id'] > cmd.ack
+        ]
+    elif cmd.action == 'add':
+        require(cmd.track and len(state['pending']) < 50, 409)
+        state['serial'] += 1
+        state['pending'].append(dict(id=state['serial'], track=cmd.track))
+    else:
+        require(cmd.action in ('join', 'poll'), 400)
+    elapsed = int((now - state['updated']) * 1000) if state['playing'] else 0
+    return dict(
+        code=code,
+        host=host,
+        members=[v[0] for v in members.values()],
+        track=state['track'],
+        playing=state['playing'],
+        position=state['position'] + elapsed,
+        queue=state['queue'],
+        pending=state['pending'],
+    )

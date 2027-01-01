@@ -1025,6 +1025,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         # Any signed-in user: their own account, devices and pairing
         # (the routes check whose), and a WebSocket ticket.
         (_m('POST'), r'^/api/auth/ws-ticket$', CLIENT),
+        (_m('POST'), r'^/api/puffdeck$', CLIENT),
         (_READ, r'^/api/me$', CLIENT),
         # Your storage quota and usage (downtify/web/routes/storage_quota.py).
         (_READ, r'^/api/me/storage$', CLIENT),

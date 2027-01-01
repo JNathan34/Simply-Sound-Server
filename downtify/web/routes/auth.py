@@ -16,7 +16,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
-from downtify.auth import access
+from downtify.auth import access, social
 from downtify.auth.core import (
     SESSION_COOKIE,
     SESSION_TTL,
@@ -78,6 +78,14 @@ def _me(request: Request) -> Principal:
     if principal is None or not principal.user_id:
         raise HTTPException(status_code=401, detail='Sign in required')
     return principal
+
+
+@router.post('/api/puffdeck')
+def sound_social(request: Request, cmd: social.Command):
+    me = _me(request)
+    if _store().auth_disabled or me.kind not in ('device', 'session'):
+        raise HTTPException(401, 'Sign in required')
+    return _store().users.social.command(me.user_id, me.username, cmd)
 
 
 def _own_device(request: Request, device_id: str) -> dict[str, Any]:

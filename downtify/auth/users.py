@@ -197,7 +197,10 @@ class UserStore:
             self._init_db()
         from downtify.auth.access import init_accounts  # noqa: PLC0415 - uses the helpers above
 
+        from downtify.auth.social import Social  # noqa: PLC0415
+
         init_accounts(self)
+        self.social = Social(self.db)
 
     def add_change_listener(self, fn: Callable[[], None]) -> None:
         """Call *fn* after an account's name, role or password changes,
