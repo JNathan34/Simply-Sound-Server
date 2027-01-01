@@ -593,7 +593,8 @@ def rebuild_playlist_catalog_from_library(
             and not hidden_from_playlist(pl_name, track, filename)
         ):
             state.playlist_catalog.upsert_track(
-                pl_name, track, filename, full, track_order=index
+                pl_name, track, filename, full,
+                track_order=int(track.get('downtify_track_order', index)),
             )
             linked += 1
     return linked

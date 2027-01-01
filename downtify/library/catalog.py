@@ -274,7 +274,12 @@ def _walk_audio_files(root: Path, *, prune_podcasts: bool = False):
     except OSError:
         return
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-        dirnames[:] = [name for name in dirnames if name != '.downtify-trash']
+        dirnames[:] = [
+            name
+            for name in dirnames
+            if name != '.downtify-trash'
+            and not name.startswith('.local-audio-')
+        ]
         current = Path(dirpath)
         if prune_podcasts and current == root:
             dirnames[:] = [

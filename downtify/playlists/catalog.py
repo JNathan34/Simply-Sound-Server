@@ -163,6 +163,36 @@ class PlaylistCatalog:  # noqa: PLR0904
                 (pl_name, sid, _now_iso(), owner),
             )
 
+    def add_local_file(
+        self,
+        name: str,
+        sid: str,
+        uid: int,
+        filename: str,
+        key: str,
+        position: int,
+    ) -> None:
+        """Associate an uploaded file only with the caller's own import."""
+        with self._connect() as conn:
+            conn.execute(
+                'INSERT INTO playlists (name, spotify_id, updated_at, user_id) VALUES (?, ?, ?, ?) '
+                'ON CONFLICT(name) DO NOTHING',
+                (name, sid, _now_iso(), uid),
+            )
+            row = conn.execute(
+                'SELECT user_id, spotify_id FROM playlists WHERE name = ?',
+                (name,),
+            ).fetchone()
+            if not row or int(row[0]) != uid or row[1] != sid:
+                raise PermissionError('This playlist name is already in use')
+            conn.execute(
+                'INSERT INTO playlist_tracks '
+                '(playlist_name, track_spotify_id, content_key, filename, track_order) '
+                'VALUES (?, ?, ?, ?, ?) ON CONFLICT(playlist_name, track_spotify_id) '
+                'DO UPDATE SET filename=excluded.filename, track_order=excluded.track_order',
+                (name, 'local-' + key, key, filename, position),
+            )
+
     def upsert_track(
         self,
         playlist_name: str,
@@ -224,12 +254,16 @@ class PlaylistCatalog:  # noqa: PLR0904
         self.ensure_playlist(pl_name, spotify_id=spotify_id, user_id=user_id)
         with self._connect() as conn:
             conn.execute(
-                'DELETE FROM playlist_tracks WHERE playlist_name = ?',
+                "DELETE FROM playlist_tracks WHERE playlist_name = ? AND track_spotify_id NOT LIKE 'local-%'",
                 (pl_name,),
             )
         for index, (song, filename, full_path) in enumerate(rows):
             self.upsert_track(
-                pl_name, song, filename, full_path, track_order=index
+                pl_name,
+                song,
+                filename,
+                full_path,
+                track_order=int(song.get('downtify_track_order', index)),
             )
 
     def backfill_from_monitor_db(

@@ -13,7 +13,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Optional
-from urllib.parse import urlsplit
+from urllib.parse import unquote_plus, urlsplit
 
 import httpx
 from loguru import logger
@@ -825,6 +825,63 @@ def _fill_album_from_open_page(song: dict[str, Any], track_id: str) -> None:
         song['album_track_total'] = len(track_items)
 
 
+class CollectionTracks(list):
+    """Only real catalog songs are iterable by the queue and monitors.
+
+    Keep device-only items separately for interactive imports.
+    """
+
+    def __init__(self, name: str = '', artist: str = '') -> None:
+        super().__init__()
+        self.name = name
+        self.artist = artist
+        self.local_files: list[dict[str, Any]] = []
+        self.positions: list[int] = []
+
+    def capture(self, item, track, position: int) -> bool:
+        uri = str(track.get('uri') or item.get('uri') or '')
+        local = uri.startswith('spotify:local:') or any(
+            row.get('is_local')
+            or row.get('isLocal')
+            or str(row.get('__typename', '')).startswith('LocalTrack')
+            or row.get('type') == 'local'
+            for row in (item, track)
+        )
+        if not local:
+            return False
+        fields = (
+            [unquote_plus(field) for field in uri.split(':')[2:5]]
+            if uri.startswith('spotify:local:')
+            else []
+        )
+        artist, album, title = (fields + ['', '', ''])[:3]
+        info = track.get('album') or track.get('albumOfTrack') or {}
+        names = _artist_names(track)
+        self.local_files.append({
+            'position': position,
+            'name': str(
+                track.get('name') or track.get('title') or title
+            ).strip(),
+            'artist': str(', '.join(names) or artist or self.artist).strip(),
+            'album_name': str(
+                (info.get('name') if isinstance(info, dict) else info)
+                or album
+                or self.name
+            ).strip(),
+        })
+        return True
+
+    def add(self, song: dict[str, Any], position: int) -> None:
+        self.append(song)
+        self.positions.append(position)
+
+    def ordered(self):
+        if self.local_files:
+            for position, song in zip(self.positions, self):
+                song['downtify_track_order'] = position
+        return self
+
+
 def album_tracks_from_id(album_id: str) -> list[dict[str, Any]]:
     payload = _fetch_embed_json('album', album_id)
     entity = _entity_from(payload)
@@ -843,12 +900,14 @@ def album_tracks_from_id(album_id: str) -> list[dict[str, Any]]:
     # from the tracks' artists (a guest on one track doesn't make the
     # album a compilation).
     album_fields = _album_artist_from_subtitle(entity.get('subtitle'))
-    songs: list[dict[str, Any]] = []
+    songs = CollectionTracks(album_name, str(entity.get('subtitle') or ''))
     for tracklist_slot, item in enumerate(track_items, start=1):
         if not isinstance(item, dict):
             continue
         track = _embed_row_track(item)
         if not isinstance(track, dict):
+            continue
+        if songs.capture(item, track, tracklist_slot - 1):
             continue
         track_id = track.get('id') or _id_from_uri(track.get('uri', ''))
         if not track_id:
@@ -874,19 +933,21 @@ def album_tracks_from_id(album_id: str) -> list[dict[str, Any]]:
         row['album_track_total'] = album_track_total
         row['preview_url'] = _track_preview_url(track)
         row.update(album_fields)
-        songs.append(row)
-    return songs
+        songs.add(row, tracklist_slot - 1)
+    return songs.ordered()
 
 
 def _parse_playlist_tracks(entity: dict[str, Any]) -> list[dict[str, Any]]:
     fallback_cover = _cover_url(entity)
     track_items = entity.get('trackList') or []
-    songs: list[dict[str, Any]] = []
-    for item in track_items:
+    songs = CollectionTracks()
+    for position, item in enumerate(track_items):
         if not isinstance(item, dict):
             continue
         track = _embed_row_track(item)
         if not isinstance(track, dict):
+            continue
+        if songs.capture(item, track, position):
             continue
         track_id = track.get('id') or _id_from_uri(track.get('uri', ''))
         if not track_id:
@@ -897,8 +958,8 @@ def _parse_playlist_tracks(entity: dict[str, Any]) -> list[dict[str, Any]]:
             fallback_cover=fallback_cover,
         )
         song['preview_url'] = _track_preview_url(track)
-        songs.append(song)
-    return songs
+        songs.add(song, position)
+    return songs.ordered()
 
 
 def _with_embed_previews(
@@ -910,9 +971,25 @@ def _with_embed_previews(
     ~50-100 tracks, so the rest keep none (the page can still look a clip
     up on demand, see ``GET /api/preview``)."""
 
+    embedded = _parse_playlist_tracks(entity)
+    # A paged response can omit local rows even when the embedded player
+    # lists them. Restore their slots only if the public song order agrees.
+    if (
+        isinstance(songs, CollectionTracks)
+        and not songs.local_files
+        and embedded.local_files
+        and [s['song_id'] for s in embedded]
+        == [s['song_id'] for s in songs[: len(embedded)]]
+    ):
+        songs.local_files = embedded.local_files
+        start = len(entity.get('trackList') or [])
+        songs.positions = embedded.positions + list(
+            range(start, start + len(songs) - len(embedded))
+        )
+        songs.ordered()
     previews = {
         song['song_id']: song['preview_url']
-        for song in _parse_playlist_tracks(entity)
+        for song in embedded
         if song.get('preview_url')
     }
     for song in songs:
@@ -1192,10 +1269,7 @@ def _graphql_all_tracks(
                 )
                 break
             items.extend(page)
-    songs = [
-        td for item in items if (td := _track_dict_from_graphql_item(item))
-    ]
-    return playlist_name, songs
+    return playlist_name, tracks_from_graphql_items(items)
 
 
 def tracks_from_graphql_items(items: Any) -> list[dict[str, Any]]:
@@ -1204,17 +1278,20 @@ def tracks_from_graphql_items(items: Any) -> list[dict[str, Any]]:
 
     if not isinstance(items, list):
         return []
-    songs = []
-    for item in items:
+    songs = CollectionTracks()
+    for position, item in enumerate(items):
         if not isinstance(item, dict):
             continue
         try:
+            wrapper = item.get('itemV2') or {}
+            if songs.capture(wrapper, wrapper.get('data') or {}, position):
+                continue
             song = _track_dict_from_graphql_item(item)
         except (AttributeError, KeyError, TypeError, ValueError):
             song = None
         if song:
-            songs.append(song)
-    return songs
+            songs.add(song, position)
+    return songs.ordered()
 
 
 def playlist_tracks_from_id(playlist_id: str) -> list[dict[str, Any]]:
@@ -1343,7 +1420,7 @@ def seen_playlist_cover(playlist_id: str) -> str:
 
 
 def _id_from_uri(uri: str) -> str:
-    if not uri:
+    if not uri or uri.startswith('spotify:local:'):
         return ''
     parts = uri.split(':')
     return parts[-1] if parts else ''

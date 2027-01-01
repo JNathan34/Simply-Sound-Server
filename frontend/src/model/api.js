@@ -326,6 +326,14 @@ function open(songURL) {
   return API.get('/api/song/url', { params: { url: songURL } })
 }
 
+function importLocalAudio(file, params) {
+  return API.post('/api/v1/import-audio', file, {
+    params: { ...params, name: file.name },
+    headers: { 'Content-Type': 'application/octet-stream' },
+    timeout: 180000,
+  })
+}
+
 function resolveUrl(url) {
   return API.get('/api/url/resolve', { params: { url } })
 }
@@ -1795,6 +1803,7 @@ export default {
   saveArtistSocial,
   open,
   resolveUrl,
+  importLocalAudio,
   artistTopSongs,
   artistTopSongsSaved,
   download,

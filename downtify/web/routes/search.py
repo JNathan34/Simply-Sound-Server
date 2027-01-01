@@ -68,7 +68,7 @@ from downtify.discovery import artist_profile
 from downtify.discovery.buy_links import buy_links
 from downtify.library import library_only
 from downtify.metadata import deezer, spotify
-from downtify.services import access
+from downtify.services import access, local_audio
 from downtify.services import activity as activity_service
 from downtify.services import artists as artist_service
 from downtify.services import settings as app_settings
@@ -338,11 +338,19 @@ def _track_details(song: dict[str, Any]) -> dict[str, Any]:
 def _spotify_details(kind: str, sid: str) -> dict[str, Any]:
     if kind == 'track':
         return _track_details(spotify.track_from_id(sid, with_album=True))
-    if kind == 'album':
-        return _collection_details('album', spotify.album_tracks_from_id(sid))
-    if kind == 'playlist':
-        name, cover, tracks = spotify.playlist_page_from_id(sid)
-        return _collection_details('playlist', tracks, name, cover)
+    if kind in {'album', 'playlist'}:
+        if kind == 'album':
+            tracks = spotify.album_tracks_from_id(sid)
+            name, cover = getattr(tracks, 'name', ''), ''
+        else:
+            name, cover, tracks = spotify.playlist_page_from_id(sid)
+        result = _collection_details(kind, tracks, name, cover)
+        result['spotify_id'] = sid
+        if isinstance(tracks, spotify.CollectionTracks) and tracks.local_files:
+            result['local_files'] = tracks.local_files
+            if not result['subtitle']:
+                result['subtitle'] = tracks.artist
+        return result
     if kind == 'artist':
         # The embed has no discography (see spotify.artist_name_from_id);
         # the releases come from the player's artist overview. The client
@@ -467,6 +475,21 @@ def url_resolve_endpoint(url: str = Query(...)) -> dict[str, Any]:
     except Exception as exc:
         logger.exception('Failed to resolve URL {}', url)
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@router.post('/api/v1/import-audio')
+async def import_audio_endpoint(
+    request: Request,
+    kind: str,
+    sid: str = Query(..., max_length=64),
+    name: str = Query(..., max_length=255),
+    position: Optional[int] = Query(None, ge=0, le=9999),
+):
+    if library_only.enabled(state.settings):
+        raise HTTPException(403, 'Spotify imports are disabled')
+    return await local_audio.import_audio(
+        request, kind, sid, position, name, _spotify_details
+    )
 
 
 @router.get('/api/preview')

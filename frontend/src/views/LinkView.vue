@@ -215,6 +215,8 @@
             </span>
           </p>
 
+          <LocalFilesImport v-if="details.spotify_id" :key="url" :collection="details" />
+
           <!-- Tracks -->
           <template v-if="details.tracks.length">
             <div class="flex flex-wrap items-center gap-3">
@@ -333,7 +335,7 @@
             />
           </div>
 
-          <UiEmpty v-else icon="search" :title="t('link.empty')" />
+          <UiEmpty v-else-if="!details.spotify_id" icon="search" :title="t('link.empty')" />
         </div>
       </div>
     </Transition>
@@ -356,6 +358,7 @@ import { knownArtistPhoto } from '/src/lib/artistPhotoProxy'
 import DownloadState from '/src/components/search/DownloadState.vue'
 import SimilarButton from '/src/components/similar/SimilarButton.vue'
 import ReleaseCard from '/src/components/search/ReleaseCard.vue'
+import LocalFilesImport from '/src/components/search/LocalFilesImport.vue'
 import SongPlayCell from '/src/components/library/SongPlayCell.vue'
 import API from '/src/model/api'
 import monitorAPI from '/src/model/monitor'
@@ -626,7 +629,7 @@ async function download(songs, { asAlbum = false } = {}) {
     // tracks are sent.
     const withOrder = songs.map((song) => ({
       ...song,
-      downtify_track_order: details.value.tracks.indexOf(song),
+      downtify_track_order: song.downtify_track_order ?? details.value.tracks.indexOf(song),
     }))
     const count = await dm.fromSongs(withOrder, {
       playlistUrl: isPlaylist ? url.value : '',
