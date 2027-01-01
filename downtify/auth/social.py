@@ -3,13 +3,16 @@
 import base64
 import secrets
 import threading
+from difflib import SequenceMatcher
 from io import BytesIO
-from time import monotonic, time_ns
+from time import monotonic
 from typing import Annotated
 
 from fastapi import HTTPException
 from PIL import Image
 from pydantic import BaseModel, Field
+
+from downtify.auth import chat
 
 
 class Profile(BaseModel):
@@ -36,6 +39,9 @@ class Command(BaseModel):
     )
     ack: int = Field(default=0, ge=0)
     profile: Profile | None = None
+    query: str = Field(default='', max_length=33)
+    text: str = Field(default='', max_length=2000)
+    before: int = Field(default=0, ge=0, le=2**63 - 1)
 
 
 def require(condition, status=403):
@@ -106,10 +112,17 @@ class Social:
                     track TEXT, sent BIGINT, PRIMARY KEY(sender, recipient, track)
                 )""")
 
+            chat.init(conn)
+
     def command(self, uid, username, cmd):
         if cmd.action in {'host', 'join', 'pulse', 'add', 'leave', 'poll'}:
             with self.lock:
                 return room(self.rooms, uid, username, cmd)
+        if cmd.action == 'search':
+            with self.db.connect() as conn:
+                return search(conn, uid, cmd.query)
+        if cmd.action == 'messages':
+            return chat.history(self.db, uid, cmd.peer, cmd.before)
         if cmd.action == 'update_profile':
             data = cmd.profile
             require(data and not cmd.peer, 422)
@@ -235,12 +248,18 @@ def friends(conn, uid, cmd):
     peer = cmd.peer
     if cmd.action in ('invite', 'accept'):
         if cmd.action == 'invite':
-            row = conn.execute(
-                'SELECT id FROM sound_people WHERE code=?',
-                (cmd.code.strip().upper(),),
-            ).fetchone()
-            require(row and row['id'] != uid, 404)
-            peer = row['id']
+            require(
+                peer
+                and peer != uid
+                and conn.execute(
+                    'SELECT 1 FROM users WHERE id=?', (peer,)
+                ).fetchone(),
+                404,
+            )
+            conn.execute(
+                'INSERT INTO sound_people (id,code) VALUES (?,?) ON CONFLICT(id) DO NOTHING',
+                (peer, new_code()),
+            )
         else:
             require(connected(conn, peer, uid))
         conn.execute(
@@ -257,16 +276,31 @@ def friends(conn, uid, cmd):
                 'DELETE FROM sound_inbox WHERE sender=? AND recipient=?',
                 (a, b),
             )
-    elif cmd.action == 'send':
-        require(
-            cmd.track
-            and connected(conn, uid, peer)
-            and connected(conn, peer, uid)
+            conn.execute(
+                'DELETE FROM sound_messages WHERE sender=? AND recipient=?',
+                (a, b),
+            )
+    elif cmd.action == 'unsend':
+        chat.check(conn, uid, peer)
+        conn.execute(
+            'DELETE FROM sound_inbox WHERE sender=? AND recipient=? AND sent=?',
+            (uid, peer, cmd.before),
         )
+        conn.execute(
+            'DELETE FROM sound_messages WHERE sender=? AND recipient=? AND sent=?',
+            (uid, peer, cmd.before),
+        )
+        return {}
+    elif cmd.action == 'message':
+        require(cmd.text.strip() and chr(0) not in cmd.text, 422)
+        return chat.save(conn, uid, peer, 'text', cmd.text.strip())
+    elif cmd.action == 'send':
+        require(cmd.track.strip(), 403)
+        saved = chat.save(conn, uid, peer, 'song', cmd.track)
         conn.execute(
             """INSERT INTO sound_inbox VALUES(?,?,?,?) ON CONFLICT(sender,recipient,track)
                      DO UPDATE SET sent=excluded.sent""",
-            (uid, peer, cmd.track, time_ns()),
+            (uid, peer, cmd.track, saved['messages'][0]['id']),
         )
         conn.execute(
             """DELETE FROM sound_inbox WHERE recipient=? AND sent < (
@@ -292,14 +326,52 @@ def friends(conn, uid, cmd):
         WHERE i.recipient=? ORDER BY i.sent DESC LIMIT 100""",
         (uid,),
     ).fetchall()
-    code = conn.execute(
-        'SELECT code FROM sound_people WHERE id=?', (uid,)
-    ).fetchone()['code']
     return dict(
-        code=code,
-        people=[dict(r) for r in people],
-        inbox=[dict(r) for r in inbox],
+        people=chat.previews(conn, uid, people), inbox=[dict(r) for r in inbox]
     )
+
+
+def search(conn, uid, query):
+    term = query.strip().removeprefix('@').casefold()
+    if not term:
+        return dict(people=[])
+    # Rank handles only. Resolve thumbnails just for the short list.
+    ranked = []
+    for row in conn.execute(
+        'SELECT id,username FROM users WHERE id<>?', (uid,)
+    ).fetchall():
+        handle = row['username'].casefold()
+        if term in handle:
+            score = (
+                0 if term == handle else 1 if handle.startswith(term) else 2
+            )
+        elif len(term) >= 3 and abs(len(term) - len(handle)) <= 3:
+            similarity = SequenceMatcher(None, term, handle).ratio()
+            if similarity < 0.72:
+                continue
+            score = 4 - similarity
+        else:
+            continue
+        ranked.append((score, len(handle), handle, row['id']))
+    people = []
+    for *_, peer in sorted(ranked)[:15]:
+        row = conn.execute(
+            """
+            SELECT u.id, u.username AS handle, COALESCE(NULLIF(p.name,''),u.username) AS name,
+                   COALESCE(p.thumb,'') AS avatar FROM users u
+                   LEFT JOIN sound_people p ON p.id=u.id WHERE u.id=?""",
+            (peer,),
+        ).fetchone()
+        if row:
+            sent = connected(conn, uid, peer)
+            received = connected(conn, peer, uid)
+            state = (
+                ('friend' if received else 'pending')
+                if sent
+                else ('request' if received else 'new')
+            )
+            people.append(dict(row, state=state))
+    return dict(people=people)
 
 
 def room(rooms, uid, name, cmd):

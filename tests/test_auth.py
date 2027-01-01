@@ -1256,6 +1256,7 @@ def test_sound_shared_open_identity_has_no_profile(client, monkeypatch):
 def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     import base64
     from io import BytesIO
+
     from PIL import Image
 
     assert client.get('/api/server/info').json()['capabilities']['social']
@@ -1280,7 +1281,7 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
 
     alice, bob = listener('alice'), listener('bob')
     assert not alice('friends')['people']
-    code = alice('friends')['code']
+    assert 'code' not in alice('friends')
     photo = BytesIO()
     Image.new('RGB', (80, 80), 'red').save(photo, 'JPEG')
     img = base64.b64encode(photo.getvalue()).decode()
@@ -1295,12 +1296,20 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     alice('update_profile', 422, profile=dict(bio='a' * 161))
     alice('update_profile', 422, profile=dict(avatar='invalid'))
     own = alice('update_profile', profile=data)['profile']
-    assert own['avatar'] and own['banner'] and own['handle'] == 'alice'
+    assert own['avatar']
+    assert own['banner']
+    assert own['handle'] == 'alice'
     assert alice('profile')['profile'] == own
     bob('invite', 404, code='invalid')
-    request = bob('invite', code=code.lower())['people'][0]
-    assert request['state'] == 'pending' and request['name'] == 'Alice A'
-    assert request['avatar'] and 'banner' not in request
+    found = bob('search', query='@AL')['people'][0]
+    assert found['state'] == 'new'
+    assert found['avatar']
+    assert set(found) == {'id', 'handle', 'name', 'state', 'avatar'}
+    request = bob('invite', peer=found['id'])['people'][0]
+    assert request['state'] == 'pending'
+    assert request['name'] == 'Alice A'
+    assert request['avatar']
+    assert 'banner' not in request
     a = request['id']
     bob('profile', 403, peer=a)
     bob('update_profile', 422, peer=a, profile=data)
@@ -1321,7 +1330,8 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     bob('profile', 403, peer=a)
 
     room = alice('host')
-    assert room['host'] and not room['track']
+    assert room['host']
+    assert not room['track']
     key = room['code']
     bob('poll', 403, code=key)
     assert bob('join', code=key)['members'] == ['alice', 'bob']
@@ -1377,17 +1387,106 @@ def test_deleting_listener_removes_social_data(client):
             uid, 'listener', Command(action=action, **params)
         )
 
-    code = command(first, 'friends')['code']
-    command(second, 'invite', code=code)
+    command(second, 'invite', peer=first)
     command(first, 'accept', peer=second)
     command(first, 'send', peer=second, track='track')
     command(second, 'send', peer=first, track='other')
     command(first, 'update_profile', profile=dict(pins=['one', 'two']))
     users.delete(first)
     with users.db.connect() as conn:
-        for table in ('sound_inbox', 'sound_links', 'sound_showcase'):
+        for table in (
+            'sound_inbox',
+            'sound_links',
+            'sound_showcase',
+            'sound_messages',
+        ):
             assert not conn.execute(f'SELECT 1 FROM {table}').fetchone()
         assert not conn.execute(
             'SELECT 1 FROM sound_people WHERE id=?', (first,)
         ).fetchone()
     assert command(second, 'profile')['profile']['friends'] == 0
+
+
+def test_listener_chat(client, monkeypatch):
+    from io import BytesIO
+
+    from PIL import Image
+
+    from downtify.auth import chat
+
+    url = '/api/puffdeck'
+
+    def signup(name):
+        uid = app_state.state.auth.users.create(name, PASSWORD)['id']
+        return uid, {
+            'Authorization': 'Bearer '
+            + _sign_in_app(client, name).json()['token']
+        }
+
+    a, alice = signup('alice')
+    b, bob = signup('bob')
+    _, other = signup('alice2')
+
+    def send(headers, action, status=200, **kw):
+        res = client.post(url, headers=headers, json=dict(action=action, **kw))
+        assert res.status_code == status, res.text[:100]
+        return res.json()
+
+    assert send(bob, 'search', query='@Alice')['people'][0]['id'] == a
+    assert send(bob, 'search', query='alcie')['people'][0]['id'] == a
+    assert (
+        send(alice, 'search', query='alice')['people'][0]['handle'] == 'alice2'
+    )
+    assert not send(bob, 'search', query='')['people']
+    send(alice, 'invite', 404, peer=a)
+    send(alice, 'invite', peer=b)
+    assert send(bob, 'search', query='ali')['people'][0]['state'] == 'request'
+    send(alice, 'message', 403, peer=b, text='hey')
+    send(bob, 'messages', 403, peer=a)
+    upload = f'{url}/upload/{b}'
+    assert (
+        client.post(upload, headers=alice, content=b'test').status_code == 403
+    )
+    send(bob, 'accept', peer=a)
+    send(bob, 'message', 422, peer=a, text='  ')
+    send(bob, 'message', 422, peer=a, text='a' * 2001)
+    send(alice, 'message', peer=b, text='Hi 🎵')
+    assert send(bob, 'friends')['people'][0]['unread'] == 1
+    reply = send(bob, 'messages', peer=a)['messages'][0]
+    assert reply['body'] == 'Hi 🎵'
+    assert not reply['mine']
+    assert not send(bob, 'friends')['people'][0]['unread']
+    send(bob, 'send', peer=a, track='one')
+    assert send(alice, 'messages', peer=b)['messages'][0]['kind'] == 'song'
+    for fmt, kind in [('PNG', 'photo'), ('GIF', 'gif')]:
+        img = BytesIO()
+        Image.new('RGB', (20, 20), 'blue').save(img, fmt)
+        data = img.getvalue()
+        result = client.post(upload, headers=alice, content=data)
+        assert result.status_code == 200, result.text[:100]
+        entry = result.json()['messages'][0]
+        assert entry['kind'] == kind
+        media = url + '/media/' + str(entry['id'])
+        assert client.get(media, headers=other).status_code == 404
+        assert client.get(media).status_code == 401
+        assert client.get(media, headers=bob).content == data
+    send(bob, 'unsend', peer=a, before=entry['id'])
+    assert client.get(media, headers=bob).content == data
+    assert (
+        client.post(upload, headers=alice, content=b'bad').status_code == 415
+    )
+    monkeypatch.setattr(chat, 'MAX_FILE', 10)
+    assert client.post(upload, headers=alice, content=data).status_code == 413
+    for i in range(50):
+        send(bob, 'message', peer=a, text=str(i))
+    page = send(alice, 'messages', peer=b)
+    assert page['more']
+    assert len(page['messages']) == 50
+    old = send(alice, 'messages', peer=b, before=page['messages'][-1]['id'])
+    assert len(old['messages']) == 4
+    assert not old['more']
+    send(alice, 'unsend', peer=b, before=entry['id'])
+    assert client.get(media, headers=bob).status_code == 404
+    send(bob, 'remove', peer=a)
+    assert client.get(media, headers=alice).status_code == 404
+    send(alice, 'messages', 403, peer=b)

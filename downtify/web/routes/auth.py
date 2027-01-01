@@ -16,7 +16,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
-from downtify.auth import access, social
+from downtify.auth import access, chat, social
 from downtify.auth.core import (
     SESSION_COOKIE,
     SESSION_TTL,
@@ -80,19 +80,54 @@ def _me(request: Request) -> Principal:
     return principal
 
 
-@router.post('/api/puffdeck')
-def sound_social(request: Request, cmd: social.Command):
+def _listener(request: Request) -> Principal:
     me = _me(request)
     if _store().auth_disabled or me.kind not in ('device', 'session'):
         # A 401 revokes the Android pairing, even for unrelated playback.
         raise HTTPException(403, 'Profiles require individual accounts')
+    return me
+
+
+@router.post('/api/puffdeck/upload/{peer}')
+async def upload_message(request: Request, peer: int):
+    uid = _listener(request).user_id
+    db = _store().users.db
+    await asyncio.to_thread(chat.check_upload, db, uid, peer)
+    payload = bytearray()
+    async for chunk in request.stream():
+        if len(payload) + len(chunk) > chat.MAX_FILE:
+            raise HTTPException(413)
+        payload.extend(chunk)
+    return await asyncio.to_thread(chat.upload, db, uid, peer, bytes(payload))
+
+
+@router.get('/api/puffdeck/media/{key}')
+def message_media(request: Request, key: int):
+    uid = _listener(request).user_id
+    media, content = chat.download(_store().users.db, uid, key)
+    return Response(
+        content,
+        media_type=media,
+        headers={
+            'Cache-Control': 'private, no-store',
+            'X-Content-Type-Options': 'nosniff',
+            'Content-Disposition': 'attachment',
+        },
+    )
+
+
+@router.post('/api/puffdeck')
+def sound_social(request: Request, cmd: social.Command):
+    me = _listener(request)
     result = _store().users.social.command(me.user_id, me.username, cmd)
     # The social command has already checked reciprocal friendship.
     profile = result.get('profile')
     history = app_state.state.play_history
     owner = cmd.peer or me.user_id
-    if profile and history is not None and (
-        owner == me.user_id or profile['shareStats']
+    if (
+        profile
+        and history is not None
+        and (owner == me.user_id or profile['shareStats'])
     ):
         profile['totals'] = history.profile_totals(owner)
     return result

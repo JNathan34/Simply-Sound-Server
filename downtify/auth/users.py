@@ -626,6 +626,10 @@ class UserStore:
                     (user_id, user_id),
                 )
                 conn.execute(
+                    'DELETE FROM sound_messages WHERE sender = ? OR recipient = ?',
+                    (user_id, user_id),
+                )
+                conn.execute(
                     'DELETE FROM sound_inbox WHERE sender = ? OR recipient = ?',
                     (user_id, user_id),
                 )
