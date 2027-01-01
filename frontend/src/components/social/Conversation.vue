@@ -72,127 +72,143 @@
           Send a message, share a song or listen together.
         </p>
       </div>
-      <div
-        v-for="message in messages"
-        :key="message.id"
-        class="chat-row group"
-        :data-incoming="
-          !message.mine && message.status && message.status !== 'seen'
-            ? message.id
-            : undefined
-        "
-        :class="{ mine: message.mine }"
-      >
-        <div class="bubble">
-          <RouterLink
-            v-if="message.collection"
-            :to="message.collection.to"
-            class="flex items-center gap-3 text-left"
-          >
-            <AppIcon
-              :name="message.collection.type === 'album' ? 'music' : 'playlist'"
-              :size="23"
-            />
-            <span class="min-w-0">
-              <strong class="block line-clamp-2">{{
-                message.collection.label
-              }}</strong>
-              <span class="text-sm">Open {{ message.collection.type }}</span>
-            </span>
-          </RouterLink>
-          <button
-            v-else-if="message.look"
-            type="button"
-            class="flex items-center gap-3 text-left"
-            @click="copyLook(message.body)"
-          >
-            <span
-              class="size-9 rounded-full"
-              :style="{ background: message.look }"
-            />
-            <span
-              ><strong class="block">Simply Sound look</strong
-              ><span class="text-sm">Copy code</span></span
-            >
-          </button>
-          <p v-else-if="message.kind === 'text'" class="whitespace-pre-wrap">
-            {{ message.body }}
-          </p>
-          <template v-else-if="message.kind === 'song'">
-            <button
-              v-if="tracks.has(message.body)"
-              class="flex max-w-full items-center gap-3 text-left"
-              @click="play(message.body)"
-            >
-              <CoverArt
-                :src="
-                  tracks.get(message.body).hasCover
-                    ? tracks.get(message.body).cover
-                    : ''
-                "
-                :name="tracks.get(message.body).title"
-                class="size-11"
-              />
-              <span class="min-w-0"
-                ><strong class="block truncate">{{
-                  tracks.get(message.body).title
-                }}</strong
-                ><span class="block truncate text-sm">{{
-                  tracks.get(message.body).artist
-                }}</span></span
-              >
-              <AppIcon name="play" :size="19" />
-            </button>
-            <span v-else>Song unavailable</span>
-          </template>
-          <MessageMedia v-else :message="message" />
-          <div class="message-stamp">
-            <time :title="new Date(message.time).toLocaleString()">{{
-              new Date(message.time).toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              })
-            }}</time>
-            <span
-              v-if="message.mine"
-              class="receipt"
-              :class="{ seen: message.status === 'seen' }"
-              role="img"
-              :aria-label="receiptLabel(message)"
-              :title="receiptLabel(message)"
-            >
-              <svg
-                viewBox="0 0 20 14"
-                width="19"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <path
-                  v-if="
-                    message.status === 'seen' || message.status === 'delivered'
-                  "
-                  d="m1 7 4 4 8-9 M9 9l2 2 8-9"
-                />
-                <path v-else d="m5 7 4 4 8-9" />
-              </svg>
-            </span>
-          </div>
-        </div>
-        <button
-          v-if="message.mine"
-          class="p-2 text-muted opacity-60 hover:text-danger focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
-          aria-label="Unsend"
-          title="Unsend"
-          @click="unsend(message)"
+      <template v-for="(message, index) in messages" :key="message.id">
+        <time
+          v-if="message.day !== messages[index - 1]?.day"
+          class="chat-day"
+          >{{ message.day }}</time
         >
-          <AppIcon name="trash" :size="16" />
-        </button>
-      </div>
+        <div
+          class="chat-row group"
+          :data-incoming="
+            !message.mine && message.status && message.status !== 'seen'
+              ? message.id
+              : undefined
+          "
+          :class="{
+            mine: message.mine,
+            first:
+              message.mine !== messages[index - 1]?.mine ||
+              message.day !== messages[index - 1]?.day,
+          }"
+        >
+          <div class="bubble">
+            <RouterLink
+              v-if="message.collection"
+              :to="message.collection.to"
+              class="flex items-center gap-3 text-left"
+            >
+              <AppIcon
+                :name="
+                  message.collection.type === 'album' ? 'music' : 'playlist'
+                "
+                :size="23"
+              />
+              <span class="min-w-0">
+                <strong class="block line-clamp-2">{{
+                  message.collection.label
+                }}</strong>
+                <span class="text-sm">Open {{ message.collection.type }}</span>
+              </span>
+            </RouterLink>
+            <button
+              v-else-if="message.look"
+              type="button"
+              class="flex items-center gap-3 text-left"
+              @click="copyLook(message.body)"
+            >
+              <span
+                class="size-9 rounded-full"
+                :style="{ background: message.look }"
+              />
+              <span
+                ><strong class="block">Simply Sound look</strong
+                ><span class="text-sm">Copy code</span></span
+              >
+            </button>
+            <span
+              v-else-if="message.kind === 'text'"
+              class="chat-text whitespace-pre-wrap"
+              dir="auto"
+              >{{ message.body }}</span
+            >
+            <template v-else-if="message.kind === 'song'">
+              <button
+                v-if="tracks.has(message.body)"
+                class="flex max-w-full items-center gap-3 text-left"
+                @click="play(message.body)"
+              >
+                <CoverArt
+                  :src="
+                    tracks.get(message.body).hasCover
+                      ? tracks.get(message.body).cover
+                      : ''
+                  "
+                  :name="tracks.get(message.body).title"
+                  class="size-11"
+                />
+                <span class="min-w-0"
+                  ><strong class="block truncate">{{
+                    tracks.get(message.body).title
+                  }}</strong
+                  ><span class="block truncate text-sm">{{
+                    tracks.get(message.body).artist
+                  }}</span></span
+                >
+                <AppIcon name="play" :size="19" />
+              </button>
+              <span v-else>Song unavailable</span>
+            </template>
+            <MessageMedia v-else :message="message" />
+            <div class="message-stamp">
+              <time :title="new Date(message.time).toLocaleString()">{{
+                new Date(message.time).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })
+              }}</time>
+              <span
+                v-if="message.mine"
+                class="receipt"
+                :class="{ seen: message.status === 'seen' }"
+                role="img"
+                :aria-label="receiptLabel(message)"
+                :title="receiptLabel(message)"
+              >
+                <svg
+                  viewBox="0 0 20 14"
+                  width="17"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    v-if="
+                      message.status === 'seen' ||
+                      message.status === 'delivered'
+                    "
+                    d="m1 7 4 4 8-9 M9 9l2 2 8-9"
+                  />
+                  <path v-else d="m5 7 4 4 8-9" />
+                </svg>
+              </span>
+            </div>
+          </div>
+          <button
+            v-if="message.mine"
+            class="p-2 text-muted opacity-60 hover:text-danger focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+            aria-label="Unsend"
+            title="Unsend"
+            @click="unsend(message)"
+          >
+            <AppIcon name="trash" :size="16" />
+          </button>
+        </div>
+      </template>
     </div>
     <Invitation v-if="invitation" :invite="invitation" class="mx-3" />
     <div
@@ -296,7 +312,9 @@ const draft = ref(''),
   upload = ref(null),
   working = ref(false)
 const { tracks, session } = rooms
+const dayFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 function chatCard(message) {
+  message = { ...message, day: dayFormat.format(message.time) }
   if (message.kind !== 'text') return message
   const collection = sharedCollection(message.body, window.location.origin)
   if (collection) return { ...message, collection }
