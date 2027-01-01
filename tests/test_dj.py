@@ -109,6 +109,11 @@ def test_device_link_and_isolation(tmp_path, monkeypatch):
         assert state['busy']
         await asyncio.sleep(0)
         assert state['code'] == 'EXAMPLE'
+        retry = await jobs.request(a, dj.Mix(action='connect'), None)
+        assert retry is state
+        assert len(jobs.tasks) == 1
+        assert await jobs.request(b, status, None) == {}
+        assert await jobs.request(c, status, None) == {}
         await asyncio.gather(*jobs.tasks.values())
         assert state['connected']
         assert 'code' not in state
@@ -122,10 +127,55 @@ def test_device_link_and_isolation(tmp_path, monkeypatch):
         result = await jobs.request(a, chat, None)
         await asyncio.gather(*jobs.tasks.values())
         assert result['message'] == 'Try this.'
+        retry = await jobs.request(a, dj.Mix(action='connect'), None)
+        assert retry == dict(connected=True, email='example@example.test')
+        assert not jobs.tasks
         assert result['songs'] == [dict(index=0)]
         assert await jobs.request(b, status, None) == {}
         await jobs.request(a, dj.Mix(action='disconnect'), None)
         assert await jobs.request(a, status, None) == {}
+        assert not list(tmp_path.iterdir())
+
+    asyncio.run(run())
+
+
+def test_abandoned_login_and_server_capacity(tmp_path, monkeypatch):
+    monkeypatch.setenv('SIMPLY_DJ_HOME', str(tmp_path))
+    monkeypatch.setattr(dj.shutil, 'which', lambda _: 'test')
+    jobs = dj.Jobs()
+    phones = [
+        SimpleNamespace(user_id=1, device_id=str(i), kind='device')
+        for i in range(6)
+    ]
+    connect = dj.Mix(action='connect')
+    status = dj.Mix(action='status')
+
+    @asynccontextmanager
+    async def worker(saved):
+        await asyncio.Event().wait()
+        yield None, ''
+
+    monkeypatch.setattr(dj, 'worker', worker)
+
+    async def run():
+        await jobs.request(phones[0], connect, None)
+        # An interrupted request can be cancelled before run() ever starts.
+        task = next(iter(jobs.tasks.values()))
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+        assert not jobs.tasks
+        assert await jobs.request(phones[0], status, None) == {}
+        for phone in phones[:5]:
+            await jobs.request(phone, connect, None)
+        with pytest.raises(HTTPException) as exc:
+            await jobs.request(phones[5], connect, None)
+        assert exc.value.status_code == 429
+        assert exc.value.headers['Retry-After'] == '5'
+        assert (await jobs.request(phones[0], connect, None))['busy']
+        for phone in phones[:5]:
+            await jobs.request(phone, dj.Mix(action='cancel'), None)
+        assert not jobs.tasks
+        assert not jobs.states
         assert not list(tmp_path.iterdir())
 
     asyncio.run(run())

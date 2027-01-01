@@ -2060,6 +2060,11 @@ def test_dj_requires_linked_device_and_revokes_its_login(client, tmp_path, monke
     assert 'no-store' in response.headers['cache-control']
     key = tmp_path / 'logins' / dj.identity(1, device['id'])
     key.write_text('fixture')
+    # Returning from the browser with the sign-in already complete is a success.
+    retry = client.post(endpoint, json={'action': 'connect'}, headers=headers)
+    assert retry.status_code == 200
+    assert retry.json() == {'connected': True, 'email': ''}
+    assert 'no-store' in retry.headers['cache-control']
     store.revoke_device(device['id'])
     assert not key.exists()
     assert client.post(endpoint, json=status, headers=headers).status_code == 401

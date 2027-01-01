@@ -394,7 +394,8 @@ class Jobs:
         self.states = {}
         self.last = {}
 
-    async def run(self, key, uid, saved, cmd, history, state):
+    @staticmethod
+    async def run(uid, saved, cmd, history, state):
         try:
             async with asyncio.timeout(
                 870 if cmd.action == 'connect' else 180
@@ -426,10 +427,19 @@ class Jobs:
                 if cmd.action in {'connect', 'status'}
                 else 'Codex could not finish. Check your usage or reconnect ChatGPT and try again.'
             )
-        finally:
-            state.pop('busy', None)
-            self.tasks.pop(key, None)
-            asyncio.get_running_loop().call_later(900, self.expire, key, state)
+
+    def finished(self, key, state, task):
+        # A task cancelled before its first event loop turn never enters run().
+        # Its callback must not remove a newer request from this device.
+        if self.tasks.get(key) is not task:
+            return
+        self.tasks.pop(key)
+        if task.cancelled():
+            self.states.pop(key, None)
+            self.last.pop(key, None)
+            return
+        state.pop('busy', None)
+        asyncio.get_running_loop().call_later(900, self.expire, key, state)
 
     def expire(self, key, state):
         if self.states.get(key) is state and key not in self.tasks:
@@ -453,6 +463,9 @@ class Jobs:
             if active:
                 active.cancel()
                 await asyncio.gather(active, return_exceptions=True)
+            if self.states.get(key) is not state and key in self.states:
+                # A second request entered while the old task was stopping.
+                raise HTTPException(409, 'DJ request changed')
             self.tasks.pop(key, None)
             self.states.pop(key, None)
             self.last.pop(key, None)
@@ -464,10 +477,21 @@ class Jobs:
                 return state
             if not saved.is_file():
                 return {}
-        if active or len(self.tasks) >= 5:
-            raise HTTPException(409, 'DJ busy')
-        if cmd.action == 'connect' and saved.is_file():
-            raise HTTPException(409)
+        if cmd.action == 'connect':
+            # A phone may reopen the app after launching the sign-in browser.
+            # Retain the same login and never echo an old conversation here.
+            if saved.is_file():
+                return dict(
+                    connected=True, email=(state or {}).get('email', '')
+                )
+            if active and state and not state.get('connected'):
+                return state
+        if active:
+            raise HTTPException(409, 'DJ request in progress')
+        if len(self.tasks) >= 5:
+            raise HTTPException(
+                429, 'DJ server at capacity', headers={'Retry-After': '5'}
+            )
         if cmd.action in {'ask', 'mix', 'chat'}:
             valid = (
                 cmd.turns and cmd.turns[-1].role == 'listener'
@@ -492,9 +516,11 @@ class Jobs:
             email=(state or {}).get('email', ''),
         )
         self.states[key] = state
-        self.tasks[key] = asyncio.create_task(
-            self.run(key, me.user_id, saved, cmd, history, state)
+        task = asyncio.create_task(
+            self.run(me.user_id, saved, cmd, history, state)
         )
+        self.tasks[key] = task
+        task.add_done_callback(lambda done: self.finished(key, state, done))
         return state
 
 
