@@ -371,6 +371,7 @@ import AppIcon from '/src/components/ui/AppIcon.vue'
 import UiModal from '/src/components/ui/UiModal.vue'
 import CoverArt from '/src/components/ui/CoverArt.vue'
 import { useLibrary } from '/src/model/library'
+import { normalizeTrack } from '/src/lib/library'
 import Avatar from '/src/components/social/Avatar.vue'
 import ListeningStatus from '/src/components/social/ListeningStatus.vue'
 import Conversation from '/src/components/social/Conversation.vue'
@@ -459,6 +460,7 @@ const activity = computed(() =>
     ? social.profileActivity.value
     : null
 )
+const lookedUp = ref([])
 const matchedSong = computed(() => {
   const song = activity.value
   if (!song?.title) return null
@@ -467,9 +469,29 @@ const matchedSong = computed(() => {
     (t.artist || '').toLowerCase() === (song.artist || '').toLowerCase()
   return (
     library.tracks.value.find(matches) ||
+    lookedUp.value.find(matches) ||
     [...rooms.tracks.value.values()].find(matches)
   )
 })
+// A direct link to chat can open before the library or pinned songs have loaded.
+// Watch the labels so the presence pulse won't repeat an unsuccessful lookup.
+watch(
+  [() => activity.value?.title, () => activity.value?.artist, account],
+  async ([title, artist], _, onCleanup) => {
+    lookedUp.value = []
+    if (!title || matchedSong.value) return
+    let current = true
+    onCleanup(() => (current = false))
+    try {
+      const { data } = await API.lookupLibrarySongs([
+        { title, artist: artist || '' },
+      ])
+      if (current) lookedUp.value = (data || []).map(normalizeTrack)
+    } catch {
+      // The activity still works without library access.
+    }
+  }
+)
 function playActivity() {
   if (matchedSong.value)
     player.setPlaylist([matchedSong.value], { startIndex: 0, context: null })
