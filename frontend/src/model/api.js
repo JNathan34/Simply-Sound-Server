@@ -1877,6 +1877,8 @@ export default {
   logout,
   getMe,
   renameMe,
+  accountDetails: () => API.get('/api/me/details'),
+  saveAccountDetails: (fields) => API.post('/api/me/details', fields),
   changeMyPassword,
   setPreferences,
   signOutEverywhere,

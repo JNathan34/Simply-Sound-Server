@@ -18,6 +18,11 @@ from downtify.core.db.errors import IntegrityError
 def init_accounts(users):
     with users.db.connect() as conn:
         conn.execute("""
+            CREATE TABLE IF NOT EXISTS sound_birthdays (
+              user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+              birthday TEXT NOT NULL
+            )""")
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS sound_profiles (
               user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
               email TEXT UNIQUE NOT NULL

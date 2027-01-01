@@ -1674,3 +1674,40 @@ def test_dj_requires_linked_device_and_revokes_its_login(client, tmp_path, monke
     store.revoke_device(device['id'])
     assert not key.exists()
     assert client.post(endpoint, json=status, headers=headers).status_code == 401
+
+
+def test_own_account_details(client):
+    store = app_state.state.auth
+    users = store.users
+    other = users.create('another', 'test-account-password')
+    _, token = store.create_device('Phone', user_id=1)
+    headers = {'Authorization': f'Bearer {token}'}
+    url = '/api/me/details'
+    assert client.get(url).status_code == 401
+    assert client.get(url, headers=headers).json()['email'] == ''
+
+    def save(**fields):
+        return client.post(url, headers=headers, json=fields)
+
+    assert save(user_id=other['id'], name='Wrong').status_code == 400
+    assert save(email='new@example.org').status_code == 403
+    assert save(birthday='2001-02-29').status_code == 400
+    assert save(birthday='2999-01-01').status_code == 400
+    data = save(name='New name', birthday='2000-02-29', username='renamed',
+                email='NEW@example.org', password='downtify')
+    assert data.status_code == 200, data.text
+    assert data.json() == dict(name='New name', birthday='2000-02-29',
+                               username='renamed', email='new@example.org')
+    assert 'no-store' in data.headers['cache-control']
+    assert save(username='ANOTHER', birthday='').status_code == 400
+    assert client.get(url, headers=headers).json() == data.json()
+    assert users.authenticate('new@example.org', 'downtify')['username'] == 'renamed'
+    profile = client.post('/api/puffdeck', headers=headers, json={'action': 'profile'}).json()['profile']
+    assert profile['name'] == 'New name' and profile['handle'] == 'renamed'
+    assert 'email' not in profile and 'birthday' not in profile
+    assert save(birthday='').json()['birthday'] == ''
+    assert save(email='next@example.org', password='downtify').status_code == 200
+    assert users.authenticate('new@example.org', 'downtify') is None
+    assert _sign_in(client, 'another', 'test-account-password').status_code == 200
+    assert client.get(url).json()['email'] == ''
+    assert client.post(url, json=dict(email='next@example.org', password='test-account-password')).status_code == 400

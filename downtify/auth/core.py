@@ -1054,6 +1054,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_m('POST'), r'^/api/puffdeck/dj$', CLIENT),
         (_m('POST'), r'^/api/puffdeck/upload/[0-9]+$', CLIENT),
         (_m('GET'), r'^/api/puffdeck/media/[0-9]+$', CLIENT),
+        (_m('GET', 'POST'), r'^/api/me/details$', CLIENT),
         (_READ, r'^/api/me$', CLIENT),
         # Your storage quota and usage (downtify/web/routes/storage_quota.py).
         (_READ, r'^/api/me/storage$', CLIENT),

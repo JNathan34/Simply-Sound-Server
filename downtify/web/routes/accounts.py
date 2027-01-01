@@ -28,6 +28,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from loguru import logger
 
+from downtify.auth import details
 from downtify.auth.activity import (
     KINDS,
     clean_queue,
@@ -113,6 +114,29 @@ async def _sign_out_user(user_id: int, keep_session: str = '') -> None:
 
 
 # ── You ─────────────────────────────────────────────────────────────────
+
+
+@router.api_route('/api/me/details', methods=['GET', 'POST'])
+async def account_details(request: Request, response: Response):
+    _accounts_on()
+    me = _me(request)
+    if me.kind not in {'session', 'device'}:
+        raise HTTPException(403, 'Sign in with your personal account')
+    response.headers['Cache-Control'] = 'private, no-store'
+    ip = activity_service.request_ip(request)
+    limiter = app_state.state.login_limiter
+    try:
+        if request.method == 'GET':
+            return await asyncio.to_thread(details.read, _users(), me.user_id)
+        data = await _json(request)
+        if 'email' in data and limiter.retry_after(ip):
+            raise HTTPException(429, 'Too many attempts. Try again later.')
+        return await asyncio.to_thread(details.save, _users(), me.user_id, data)
+    except details.WrongPassword as exc:
+        limiter.fail(ip)
+        raise HTTPException(403, str(exc)) from exc
+    except UserError as exc:
+        raise _bad(exc) from exc
 
 
 @router.get('/api/me')

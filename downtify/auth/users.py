@@ -620,6 +620,9 @@ class UserStore:
                 conn.execute(
                     'DELETE FROM sound_profiles WHERE user_id = ?', (user_id,)
                 )
+                conn.execute(
+                    'DELETE FROM sound_birthdays WHERE user_id = ?', (user_id,)
+                )
                 # SQLite connections do not all enforce ON DELETE CASCADE.
                 conn.execute(
                     'DELETE FROM sound_links WHERE sender = ? OR recipient = ?',

@@ -1,18 +1,31 @@
+<img src="docs/showcase/server-banner.png" alt="Simply Sound Server with the web album library" width="100%">
+
 # Simply Sound Server
 
-Self-host music for [Simply Sound on Android](https://github.com/JNathan34/Simply-Sound). Review listener requests in the web dashboard and let approved users sign in with their email and password.
+Run your own music library in a browser and take it with you on [Simply Sound for Android](https://github.com/JNathan34/Simply-Sound). Invite listeners, review sign-up requests and manage access from one dashboard.
 
-This is a modified distribution of [Downtify 3.16.1](https://github.com/henriquesebastiao/downtify/tree/6bf6cf4f0fd2090b368431661c80d7fa64c5738b) by Henrique Sebastião and contributors. JNathan34 added the account and approval flows on 1 January 2027. The upstream history, [documentation](UPSTREAM.md) and [AGPL-3.0 license](LICENSE) are included.
+**[Run the server](#run-the-server)** · **[Manage accounts](#existing-accounts)** · **[Get the Android app](https://github.com/JNathan34/Simply-Sound/releases/latest)**
+
+## Inside the web player
+
+<p align="center">
+  <a href="docs/showcase/home.png"><img src="docs/showcase/home.png" width="49%" alt="Web home with recent albums and library totals"></a>
+  <a href="docs/showcase/tracks.png"><img src="docs/showcase/tracks.png" width="49%" alt="Tracks with album artwork, duration and playback controls"></a>
+</p>
+
+[Browse the full album grid](docs/showcase/albums.png) · Screenshots from a self-hosted library. Cover art belongs to the respective rights holders.
 
 ## Run the server
 
 Clone this repository and run `docker compose up -d --build`. The dashboard listens on port 8000. Change the initial administrator password before exposing the server and put it behind HTTPS. Use the same HTTPS address in Simply Sound 0.9.0 or newer. New installations use the upstream first-run account described in [the original documentation](UPSTREAM.md).
 
-**Upgrading a server** Stop the previous container, back up the database and configuration, and preserve all existing mounts, environment variables, network settings and user IDs. The example Compose file points at fresh local directories. Point the replacement at your existing data before starting it. Never run both containers against the same database. Startup adds five tables to the auth database. To roll back, stop the new version and restore the backup with the original image.
+**Upgrading a server** Stop the previous container, back up the database and configuration, and preserve all existing mounts, environment variables, network settings and user IDs. The example Compose file points at fresh local directories. Point the replacement at your existing data before starting it. Never run both containers against the same database. Startup creates missing account and profile tables in the auth database. To roll back, stop the new version and restore the backup with the original image.
 
 ## Existing accounts
 
-Open the server in a browser and choose **Link an existing account**. Enter your existing username, an unused email address and your current password. The address can be attached once and cannot replace an existing or pending address. This keeps your original profile, music and device sessions. Use this flow for the initial administrator too.
+Signed-in listeners without an email see **Add your email** when they open the web player or Simply Sound for Android 0.10.40 and later. **Later** dismisses the prompt for that session. On the web, open **Settings → General → Account** to edit your display name, username, email or optional date of birth. On Android, use **Settings → Account**. Email changes require the current password. Email and birthday are excluded from social profiles.
+
+To sign in for the first time without an email, choose **Link an existing account** on the web or **No email yet? Use username** on Android. Enter your own username and password. Adding an email preserves your music, profile and paired devices.
 
 Android and web sign-in use email and password. Code pairing is retired. Under **Settings → Apps**, copy the server address, download the Android app or revoke a connected device. The server display name and icons use Simply Sound. The API keeps the Downtify product identifier for older clients.
 
@@ -92,3 +105,8 @@ Only explicitly approved playlist saves can enqueue downloads through the existi
 ## Animated profile banners
 
 Android 0.10.39 supports uploading animated GIFs through the profile editor. The server applies the selected crop to every frame, removes metadata, normalises very short delays to 20 ms and loops the result. The maximum upload size is 8 MiB. To limit decoding work, GIFs can have up to 180 frames, 2,048 pixels per side, 2,097,152 pixels per frame and 60 million pixels across all frames. Saved animations are scaled to fit within 2 MiB. Existing JPEG banners and avatars need no migration.
+
+
+## Credits
+
+Based on [Downtify 3.16.1](https://github.com/henriquesebastiao/downtify/tree/6bf6cf4f0fd2090b368431661c80d7fa64c5738b) by Henrique Sebastião and contributors. JNathan34 added account approvals, social features and Simply Sound integration on 1 January 2027. See the [upstream documentation](UPSTREAM.md) and [AGPL-3.0 licence](LICENSE).

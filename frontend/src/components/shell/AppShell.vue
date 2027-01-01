@@ -1,6 +1,7 @@
 <template>
   <SignIn v-if="auth.mustSignIn.value" />
   <div v-else class="flex min-h-dvh bg-bg text-fg">
+    <AccountDetails v-if="auth.user.value && !auth.authDisabled.value" :key="auth.user.value.id" prompt />
     <RouteProgress />
     <SideNav class="hidden md:flex" />
     <div class="flex min-w-0 flex-1 flex-col">
@@ -48,6 +49,7 @@
 </template>
 
 <script setup>
+import AccountDetails from '../settings/AccountDetails.vue'
 import { defineAsyncComponent, ref, watch, onMounted, onUnmounted } from 'vue'
 import {
   libraryOnly,

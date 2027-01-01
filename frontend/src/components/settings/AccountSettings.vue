@@ -65,32 +65,7 @@
       <span>{{ t('account.defaultPasswordWarning') }}</span>
     </div>
 
-    <SettingRow
-      :label="t('account.username')"
-      :description="t('account.usernameHint')"
-      stacked
-    >
-      <form
-        class="flex w-full flex-col gap-2 sm:flex-row sm:items-end"
-        @submit.prevent="saveUsername"
-      >
-        <UiInput
-          v-model="username"
-          class="min-w-0 flex-1"
-          :label="t('account.username')"
-          icon="user"
-          autocomplete="username"
-          :error="usernameError"
-        />
-        <UiButton
-          type="submit"
-          :loading="savingUsername"
-          :disabled="!username.trim() || username.trim() === user?.username"
-        >
-          {{ t('apps.save') }}
-        </UiButton>
-      </form>
-    </SettingRow>
+    <AccountDetails :key="user?.id" />
 
     <SettingRow
       :label="t('account.password')"
@@ -139,10 +114,11 @@
 </template>
 
 <script setup>
+import AccountDetails from './AccountDetails.vue'
 // Settings > General > Account: who is signed in, their username and
 // password, and signing out. Everyone manages their own here; admins
 // manage the others in Settings > Users.
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
@@ -198,27 +174,6 @@ const toneClass = computed(
 )
 
 onMounted(loadStorage)
-
-const username = ref(user.value?.username || '')
-const usernameError = ref('')
-const savingUsername = ref(false)
-watch(user, (value) => {
-  if (value) username.value = value.username
-})
-
-async function saveUsername() {
-  savingUsername.value = true
-  usernameError.value = ''
-  try {
-    const res = await API.renameMe(username.value.trim())
-    auth.setUser(res.data.user)
-    ui.toast(t('account.saved'), { kind: 'success' })
-  } catch (err) {
-    usernameError.value = errorOf(err)
-  } finally {
-    savingUsername.value = false
-  }
-}
 
 const currentPassword = ref('')
 const newPassword = ref('')
