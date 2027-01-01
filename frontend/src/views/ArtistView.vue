@@ -21,7 +21,7 @@
         @edit-banner="openArtModal('banner')"
       >
         <template #subtitle>
-          {{ facts }}
+          {{ canBrowse ? t('search.inLibrary') + ' · ' : '' }}{{ facts }}
         </template>
         <template #actions>
           <PlayButton
@@ -75,7 +75,13 @@
       >
         <UiTabs class="mt-4" :items="tabs" :model-value="tab" />
 
-        <template v-if="tab === 'albums'">
+        <ArtistDiscography
+          v-if="tab === 'discography'"
+          :key="artist.name"
+          :name="artist.name"
+          :tracks="artist.tracks"
+        />
+        <template v-else-if="tab === 'albums'">
           <div
             class="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6"
           >
@@ -223,6 +229,7 @@ import ArtistWatchButton from '/src/components/monitor/ArtistWatchButton.vue'
 import CollectionHero from '/src/components/library/CollectionHero.vue'
 import DetailState from '/src/components/library/DetailState.vue'
 import MediaTile from '/src/components/library/MediaTile.vue'
+import ArtistDiscography from '/src/components/library/ArtistDiscography.vue'
 import PlayButton from '/src/components/library/PlayButton.vue'
 import TopSongsShelf from '/src/components/library/TopSongsShelf.vue'
 import TrackList from '/src/components/library/TrackList.vue'
@@ -337,17 +344,28 @@ const linkCount = computed(
 // same way as LibraryView/QueueView/MonitorView - the active one lives in
 // the route's own query string, so it's bookmarkable and survives a refresh.
 const TAB_IDS = ['albums', 'tracks', 'topsongs', 'related', 'bio', 'links']
+const canBrowse = computed(() =>
+  !!artist.value && !libraryOnly.value && !isVariousArtists(artist.value.name)
+)
 const tab = computed(() => {
   const requested = String(route.query.tab || '')
   // The Links tab only exists for an artist with links to show.
   if (TAB_IDS.includes(requested) && (requested !== 'links' || linkCount.value))
     return requested
+  if (canBrowse.value) return 'discography'
   return artist.value?.albums.length ? 'albums' : 'tracks'
 })
 const tabs = computed(() => {
   const a = artist.value
   if (!a) return []
   const list = []
+  if (canBrowse.value) {
+    list.push({
+      id: 'discography',
+      label: t('finder.discography'),
+      to: { name: 'Artist', query: { name: a.name, tab: 'discography' } },
+    })
+  }
   if (a.albums.length) {
     list.push({
       id: 'albums',

@@ -6,6 +6,16 @@ import { localCatalogRoute } from '/src/lib/library'
 // the first counts show up quickly, the rest filling in batch by batch.
 export const TRACK_COUNT_BATCH = 12
 
+// Use the same primary credit as the Finder playback queue. Keep distinct editions.
+export function missingTracks(tracks, find) {
+  const seen = new Set()
+  return tracks.filter((song) => {
+    if (song.song_id && seen.has(song.song_id)) return false
+    if (song.song_id) seen.add(song.song_id)
+    return !find(song.artists?.[0] || song.artist, song.name)
+  })
+}
+
 /**
  * Where a Finder search row opens in the column view: an artist on its
  * own, an album on its artist with the album selected, a song on its

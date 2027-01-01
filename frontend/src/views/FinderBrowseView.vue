@@ -535,9 +535,9 @@
                   variant="primary"
                   icon="download"
                   :loading="downloadingAlbum"
-                  :disabled="!album.data.value.tracks?.length"
+                  :disabled="!missing.length"
                   @click="downloadAlbum"
-                  >{{ t('finder.downloadAlbum') }}</UiButton
+                  >{{ album.data.value.tracks?.length && !missing.length ? t('search.inLibrary') : t('finder.downloadAlbum') }}</UiButton
                 >
                 <UiButton
                   v-if="album.data.value.url"
@@ -615,6 +615,7 @@ import {
   browseLocation,
   clampColumnWidths,
   matchesReleaseType,
+  missingTracks,
   releaseTypes,
 } from '/src/lib/finder'
 import { knownArtistPhoto } from '/src/lib/artistPhotoProxy'
@@ -1049,13 +1050,14 @@ const albumQueue = computed(() =>
 )
 
 const downloadingAlbum = ref(false)
+const missing = computed(() => missingTracks(album.data.value?.tracks || [], library.findTrack))
 
 async function downloadAlbum() {
   const a = album.data.value
-  if (!a?.tracks?.length) return
+  if (!missing.value.length || downloadingAlbum.value) return
   downloadingAlbum.value = true
   try {
-    const count = await dm.fromSongs(a.tracks)
+    const count = await dm.fromSongs(missing.value)
     ui.toast(t('toast.queuedTracks', { count, name: a.name }), {
       kind: 'success',
       action: {

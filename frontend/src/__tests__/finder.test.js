@@ -6,9 +6,19 @@ import {
   chunk,
   clampColumnWidths,
   matchesReleaseType,
+  missingTracks,
   missingTrackCounts,
   releaseTypes,
 } from '/src/lib/finder'
+
+it('offers only missing recordings, preserving distinct editions', () => {
+  const saved = { song_id: 'a', artists: ['Lee'], name: 'One' }
+  const extra = { song_id: 'b', artist: 'Lee', name: 'One (Live)' }
+  const other = { song_id: 'c', artist: 'Jae', name: 'One' }
+  expect(missingTracks([saved, extra, extra, other], (artist, title) =>
+    artist === 'Lee' && title === 'One'
+  )).toEqual([extra, other])
+})
 
 describe('browseLocation', () => {
   it('opens an artist on its own', () => {
