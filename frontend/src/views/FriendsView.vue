@@ -64,11 +64,6 @@
                   ></span
                 >
                 <span v-if="p.unread" class="social-badge">{{ p.unread }}</span>
-                <span class="soft-icon"
-                  ><AppIcon
-                    :name="hasInvite(p) ? 'room' : 'message'"
-                    :size="18"
-                /></span>
               </RouterLink>
               <div v-else class="person-row">
                 <Avatar :person="p" :size="37" />

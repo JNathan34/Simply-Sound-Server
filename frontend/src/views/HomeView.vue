@@ -131,7 +131,6 @@
               }}</small></span
             >
             <span v-if="p.unread" class="social-badge">{{ p.unread }}</span>
-            <AppIcon name="message" class="text-accent" />
           </RouterLink>
           <div
             v-if="!friends.length"

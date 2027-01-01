@@ -9,6 +9,7 @@
       /></RouterLink>
       <button
         class="flex min-w-0 flex-1 items-center gap-3 text-left"
+        :aria-label="`View ${person.name}’s profile`"
         @click="$emit('profile', person)"
       >
         <Avatar :person="person" :size="42" />
@@ -59,8 +60,14 @@
         v-else-if="!messages.length && !invitation"
         class="m-auto flex flex-col items-center gap-3 text-center"
       >
-        <Avatar :person="person" :size="76" />
-        <h2 class="text-xl font-bold">{{ person.name }}</h2>
+        <button
+          class="flex flex-col items-center gap-3"
+          :aria-label="`View ${person.name}’s profile`"
+          @click="$emit('profile', person)"
+        >
+          <Avatar :person="person" :size="76" />
+          <span class="text-xl font-bold">{{ person.name }}</span>
+        </button>
         <p class="text-sm text-muted">
           Send a message, share a song or listen together.
         </p>
