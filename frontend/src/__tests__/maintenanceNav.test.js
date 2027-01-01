@@ -27,6 +27,10 @@ vi.mock('@vueuse/core', () => ({
   useWindowSize: () => ({ width: ref(state.viewport) }),
   useResizeObserver: () => {},
 }))
+vi.mock('/src/model/social', () => ({
+  social: { account: ref(null), unread: ref(0) },
+}))
+vi.mock('/src/model/rooms', () => ({ rooms: { session: ref(null) } }))
 vi.mock('/src/model/auth', () => ({
   useAuth: () => ({
     isAdmin: ref(state.admin),
@@ -69,6 +73,7 @@ import { SECTIONS } from '../model/maintenanceSections'
 import { setLocale } from '../i18n'
 import SectionChips from '../components/maintenance/SectionChips.vue'
 import BottomNav from '../components/shell/BottomNav.vue'
+import { social } from '../model/social'
 import SideNav from '../components/shell/SideNav.vue'
 import en from '../i18n/locales/en.js'
 
@@ -83,6 +88,8 @@ async function render(component, path) {
       { path: '/', name: 'Home', component: page },
       { path: '/search', name: 'Search', component: page },
       { path: '/library', name: 'Library', component: page },
+      { path: '/friends', name: 'Friends', component: page },
+      { path: '/rooms', name: 'Rooms', component: page },
       { path: '/queue', name: 'Queue', component: page },
       { path: '/maintenance', name: 'Maintenance', component: page },
       { path: '/discover', name: 'Discover', component: page },
@@ -242,6 +249,18 @@ describe('the Queue badge says why downloads wait', () => {
 })
 
 describe('sidebar layout', () => {
+  it('keeps Friends and Rooms visible in the main navigation for individual listeners', async () => {
+    social.account.value = 12
+    try {
+      const desktop = await render(SideNav, '/')
+      expect(desktop).toContain('href="/friends"')
+      expect(desktop).toContain('href="/rooms"')
+      expect(await render(BottomNav, '/')).toContain('href="/friends"')
+    } finally {
+      social.account.value = null
+    }
+    expect(await render(SideNav, '/')).not.toContain('href="/friends"')
+  })
   it('keeps the logo and the bottom block out of the scrolling part', async () => {
     const html = await render(SideNav, '/')
     const logo = html.indexOf(`title="${en.nav.home}"`)

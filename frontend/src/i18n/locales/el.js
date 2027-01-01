@@ -531,6 +531,8 @@ export default {
     slskdQualitySettings: 'Ρυθμίσεις ποιότητας slskd',
   },
   nav: {
+    friends: 'Φίλοι',
+    rooms: 'Δωμάτια',
     main: 'Κύριο',
     home: 'Αρχική',
     search: 'Αναζήτηση',

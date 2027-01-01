@@ -510,6 +510,8 @@ export default {
     slskdQualitySettings: 'slskd 품질 설정',
   },
   nav: {
+    friends: '친구',
+    rooms: '감상실',
     main: '메인',
     home: '홈',
     search: '검색',

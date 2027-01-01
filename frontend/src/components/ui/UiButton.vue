@@ -5,7 +5,7 @@
     :type="tag === 'button' ? type : undefined"
     :disabled="tag === 'button' ? disabled || loading : undefined"
     :aria-disabled="disabled || loading || undefined"
-    class="press transition-press inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control border font-semibold disabled:opacity-50"
+    class="press transition-press inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border font-semibold disabled:opacity-50"
     :class="[sizeClass, variantClass]"
     :aria-busy="loading || undefined"
   >

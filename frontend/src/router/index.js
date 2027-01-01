@@ -9,6 +9,17 @@ const CHARTS_TABS = 'tracks|albums|artists|playlists'
 export const routes = [
   { path: '/', name: 'Home', component: HomeView },
   {
+    path: '/friends/:peer(\\d+)?',
+    name: 'Friends',
+    component: () => import('/src/views/FriendsView.vue'),
+    meta: { viewKey: 'friends' },
+  },
+  {
+    path: '/rooms',
+    name: 'Rooms',
+    component: () => import('/src/views/RoomsView.vue'),
+  },
+  {
     path: '/search/:query?',
     name: 'Search',
     component: () => import('/src/views/SearchView.vue'),

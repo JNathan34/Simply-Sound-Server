@@ -510,6 +510,8 @@ export default {
     slskdQualitySettings: 'slskd quality settings',
   },
   nav: {
+    friends: 'Friends',
+    rooms: 'Rooms',
     main: 'Main',
     home: 'Home',
     search: 'Search',

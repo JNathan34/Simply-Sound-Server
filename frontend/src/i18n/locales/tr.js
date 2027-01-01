@@ -516,6 +516,8 @@ export default {
     slskdQualitySettings: 'slskd kalite ayarları',
   },
   nav: {
+    friends: 'Arkadaşlar',
+    rooms: 'Odalar',
     main: 'Ana',
     home: 'Ana sayfa',
     search: 'Ara',

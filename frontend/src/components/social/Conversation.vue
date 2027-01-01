@@ -1,0 +1,331 @@
+<template>
+  <div class="chat-column">
+    <header class="flex items-center gap-3 border-b border-line-2 px-4 py-3">
+      <RouterLink
+        :to="{ name: 'Friends' }"
+        class="round-action lg:hidden!"
+        aria-label="All friends"
+        ><AppIcon name="chevron-left"
+      /></RouterLink>
+      <button
+        class="flex min-w-0 flex-1 items-center gap-3 text-left"
+        @click="$emit('profile', person)"
+      >
+        <Avatar :person="person" :size="42" />
+        <span class="min-w-0"
+          ><strong class="block truncate">{{ person.name }}</strong
+          ><span class="block truncate text-sm text-muted"
+            >@{{ person.handle }}</span
+          ></span
+        >
+      </button>
+      <button
+        class="sound-btn soft"
+        :disabled="working || invited"
+        @click="invite"
+      >
+        <AppIcon name="room" :size="18" /><span class="hidden sm:inline">{{
+          invited ? 'Invited' : 'Invite to room'
+        }}</span
+        ><span class="sm:hidden">{{ invited ? 'Sent' : 'Invite' }}</span>
+      </button>
+    </header>
+    <div ref="list" class="chat-scroll" @scroll="scrolled">
+      <button
+        v-if="more"
+        class="sound-btn quiet mx-auto"
+        :disabled="loading"
+        @click="read(true)"
+      >
+        Earlier messages
+      </button>
+      <div v-if="error" role="alert" class="text-center">
+        <button class="sound-btn quiet" @click="read(false)">
+          Retry loading messages
+        </button>
+      </div>
+      <div v-else-if="!ready" class="m-auto text-muted">
+        Loading conversation…
+      </div>
+      <div
+        v-else-if="!messages.length && !invitation"
+        class="m-auto flex flex-col items-center gap-3 text-center"
+      >
+        <Avatar :person="person" :size="76" />
+        <h2 class="text-xl font-bold">{{ person.name }}</h2>
+        <p class="text-sm text-muted">
+          Send a message, share a song or listen together.
+        </p>
+      </div>
+      <div
+        v-for="message in messages"
+        :key="message.id"
+        class="chat-row group"
+        :class="{ mine: message.mine }"
+      >
+        <div class="bubble">
+          <p v-if="message.kind === 'text'" class="whitespace-pre-wrap">
+            {{ message.body }}
+          </p>
+          <template v-else-if="message.kind === 'song'">
+            <button
+              v-if="tracks.has(message.body)"
+              class="flex max-w-full items-center gap-3 text-left"
+              @click="play(message.body)"
+            >
+              <CoverArt
+                :src="
+                  tracks.get(message.body).hasCover
+                    ? tracks.get(message.body).cover
+                    : ''
+                "
+                :name="tracks.get(message.body).title"
+                class="size-11"
+              />
+              <span class="min-w-0"
+                ><strong class="block truncate">{{
+                  tracks.get(message.body).title
+                }}</strong
+                ><span class="block truncate text-sm">{{
+                  tracks.get(message.body).artist
+                }}</span></span
+              >
+              <AppIcon name="play" :size="19" />
+            </button>
+            <span v-else>Song unavailable</span>
+          </template>
+          <MessageMedia v-else :message="message" />
+          <time :title="new Date(message.time).toLocaleString()">{{
+            new Date(message.time).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          }}</time>
+        </div>
+        <button
+          v-if="message.mine"
+          class="p-2 text-muted opacity-60 hover:text-danger focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+          aria-label="Unsend"
+          title="Unsend"
+          @click="unsend(message)"
+        >
+          <AppIcon name="trash" :size="16" />
+        </button>
+      </div>
+    </div>
+    <Invitation v-if="invitation" :invite="invitation" class="mx-3" />
+    <form class="flex items-end gap-2 p-3 sm:p-4" @submit.prevent="send()">
+      <button
+        type="button"
+        title="Share a song"
+        aria-label="Share a song"
+        class="round-action"
+        @click="picker = true"
+      >
+        <AppIcon name="music" :size="19" />
+      </button>
+      <button
+        type="button"
+        title="Send a photo, GIF or video"
+        aria-label="Send a photo, GIF or video"
+        class="round-action"
+        @click="upload.click()"
+      >
+        <AppIcon name="image" :size="19" />
+      </button>
+      <input
+        ref="upload"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,video/mp4"
+        class="hidden"
+        @change="attach"
+      />
+      <textarea
+        v-model="draft"
+        aria-label="Message"
+        placeholder="Message"
+        rows="1"
+        maxlength="2000"
+        class="message-input"
+        @keydown.enter.exact="onEnter"
+      />
+      <button
+        class="round-action primary"
+        aria-label="Send message"
+        :disabled="!draft.trim() || working"
+      >
+        <AppIcon name="send-chat" :size="19" />
+      </button>
+    </form>
+    <SongPicker
+      :open="picker"
+      title="Share a song"
+      @close="picker = false"
+      @choose="send"
+    />
+  </div>
+</template>
+<script setup>
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
+import AppIcon from '../ui/AppIcon.vue'
+import CoverArt from '../ui/CoverArt.vue'
+import Avatar from './Avatar.vue'
+import Invitation from './Invitation.vue'
+import MessageMedia from './MessageMedia.vue'
+import SongPicker from './SongPicker.vue'
+import { social } from '/src/model/social'
+import { rooms } from '/src/model/rooms'
+import { messagePage } from '/src/lib/social'
+import API from '/src/model/api'
+import { usePlayer } from '/src/model/player'
+import { useUi } from '/src/model/ui'
+const props = defineProps({ person: Object })
+defineEmits(['profile'])
+const peer = props.person.id
+const ui = useUi()
+const messages = ref([]),
+  ready = ref(false),
+  error = ref(false),
+  loading = ref(false),
+  more = ref(false)
+const draft = ref(''),
+  picker = ref(false),
+  list = ref(null),
+  upload = ref(null),
+  working = ref(false)
+const { tracks, session } = rooms
+const invitation = computed(() =>
+  social.invitations.value.find((i) => i.sender.id === peer)
+)
+const invited = computed(
+  () =>
+    session.value?.invited.includes(peer) ||
+    session.value?.members.some((p) => p.id === peer)
+)
+let atEnd = true,
+  alive = true,
+  timer,
+  request = 0
+function scrolled() {
+  const el = list.value
+  atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 70
+}
+async function read(older = false) {
+  const ticket = ++request
+  if (!alive) return
+  loading.value = true
+  try {
+    const data = await API.social('messages', {
+      peer,
+      before: older ? messages.value[0].id : 0,
+    })
+    if (!alive || ticket !== request) return
+    const oldHeight = list.value.scrollHeight,
+      stick = atEnd
+    const first = !ready.value
+    const latestChanged = data.messages[0]?.id !== messages.value.at(-1)?.id
+    if (older || first || messages.value.length <= 50) more.value = data.more
+    messages.value = messagePage(messages.value, data.messages, older)
+    ready.value = true
+    error.value = false
+    if (data.messages.some((m) => m.kind === 'song'))
+      Promise.resolve(rooms.loadTracks()).catch(social.fail)
+    if (!older && (latestChanged || first)) social.refresh()
+    await nextTick()
+    if (!list.value) return
+    if (older) list.value.scrollTop += list.value.scrollHeight - oldHeight
+    else if (first || stick) list.value.scrollTop = list.value.scrollHeight
+  } catch (e) {
+    if (ticket === request) error.value = true
+  } finally {
+    if (ticket === request) loading.value = false
+  }
+}
+function onEnter(e) {
+  if (!e.isComposing) {
+    e.preventDefault()
+    send()
+  }
+}
+async function send(id = null, file = null) {
+  if (working.value) return
+  const text = draft.value.trim()
+  if (!id && !file && !text) return
+  working.value = true
+  try {
+    if (file) await API.socialUpload(peer, file)
+    else if (id) await API.social('send', { peer, track: id })
+    else {
+      await API.social('message', { peer, text })
+      if (draft.value.trim() === text) draft.value = ''
+    }
+    if (id) picker.value = false
+    atEnd = true
+    await read()
+  } catch (e) {
+    social.fail(e)
+  } finally {
+    working.value = false
+  }
+}
+function attach(event) {
+  const file = event.target.files[0]
+  event.target.value = ''
+  if (!file) return
+  if (file.size > 20 * 1024 * 1024) {
+    ui.toast('Choose a file under 20 MB.')
+    return
+  }
+  send(null, file)
+}
+async function unsend(m) {
+  if (
+    !(await ui.confirm({
+      title: 'Unsend message?',
+      body: 'This removes it for both of you.',
+      confirmLabel: 'Unsend',
+      danger: true,
+    }))
+  )
+    return
+  try {
+    await API.social('unsend', { peer, before: m.id })
+    messages.value = messages.value.filter((row) => row.id !== m.id)
+    social.refresh()
+  } catch (e) {
+    social.fail(e)
+  }
+}
+function play(id) {
+  usePlayer().setPlaylist([tracks.value.get(id)], {
+    startIndex: 0,
+    context: null,
+  })
+}
+async function invite() {
+  working.value = true
+  try {
+    if (session.value && !session.value.host) {
+      ui.toast('Only the host can invite friends.')
+      return
+    }
+    if (!session.value && !(await rooms.enter())) return
+    await rooms.invite(peer)
+    ui.toast('Room invite sent.')
+  } catch (e) {
+    social.fail(e)
+  } finally {
+    working.value = false
+  }
+}
+onMounted(() => {
+  read()
+  timer = setInterval(() => {
+    if (!document.hidden && !working.value && !loading.value) read()
+  }, 3000)
+})
+onUnmounted(() => {
+  alive = false
+  clearInterval(timer)
+})
+</script>

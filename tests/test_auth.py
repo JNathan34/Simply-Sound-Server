@@ -1893,6 +1893,14 @@ def test_account_playback_survives_device_change(client, tmp_path, monkeypatch):
     for _ in range(2):
         a('listen', track='t1', play='abc')
     a('recent', key='album:1', value='{"title":"Record"}', time=5)
+    a('web_contexts', value='{"items":[{"title":"Recent album"}]}', time=8)
+    a('web_searches', value='{"items":["test artist"]}', time=9)
+    a('web_searches', value='{"items":[{}]}', status=422)
+    assert a('web_history')['web_contexts'][0]['title'] == 'Recent album'
+    assert a('web_history')['web_searches'] == ['test artist']
+    assert b('web_history') == {'accountId': b()['accountId']}
+    b('web_history', accountId=uid, status=403)
+    assert 'web_contexts' not in a() and 'web_searches' not in a()
     a('preferences', value='{"theme":"dark"}', time=5)
     a('preferences', value='{}', time=1)
     a('playback', value='{"index":2}', time=5)

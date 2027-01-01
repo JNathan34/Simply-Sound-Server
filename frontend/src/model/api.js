@@ -1,5 +1,6 @@
 // HTTP + WebSocket client for the Downtify backend.
 import axios from 'axios'
+import { readSocial } from '/src/lib/social'
 import config from '/src/config.js'
 
 import { v4 as uuidv4 } from 'uuid'
@@ -849,7 +850,11 @@ function requestAccount(body) {
 }
 
 function checkUsername(username, signal) {
-  return API.post('/api/auth/signup/username', { username }, { signal, timeout: 5000 })
+  return API.post(
+    '/api/auth/signup/username',
+    { username },
+    { signal, timeout: 5000 }
+  )
 }
 
 function listRequests() {
@@ -857,7 +862,10 @@ function listRequests() {
 }
 
 function decideRequest(id, decision) {
-  return API.post('/api/users/requests/' + encodeURIComponent(id) + '/' + decision, {})
+  return API.post(
+    '/api/users/requests/' + encodeURIComponent(id) + '/' + decision,
+    {}
+  )
 }
 
 function listUsers() {
@@ -1758,6 +1766,29 @@ function editMetadata(trackIds, changes, revisions) {
 }
 
 export default {
+  browserHistory: (accountId, action = 'web_history', items) =>
+    API.post('/api/puffdeck/account', {
+      action,
+      accountId,
+      ...(items ? { value: JSON.stringify({ items }), time: Date.now() } : {}),
+    }).then((r) => r.data),
+  social: (action, args = {}) =>
+    API.post(
+      '/api/puffdeck',
+      { action, ...args },
+      { transformResponse: [readSocial], timeout: 15000 }
+    ).then((r) => r.data),
+  socialUpload: (peer, file) =>
+    API.post('/api/puffdeck/upload/' + peer, file, {
+      headers: { 'Content-Type': 'application/octet-stream' },
+      transformResponse: [readSocial],
+    }),
+  socialMedia: (id) =>
+    API.get('/api/puffdeck/media/' + id, { responseType: 'blob' }).then(
+      (r) => r.data
+    ),
+  socialTracks: (since) =>
+    API.get('/api/v1/library', { params: { since } }).then((r) => r.data),
   sharedTrack: (id) => API.get('/api/v1/tracks/' + encodeURIComponent(id)),
   getStillMissing,
   getSlskdMisses,
@@ -1898,9 +1929,12 @@ export default {
   listUsers,
   requestAccount,
   checkUsername,
-  startBrowserLogin: (zone) => API.post('/api/auth/browser/start', { zone }, { timeout: 10000 }),
-  pollBrowserLogin: (proof) => API.post('/api/auth/browser/poll', proof, { timeout: 10000 }),
-  requestPasswordReset: (email) => API.post('/api/auth/password-reset/request', { email }),
+  startBrowserLogin: (zone) =>
+    API.post('/api/auth/browser/start', { zone }, { timeout: 10000 }),
+  pollBrowserLogin: (proof) =>
+    API.post('/api/auth/browser/poll', proof, { timeout: 10000 }),
+  requestPasswordReset: (email) =>
+    API.post('/api/auth/password-reset/request', { email }),
   confirmPasswordReset: (email, code, password) =>
     API.post('/api/auth/password-reset/confirm', { email, code, password }),
   listRequests,

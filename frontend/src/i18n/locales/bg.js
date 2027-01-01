@@ -515,6 +515,8 @@ export default {
     slskdQualitySettings: 'Настройки за качество на slskd',
   },
   nav: {
+    friends: 'Приятели',
+    rooms: 'Стаи',
     main: 'Основно',
     home: 'Начало',
     search: 'Търсене',

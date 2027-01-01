@@ -682,6 +682,7 @@ import { useLibrary } from '/src/model/library'
 import { useUi } from '/src/model/ui'
 import { usePlayerPrefs } from '/src/model/playerPrefs'
 import { useNowPlaying } from '/src/model/ui'
+import { shareSongItem } from '/src/model/social'
 import { formatBytes, formatDuration } from '/src/lib/format'
 import {
   availablePanels,
@@ -884,6 +885,7 @@ const trackMenu = computed(() => {
   const tr = track.value
   if (!tr) return []
   return [
+    shareSongItem(tr),
     {
       label: t('player.goToAlbum'),
       icon: 'disc',

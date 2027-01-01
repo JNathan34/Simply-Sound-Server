@@ -520,6 +520,8 @@ export default {
     slskdQualitySettings: 'Configurações de qualidade do slskd',
   },
   nav: {
+    friends: 'Amigos',
+    rooms: 'Salas',
     main: 'Principal',
     home: 'Início',
     search: 'Buscar',

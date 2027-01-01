@@ -482,6 +482,8 @@ export default {
     slskdQualitySettings: 'slskd 音质设置',
   },
   nav: {
+    friends: '好友',
+    rooms: '房间',
     main: '主菜单',
     home: '首页',
     search: '搜索',

@@ -11,7 +11,16 @@ from downtify.player.play_history import parse_played_at, play_row
 
 
 class AccountRequest(BaseModel):
-    action: Literal['sync', 'listen', 'recent', 'preferences', 'playback']
+    action: Literal[
+        'sync',
+        'listen',
+        'recent',
+        'preferences',
+        'playback',
+        'web_history',
+        'web_contexts',
+        'web_searches',
+    ]
     accountId: int = Field(gt=0)
     after: int = Field(default=0, ge=0)
     play: str = Field(default='', max_length=64)
@@ -41,6 +50,17 @@ def command(db, state, uid, cmd):
     # The client echoes its expected identity to reject delayed jobs after a switch.
     if uid != cmd.accountId:
         raise HTTPException(403)
+    if cmd.action == 'web_history':
+        with db.connect() as conn:
+            rows = conn.execute(
+                """SELECT kind,value FROM sound_state WHERE owner=?
+                   AND kind IN ('web_contexts','web_searches')""",
+                (uid,),
+            ).fetchall()
+        return {
+            'accountId': uid,
+            **{row['kind']: json.loads(row['value'])['items'] for row in rows},
+        }
     if cmd.action == 'sync':
         return snapshot(db, state.play_history, uid, cmd.after)
     if cmd.action == 'listen':
@@ -57,8 +77,19 @@ def save(db, uid, cmd):
     ):
         raise HTTPException(422)
     try:
-        if not isinstance(json.loads(cmd.value), dict):
+        payload = json.loads(cmd.value)
+        if not isinstance(payload, dict):
             raise ValueError
+        if cmd.action in ('web_contexts', 'web_searches'):
+            items = payload.get('items')
+            kind = str if cmd.action == 'web_searches' else dict
+            if (
+                len(cmd.value) > 65536
+                or not isinstance(items, list)
+                or len(items) > 12
+                or not all(isinstance(i, kind) for i in items)
+            ):
+                raise ValueError
     except (ValueError, RecursionError):
         raise HTTPException(422) from None
     with db.connect() as conn:
@@ -141,6 +172,7 @@ def snapshot(db, history, uid, after):
         data['recent'] = []
         for row in conn.execute(
             'SELECT kind,value,changed FROM sound_state WHERE owner=? '
+            "AND kind NOT IN ('web_contexts','web_searches') "
             'ORDER BY changed DESC,ref',
             (uid,),
         ).fetchall():

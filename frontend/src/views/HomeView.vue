@@ -2,120 +2,168 @@
   <div
     class="mx-auto flex max-w-[1680px] flex-col gap-10 px-4 pt-6 sm:px-6 md:pt-8 lg:px-10"
   >
-    <!-- Hero: paste or search -->
-    <div
-      class="grid gap-4 animate-rise lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"
-    >
-      <section
-        class="relative flex flex-col gap-5 overflow-hidden rounded-panel border border-line-2 bg-surface p-6 sm:p-8"
-      >
-        <div
-          class="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-accent/10 blur-3xl"
-          aria-hidden="true"
-        />
-        <div class="relative flex flex-col gap-1.5">
-          <h1 class="text-display text-3xl font-bold sm:text-[32px]">
-            {{ greeting }}
-          </h1>
-          <p class="text-[15px] text-muted">{{ t('home.lead') }}</p>
-        </div>
-        <form
-          class="relative flex flex-col gap-2 sm:flex-row"
-          @submit.prevent="submit"
+    <div class="grid gap-5">
+      <div class="section-lead">
+        <h1>
+          {{ greeting
+          }}<template v-if="profile?.name"
+            >, {{ profile.name.split(' ')[0] }}</template
+          >
+        </h1>
+        <button
+          class="sound-btn soft"
+          aria-label="Add music"
+          @click="importing = true"
         >
-          <label
-            class="flex h-14 min-w-0 flex-none items-center gap-3 rounded-[14px] sm:flex-1 border bg-bg px-4 transition-colors focus-within:border-accent"
-            :class="kind.type === 'link' ? 'border-accent/60' : 'border-line-3'"
-          >
-            <AppIcon
-              :name="kind.type === 'link' ? 'link' : 'search'"
-              :size="20"
-              :class="kind.type === 'link' ? 'text-accent' : 'text-faint'"
-            />
-            <span class="sr-only">{{ t('home.inputLabel') }}</span>
-            <input
-              v-model="text"
-              type="text"
-              enterkeyhint="go"
-              autocomplete="off"
-              :placeholder="t('home.inputPlaceholder')"
-              class="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-faint"
-            />
-          </label>
-          <UiButton
-            type="submit"
-            variant="primary"
-            size="lg"
-            class="!h-14 sm:!px-6"
-            :icon="kind.type === 'link' ? 'download' : 'search'"
-            :disabled="kind.type === 'empty'"
-          >
-            {{
-              kind.type === 'link' ? t('home.getIt') : t('search.searchButton')
-            }}
-          </UiButton>
-        </form>
-        <p v-if="unsupported" class="relative -mt-2 text-[13px] text-danger">
-          {{ unsupported }}
-        </p>
-        <div
-          class="relative flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-faint"
-        >
-          <span class="flex items-center gap-1.5">
-            <AppIcon name="spotify" :size="14" class="text-spotify" />{{
-              t('home.hintSpotify')
-            }}
-          </span>
-          <span class="flex items-center gap-1.5">
-            <AppIcon name="youtube" :size="14" class="text-src-ytm" />{{
-              t('home.hintYoutube')
-            }}
-          </span>
-          <span class="flex items-center gap-1.5">
-            <AppIcon name="deezer" :size="14" class="text-deezer" />{{
-              t('home.hintDeezer')
-            }}
-          </span>
-          <span class="flex items-center gap-1.5">
-            <AppIcon
-              name="soundcloud"
-              :size="14"
-              class="text-src-soundcloud"
-            />{{ t('home.hintSoundcloud') }}
-          </span>
-          <button
-            type="button"
-            class="flex items-center gap-1.5 hover:text-fg"
-            @click="csvPicker?.click()"
-          >
-            <AppIcon name="file-music" :size="14" />{{ t('home.hintCsv') }}
-          </button>
-          <input
-            ref="csvPicker"
-            type="file"
-            accept=".csv,text/csv"
-            class="hidden"
-            @change="importCsv"
+          <AppIcon name="plus" :size="18" />Add music
+        </button>
+      </div>
+      <div class="home-stage">
+        <section class="spotlight">
+          <img
+            v-if="featured?.cover"
+            :src="featured.cover"
+            class="spot-back"
+            alt=""
           />
-        </div>
-      </section>
-
-      <section
-        class="flex flex-col gap-4 rounded-panel border border-line-2 bg-surface p-6"
-      >
-        <div class="flex items-center justify-between">
-          <h2 class="text-[15px] font-semibold">
-            {{ pending ? t('home.downloading') : t('home.yourLibrary') }}
-          </h2>
+          <div class="spot-copy">
+            <span class="status-chip"
+              ><AppIcon :name="featured ? 'music' : 'room'" :size="16" />{{
+                featured
+                  ? 'Album spotlight'
+                  : account
+                    ? 'Listening rooms'
+                    : 'Simply Sound'
+              }}</span
+            >
+            <h2>
+              {{
+                featured?.title ||
+                (account ? 'Listen together' : 'Find your sound')
+              }}
+            </h2>
+            <p>
+              {{
+                featured?.artist ||
+                (account
+                  ? 'One queue. Play music with your friends.'
+                  : 'Search for music or import a playlist.')
+              }}
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-2">
+              <button
+                v-if="featured"
+                class="sound-btn"
+                @click="playAlbum(featured)"
+              >
+                <AppIcon name="play" :size="17" />Play album
+              </button>
+              <RouterLink
+                v-if="featured"
+                class="round-action"
+                title="View album"
+                aria-label="View album"
+                :to="{
+                  name: 'Album',
+                  query: { artist: featured.artist, title: featured.title },
+                }"
+                ><AppIcon name="chevron-right"
+              /></RouterLink>
+              <RouterLink
+                v-else-if="account"
+                class="sound-btn"
+                :to="{ name: 'Rooms' }"
+                ><AppIcon name="room" />Open rooms</RouterLink
+              >
+              <button v-else class="sound-btn" @click="importing = true">
+                <AppIcon name="plus" />Add music
+              </button>
+            </div>
+          </div>
+          <div class="spot-art" aria-hidden="true">
+            <div class="record"><span /></div>
+            <CoverArt
+              v-if="featured?.cover"
+              :src="featured.cover"
+              :name="featured.title"
+              class="spot-cover"
+              rounded="rounded-[16px]"
+            />
+          </div>
+        </section>
+        <section v-if="account" class="sound-panel home-social">
+          <div class="flex items-center justify-between">
+            <RouterLink class="text-xl font-bold" :to="{ name: 'Friends' }"
+              >Friends</RouterLink
+            >
+            <RouterLink
+              :to="{ name: 'Friends', query: { add: '1' } }"
+              class="round-action"
+              title="Add friend"
+              aria-label="Add friend"
+              ><AppIcon name="add-person"
+            /></RouterLink>
+          </div>
           <RouterLink
-            :to="{ name: pending ? 'Queue' : 'Library' }"
-            class="text-[13px] font-semibold text-accent hover:text-accent-hi"
-            >{{
-              pending ? t('home.openQueue') : t('home.openLibrary')
-            }}</RouterLink
+            v-if="requests.length"
+            class="block text-sm font-semibold text-accent"
+            :to="{ name: 'Friends' }"
+            >Friend requests · {{ requests.length }}</RouterLink
           >
-        </div>
-
+          <RouterLink
+            v-for="p in friends.slice(0, 3)"
+            :key="p.id"
+            class="person-row"
+            :to="{ name: 'Friends', params: { peer: p.id } }"
+          >
+            <Avatar :person="p" :size="39" /><span class="min-w-0 flex-1"
+              ><strong class="block truncate">{{ p.name }}</strong>
+              <small>{{
+                invitations.some((i) => i.sender.id === p.id)
+                  ? 'Room invitation'
+                  : p.preview || '@' + p.handle
+              }}</small></span
+            >
+            <span v-if="p.unread" class="social-badge">{{ p.unread }}</span>
+            <AppIcon name="message" class="text-accent" />
+          </RouterLink>
+          <div
+            v-if="!friends.length"
+            class="my-auto grid justify-items-start gap-4"
+          >
+            <p class="text-sm text-muted">
+              {{
+                requests.length
+                  ? 'Open Friends to respond to your requests.'
+                  : 'Find people by username, share songs and invite them to a room.'
+              }}
+            </p>
+            <RouterLink class="sound-btn soft" :to="{ name: 'Friends' }">{{
+              requests.length ? 'View requests' : 'Find friends'
+            }}</RouterLink>
+          </div>
+        </section>
+      </div>
+      <div class="home-links">
+        <RouterLink :to="{ name: 'Library' }"
+          ><span><AppIcon name="library" /></span
+          >{{ t('nav.library') }}</RouterLink
+        >
+        <RouterLink :to="{ name: 'Discover' }"
+          ><span><AppIcon name="sparkle" /></span
+          >{{ t('nav.discover') }}</RouterLink
+        >
+        <RouterLink v-if="account" :to="{ name: 'Rooms' }"
+          ><span><AppIcon name="room" /></span
+          >{{ session ? 'Your room' : 'Rooms' }}</RouterLink
+        >
+        <RouterLink :to="{ name: 'Queue' }"
+          ><span><AppIcon name="download" /></span>{{ t('nav.queue') }}
+          {{ pending || '' }}</RouterLink
+        >
+      </div>
+      <section v-if="pending" class="sound-panel">
+        <h2 class="mb-3 font-bold">{{ t('home.downloading') }}</h2>
         <template v-if="pending">
           <ul class="flex flex-col gap-3">
             <li
@@ -156,30 +204,96 @@
             {{ t('home.waiting', { count: waiting }) }}
           </p>
         </template>
-
-        <dl v-else class="grid grid-cols-2 gap-4">
-          <div
-            v-for="stat in stats"
-            :key="stat.label"
-            class="flex flex-col gap-0.5"
-          >
-            <dt class="text-xs text-muted">{{ stat.label }}</dt>
-            <dd class="text-display tabular text-2xl font-semibold">
-              <!-- Not "0" while the library is still being read. -->
-              <Transition name="reveal" mode="out-in">
-                <UiSkeleton
-                  v-if="!library.loaded.value"
-                  class="mt-1 h-7 w-16"
-                />
-                <span v-else class="block">{{ stat.value }}</span>
-              </Transition>
-            </dd>
-          </div>
-        </dl>
       </section>
+      <UiModal :open="importing" title="Add music" @close="importing = false">
+        <div class="grid gap-5">
+          <form
+            class="relative flex flex-col gap-2 sm:flex-row"
+            @submit.prevent="submit"
+          >
+            <label
+              class="flex h-14 min-w-0 flex-none items-center gap-3 rounded-[14px] sm:flex-1 border bg-bg px-4 transition-colors focus-within:border-accent"
+              :class="
+                kind.type === 'link' ? 'border-accent/60' : 'border-line-3'
+              "
+            >
+              <AppIcon
+                :name="kind.type === 'link' ? 'link' : 'search'"
+                :size="20"
+                :class="kind.type === 'link' ? 'text-accent' : 'text-faint'"
+              />
+              <span class="sr-only">{{ t('home.inputLabel') }}</span>
+              <input
+                v-model="text"
+                type="text"
+                enterkeyhint="go"
+                autocomplete="off"
+                :placeholder="t('home.inputPlaceholder')"
+                class="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-faint"
+              />
+            </label>
+            <UiButton
+              type="submit"
+              variant="primary"
+              size="lg"
+              class="!h-14 sm:!px-6"
+              :icon="kind.type === 'link' ? 'download' : 'search'"
+              :disabled="kind.type === 'empty'"
+            >
+              {{
+                kind.type === 'link'
+                  ? t('home.getIt')
+                  : t('search.searchButton')
+              }}
+            </UiButton>
+          </form>
+          <p v-if="unsupported" class="relative -mt-2 text-[13px] text-danger">
+            {{ unsupported }}
+          </p>
+          <div
+            class="relative flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-faint"
+          >
+            <span class="flex items-center gap-1.5">
+              <AppIcon name="spotify" :size="14" class="text-spotify" />{{
+                t('home.hintSpotify')
+              }}
+            </span>
+            <span class="flex items-center gap-1.5">
+              <AppIcon name="youtube" :size="14" class="text-src-ytm" />{{
+                t('home.hintYoutube')
+              }}
+            </span>
+            <span class="flex items-center gap-1.5">
+              <AppIcon name="deezer" :size="14" class="text-deezer" />{{
+                t('home.hintDeezer')
+              }}
+            </span>
+            <span class="flex items-center gap-1.5">
+              <AppIcon
+                name="soundcloud"
+                :size="14"
+                class="text-src-soundcloud"
+              />{{ t('home.hintSoundcloud') }}
+            </span>
+            <button
+              type="button"
+              class="flex items-center gap-1.5 hover:text-fg"
+              @click="csvPicker?.click()"
+            >
+              <AppIcon name="file-music" :size="14" />{{ t('home.hintCsv') }}
+            </button>
+            <input
+              ref="csvPicker"
+              type="file"
+              accept=".csv,text/csv"
+              class="hidden"
+              @change="importCsv"
+            />
+          </div>
+        </div>
+      </UiModal>
     </div>
 
-    <!-- Personal shortcuts stay below the welcome and library summary. -->
     <div
       v-if="jumpBackIn.length || favoriteEntries.length"
       class="grid gap-5"
@@ -311,10 +425,43 @@
         <p class="text-[13px] text-pretty text-muted">{{ step.body }}</p>
       </div>
     </section>
+
+    <section class="sound-panel library-summary">
+      <RouterLink :to="{ name: 'Library' }" class="text-lg font-bold">{{
+        t('home.yourLibrary')
+      }}</RouterLink>
+      <dl class="flex flex-wrap gap-6">
+        <div
+          v-for="stat in stats"
+          :key="stat.label"
+          class="flex flex-col gap-0.5"
+        >
+          <dt class="text-xs text-muted">{{ stat.label }}</dt>
+          <dd class="text-display tabular text-2xl font-semibold">
+            <!-- Not "0" while the library is still being read. -->
+            <Transition name="reveal" mode="out-in">
+              <UiSkeleton v-if="!library.loaded.value" class="mt-1 h-7 w-16" />
+              <span v-else class="block">{{ stat.value }}</span>
+            </Transition>
+          </dd>
+        </div>
+      </dl>
+    </section>
   </div>
 </template>
 
 <script setup>
+import UiModal from '/src/components/ui/UiModal.vue'
+import Avatar from '/src/components/social/Avatar.vue'
+import { social } from '/src/model/social'
+import { rooms } from '/src/model/rooms'
+const { account, friends, invitations, requests, profile } = social
+const { session } = rooms
+const importing = ref(false)
+const featured = computed(
+  () => recentAlbums.value.find((a) => a.cover) || recentAlbums.value[0]
+)
+
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '/src/components/ui/AppIcon.vue'

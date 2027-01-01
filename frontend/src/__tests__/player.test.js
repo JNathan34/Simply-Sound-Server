@@ -286,9 +286,10 @@ describe('usePlayer stop', () => {
 
   // A fresh import is a page load: it restores whatever was saved. The
   // previous load's watcher has saved its last change by then.
-  async function load() {
+  async function load(owner = 1) {
     vi.resetModules()
-    const { usePlayer } = await import('../model/player.js')
+    const { usePlayer, restoreSession } = await import('../model/player.js')
+    restoreSession(owner)
     return usePlayer()
   }
 
@@ -309,6 +310,13 @@ describe('usePlayer stop', () => {
 
   afterEach(() => {
     delete globalThis.Audio
+  })
+
+  it('does not restore a different account’s queue', async () => {
+    const player = await load(1)
+    player.setPlaylist(['A - One.mp3'], { startIndex: 0 })
+    expect((await load(2)).currentTrack.value).toBeFalsy()
+    expect((await load(1)).currentTrack.value.title).toBe('One')
   })
 
   it('forgets the session so a reload keeps the player closed', async () => {

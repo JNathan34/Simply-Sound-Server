@@ -1,26 +1,33 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-const KEY = 'downtify-recent-contexts'
-const store = {}
-globalThis.localStorage = {
-  getItem: (key) => (key in store ? store[key] : null),
-  setItem: (key, value) => {
-    store[key] = String(value)
-  },
-  removeItem: (key) => {
-    delete store[key]
-  },
-}
-
-const { useHistory } = await import('../model/history')
+const { useHistory, startHistory } = await import('../model/history')
 
 describe('history', () => {
   afterEach(() => {
-    localStorage.removeItem(KEY)
-    useHistory().recent.value = []
+    startHistory(null)
   })
 
-  it('rewrites a renamed playlist in Jump back in', () => {
+  it('ignores delayed responses from a different listener', async () => {
+    let resolve
+    const first = startHistory(
+      1,
+      () =>
+        new Promise((done) => {
+          resolve = done
+        })
+    )
+    await startHistory(2, async () => ({ accountId: 2 }))
+    resolve({ accountId: 1, web_searches: ['first account'] })
+    await first
+    expect(useHistory().searches.value).toEqual([])
+  })
+
+  it('rewrites a renamed playlist in Jump back in', async () => {
+    let stored
+    await startHistory(1, async (accountId, key, list) => {
+      stored = list
+      return { accountId }
+    })
     const history = useHistory()
     history.remember({
       type: 'playlist',
@@ -34,7 +41,6 @@ describe('history', () => {
       title: 'Late night',
       route: { name: 'Playlist', query: { name: 'Late night' } },
     })
-    const stored = JSON.parse(localStorage.getItem(KEY))
     expect(stored[0].title).toBe('Late night')
   })
 })

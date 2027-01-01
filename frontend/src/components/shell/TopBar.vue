@@ -1,6 +1,6 @@
 <template>
   <header
-    class="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/70"
+    class="sound-toolbar sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/70"
   >
     <div
       class="mx-auto flex h-16 max-w-[1680px] items-center gap-2 px-4 sm:gap-3 sm:px-6 md:h-[72px] lg:px-10"
@@ -47,6 +47,30 @@
         />
       </div>
       <ContinueHere />
+      <RouterLink
+        v-if="account"
+        :to="{ name: 'Friends' }"
+        class="round-action relative"
+        aria-label="Friends and notifications"
+        title="Friends and notifications"
+      >
+        <AppIcon name="bell" :size="19" />
+        <span v-if="unread" class="social-badge absolute -top-1 -right-1">{{
+          unread
+        }}</span>
+      </RouterLink>
+      <RouterLink
+        v-if="account"
+        :to="{ name: 'Friends', query: { profile: 'me' } }"
+        class="rounded-full"
+        title="View my profile"
+        aria-label="View my profile"
+      >
+        <Avatar
+          :person="profile || { name: auth.user.value?.username }"
+          :size="38"
+        />
+      </RouterLink>
     </div>
   </header>
 </template>
@@ -57,6 +81,12 @@ import { useRoute, useRouter } from 'vue-router'
 import AppLogo from '../ui/AppLogo.vue'
 import UiIconButton from '../ui/UiIconButton.vue'
 import GlobalSearch from './GlobalSearch.vue'
+import Avatar from '../social/Avatar.vue'
+import AppIcon from '../ui/AppIcon.vue'
+import { social } from '/src/model/social'
+import { useAuth } from '/src/model/auth'
+const auth = useAuth()
+const { account, profile, unread } = social
 import ContinueHere from './ContinueHere.vue'
 import { useTheme } from '/src/model/theme'
 import { useI18n } from '/src/i18n'

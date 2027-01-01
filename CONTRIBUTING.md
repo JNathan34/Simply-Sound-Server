@@ -393,6 +393,14 @@ Pull requests that touch only translations get the `translation` label. The refe
 
 ---
 
+## Keeping the web and Android players in sync
+
+When changing playback, friends, messages or rooms, check both clients against the shared server API. Keep account history scoped to the signed-in user. Test with two accounts so you can verify requests, unread messages, room invitations and playback from both sides.
+
+Use the existing web navigation, shared controls and theme tokens when adding screens. Check the desktop sidebar and the narrow layout with the player open. Make sure new actions work with a keyboard and remain visible above the player. Run the frontend tests and production build before shipping the updated web bundle. The web player checks for a new entry script and offers a refresh so listeners can choose when to interrupt playback.
+
+---
+
 ## Security issues
 
 **Do not open a public GitHub issue for security vulnerabilities.** Email the maintainer privately at **contato@henriquesebastiao.com** with a description of the issue and a reproduction. You will receive an acknowledgement within a reasonable time, and a fix coordinated before public disclosure.

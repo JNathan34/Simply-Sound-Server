@@ -4,6 +4,7 @@
 
 @import './styles/tokens.css';
 @import './styles/motion.css';
+@import './styles/sound.css';
 
 @layer base {
   /* A playlist that takes dragged songs (see below) fades its outline in

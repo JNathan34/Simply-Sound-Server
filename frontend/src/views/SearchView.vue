@@ -3,22 +3,20 @@
     class="mx-auto flex max-w-[1680px] flex-col gap-8 px-4 pt-6 sm:px-6 md:pt-8 lg:px-10"
   >
     <template v-if="!query">
-      <PageHeader :title="t('search.title')" :subtitle="t('search.subtitle')" />
-      <div class="grid gap-4 md:grid-cols-3">
-        <div
-          v-for="tip in tips"
-          :key="tip.title"
-          class="flex flex-col gap-2 rounded-panel border border-line-2 bg-surface p-5"
+      <PageHeader :title="t('search.title')" />
+      <div class="browse-grid">
+        <RouterLink
+          v-for="item in browse"
+          :key="item.name"
+          :to="{ name: item.name }"
+          class="browse-card"
         >
-          <span
-            class="flex size-10 items-center justify-center rounded-[10px]"
-            :class="tip.tone"
-          >
-            <AppIcon :name="tip.icon" :size="20" />
-          </span>
-          <p class="mt-1 text-[15px] font-semibold">{{ tip.title }}</p>
-          <p class="text-[13px] text-pretty text-muted">{{ tip.body }}</p>
-        </div>
+          <strong>{{ t(item.label) }}</strong><AppIcon
+            :name="item.icon"
+            :size="82"
+            :stroke-width="1.55"
+          />
+        </RouterLink>
       </div>
       <section v-if="recent.length" class="flex flex-col gap-3">
         <div class="flex items-center justify-between">
@@ -28,7 +26,7 @@
           <button
             type="button"
             class="text-[13px] font-semibold text-muted hover:text-fg"
-            @click="recent = []"
+            @click="setSearches([])"
           >
             {{ t('common.clear') }}
           </button>
@@ -42,6 +40,27 @@
           >
             <AppIcon name="clock" :size="14" class="text-faint" />{{ term }}
           </RouterLink>
+        </div>
+      </section>
+      <section class="grid gap-3">
+        <h2 class="text-xl font-bold">Search or paste a link</h2>
+        <div class="grid gap-3 xl:grid-cols-3">
+          <button
+            v-for="tip in tips"
+            :key="tip.title"
+            class="person-row bg-surface"
+            @click="ui.focusSearch()"
+          >
+            <span class="soft-icon" :class="tip.tone"
+              ><AppIcon :name="tip.icon" :size="22"
+            /></span>
+            <span class="min-w-0"
+              ><strong>{{ tip.title }}</strong
+              ><span class="block text-sm text-muted">{{
+                tip.body
+              }}</span></span
+            >
+          </button>
         </div>
       </section>
     </template>
@@ -204,7 +223,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useLocalStorage } from '@vueuse/core'
+import { useHistory } from '/src/model/history'
 import AppIcon from '/src/components/ui/AppIcon.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiChips from '/src/components/ui/UiChips.vue'
@@ -227,7 +246,7 @@ const library = useLibrary()
 const filter = ref('all')
 // The music video being watched before saving it (MusicVideoPreview).
 const previewing = ref(null)
-const recent = useLocalStorage('downtify-recent-searches', [])
+const { searches: recent, setSearches } = useHistory()
 
 watch(
   () => search.songs.value,
@@ -242,10 +261,9 @@ watch(
     filter.value = 'all'
     previewing.value = null
     if (!value) return
-    recent.value = [
-      value,
-      ...recent.value.filter((term) => term !== value),
-    ].slice(0, 10)
+    setSearches(
+      [value, ...recent.value.filter((term) => term !== value)].slice(0, 10)
+    )
     if (value !== search.query.value || !search.songs.value.length) {
       search.searchFor(value)
     }
@@ -317,6 +335,14 @@ function withPhoto(artist) {
   }
 }
 
+import { useUi } from '/src/model/ui'
+const ui = useUi()
+const browse = [
+  { name: 'Discover', icon: 'sparkle', label: 'nav.discover' },
+  { name: 'Charts', icon: 'trending', label: 'nav.charts' },
+  { name: 'Podcasts', icon: 'mic', label: 'nav.podcasts' },
+  { name: 'Similar', icon: 'wand', label: 'nav.similar' },
+]
 const tips = computed(() => [
   {
     icon: 'search',

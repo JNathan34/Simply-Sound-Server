@@ -20,6 +20,7 @@
           v-for="item in sections"
           :key="item.id"
           :to="{ name: 'Settings', params: { section: item.id } }"
+          :aria-current="section === item.id ? 'page' : undefined"
           replace
           class="flex h-10 shrink-0 items-center gap-2.5 rounded-control px-3 text-sm whitespace-nowrap transition-colors"
           :class="

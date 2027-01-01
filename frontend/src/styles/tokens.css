@@ -11,27 +11,27 @@
  */
 :root {
   color-scheme: dark;
-  --c-bg: #0b0c0e;
-  --c-side: #0f1012;
-  --c-surface: #141518;
-  --c-surface-2: #1a1b1f;
-  --c-raised: #25262b;
-  --c-line: #1c1d21;
-  --c-line-2: #1f2025;
-  --c-line-3: #26272c;
-  --c-text: #ecedef;
+  --c-bg: #0d100f;
+  --c-side: #101412;
+  --c-surface: #181c1b;
+  --c-surface-2: #222826;
+  --c-raised: #2c3331;
+  --c-line: #222825;
+  --c-line-2: #282f2c;
+  --c-line-3: #373f3b;
+  --c-text: #f5f7f6;
   --c-text-2: #d3d5da;
   --c-text-3: #b5b8bf;
-  --c-muted: #8b8f98;
-  --c-faint: #5d616a;
-  --c-accent: #1ad05c;
-  --c-accent-hi: #48dd87;
-  --c-on-accent: #04140a;
+  --c-muted: #abb4af;
+  --c-faint: #939f99;
+  --c-accent: #64edb4;
+  --c-accent-hi: #95ffd1;
+  --c-on-accent: #073322;
   --c-danger: #f26d6d;
   --c-warn: #e8b04b;
   --c-glass: rgb(22 23 27 / 0.86);
-  --c-invert: #ecedef;
-  --c-on-invert: #0b0c0e;
+  --c-invert: #f5f7f6;
+  --c-on-invert: #0d100f;
   --c-src-ytm: #ff4e45;
   --c-src-yt: #ff7a6b;
   --c-src-slskd: #5fc0f5;
@@ -59,10 +59,10 @@
   --c-text-2: #cdcfd3;
   --c-text-3: #b9bbc0;
   --c-muted: #9a9da4;
-  --c-faint: #7b7e86;
-  --c-accent: #2bd468;
+  --c-faint: #acb4bb;
+  --c-accent: #78ebba;
   --c-accent-hi: #52de8b;
-  --c-on-accent: #04140a;
+  --c-on-accent: #073322;
   --c-danger: #f47f7f;
   --c-warn: #eab55a;
   --c-glass: rgb(49 51 56 / 0.88);
@@ -92,9 +92,9 @@
   --c-text-2: #24272c;
   --c-text-3: #3e434a;
   --c-muted: #5e636c;
-  --c-faint: #8d939c;
-  --c-accent: #0e9f48;
-  --c-accent-hi: #0b8a3e;
+  --c-faint: #68736e;
+  --c-accent: #087450;
+  --c-accent-hi: #065d43;
   --c-on-accent: #ffffff;
   --c-danger: #d0393a;
   --c-warn: #b7791f;
@@ -146,9 +146,9 @@
   --shadow-float: var(--sh-float);
   --shadow-cover: var(--sh-cover);
 
-  --radius-control: 10px;
-  --radius-cover: 12px;
-  --radius-panel: 18px;
+  --radius-control: 16px;
+  --radius-cover: 16px;
+  --radius-panel: 24px;
 
   /* Motion. Arriving things ease out (fast start, gentle stop), leaving
      things ease in and go faster and smaller than they came, things that

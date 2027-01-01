@@ -51,10 +51,16 @@
 
     <template v-else>
       <div class="flex flex-wrap items-center gap-2">
-        <UiButton v-if="sharedId" variant="ghost" icon="close" @click="clearFilters">
+        <UiButton
+          v-if="sharedId"
+          variant="ghost"
+          icon="close"
+          @click="clearFilters"
+        >
           {{ t('library.clearFilters') }}
         </UiButton>
-        <label v-else
+        <label
+          v-else
           class="flex h-10 min-w-0 flex-1 basis-56 items-center gap-2.5 rounded-control border border-line-2 bg-surface px-3 focus-within:border-accent sm:max-w-xs"
         >
           <AppIcon name="filter" :size="16" class="text-faint" />
@@ -102,9 +108,10 @@
       <!-- Loading: rows for the song list and the list view, tiles else -->
       <div
         v-if="
-          resolving || (!catalogReady &&
-          library.loading.value &&
-          (tab === 'tracks' || view === 'list'))
+          resolving ||
+          (!catalogReady &&
+            library.loading.value &&
+            (tab === 'tracks' || view === 'list'))
         "
         class="flex flex-col gap-4"
         aria-busy="true"
@@ -393,7 +400,7 @@ const VideoLibrary = lazyComponent(
   () => import('/src/components/library/videos/VideoLibrary.vue')
 )
 const videoLibrary = useVideoLibrary()
-const lastTab = useLocalStorage('downtify-library-tab', 'albums')
+const lastTab = useLocalStorage('downtify-library-tab', 'tracks')
 const tab = computed(() => {
   const requested = String(route.params.tab || '')
   return TABS.includes(requested) ? requested : lastTab.value
@@ -489,7 +496,11 @@ const trackSort = useLocalStorage('downtify-library-track-sort', {
   dir: 'asc',
 })
 
-const { id: sharedId, file: sharedFile, loading: resolving } = useSharedTrack(route, tab, API.sharedTrack)
+const {
+  id: sharedId,
+  file: sharedFile,
+  loading: resolving,
+} = useSharedTrack(route, tab, API.sharedTrack)
 const filter = ref('')
 const format = ref('all')
 const selected = ref(new Set())
@@ -585,7 +596,9 @@ const items = computed(() => {
   if (tab.value === 'tracks') {
     let list = library.tracks.value
     if (sharedId.value) {
-      return sharedFile.value ? list.filter((row) => row.file === sharedFile.value) : []
+      return sharedFile.value
+        ? list.filter((row) => row.file === sharedFile.value)
+        : []
     }
     if (format.value !== 'all') {
       list = list.filter((track) => track.format === format.value)

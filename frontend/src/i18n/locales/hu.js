@@ -525,6 +525,8 @@ export default {
     slskdQualitySettings: 'slskd minőségi beállítások',
   },
   nav: {
+    friends: 'Barátok',
+    rooms: 'Szobák',
     main: 'Fő',
     home: 'Kezdőlap',
     search: 'Keresés',

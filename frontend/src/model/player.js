@@ -18,7 +18,7 @@ import {
 
 const VOLUME_KEY = 'downtify-player-volume'
 const RATE_KEY = 'downtify-player-rate'
-const SESSION_KEY = 'downtify-player-session'
+let sessionKey = null
 // Queues past this size aren't persisted across reloads (localStorage
 // quota); the player still works, it just starts empty next time.
 const MAX_PERSISTED_TRACKS = 2000
@@ -1029,6 +1029,7 @@ watch(isPlaying, (playing) => {
 
 // ── Persist the session across reloads ───────────────────────────────
 function saveSession() {
+  if (!sessionKey) return
   const store = storage()
   if (!store) return
   // A stream's URL expires within hours: persisting it would restore a
@@ -1038,12 +1039,12 @@ function saveSession() {
     playlist.value.length > MAX_PERSISTED_TRACKS ||
     playlist.value.some((track) => track?.stream)
   ) {
-    store.removeItem(SESSION_KEY)
+    store.removeItem(sessionKey)
     return
   }
   try {
     store.setItem(
-      SESSION_KEY,
+      sessionKey,
       JSON.stringify({
         tracks: playlist.value,
         index: currentIndex.value,
@@ -1058,8 +1059,11 @@ function saveSession() {
   }
 }
 
-function restoreSession() {
-  const raw = storage()?.getItem(SESSION_KEY)
+export function restoreSession(owner) {
+  if (!owner || sessionKey) return
+  sessionKey = 'downtify-player-session:' + owner
+  if (playlist.value.length) return
+  const raw = storage()?.getItem(sessionKey)
   if (!raw) return
   try {
     const saved = JSON.parse(raw)
@@ -1078,12 +1082,11 @@ function restoreSession() {
       a.src = track.url
     }
   } catch {
-    storage()?.removeItem(SESSION_KEY)
+    storage()?.removeItem(sessionKey)
   }
 }
 
 if (typeof window !== 'undefined' && typeof Audio !== 'undefined') {
-  restoreSession()
   watch([playlist, currentIndex, context, shuffle, repeatMode], saveSession)
   window.addEventListener('pagehide', saveSession)
   setInterval(() => {

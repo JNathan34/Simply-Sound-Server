@@ -1,7 +1,15 @@
 <template>
   <SignIn v-if="auth.mustSignIn.value" />
-  <div v-else class="flex min-h-dvh bg-bg text-fg">
-    <AccountDetails v-if="auth.user.value && !auth.authDisabled.value" :key="auth.user.value.id" prompt />
+  <div
+    v-else
+    class="sound-shell flex min-h-dvh bg-bg text-fg"
+    :data-page="route.name"
+  >
+    <AccountDetails
+      v-if="auth.user.value && !auth.authDisabled.value"
+      :key="auth.user.value.id"
+      prompt
+    />
     <RouteProgress />
     <SideNav class="hidden md:flex" />
     <div class="flex min-w-0 flex-1 flex-col">
@@ -33,6 +41,7 @@
     <NowPlaying v-if="nowPlayingWanted" />
     <ShortcutsDialog v-model:open="shortcutsOpen" />
     <UiToasts />
+    <ShareSong />
     <UiDialog />
     <CreatePlaylistModal />
     <RenamePlaylistModal />
@@ -84,7 +93,8 @@ import { useHandoff } from '/src/model/handoff'
 import { useSync } from '/src/model/sync'
 import { useAuth } from '/src/model/auth'
 import { useI18n } from '/src/i18n'
-import { usePlayer } from '/src/model/player'
+import { usePlayer, restoreSession } from '/src/model/player'
+import { startHistory } from '/src/model/history'
 import { usePlayerPrefs } from '/src/model/playerPrefs'
 import { useLibrary } from '/src/model/library'
 import { useDiscover } from '/src/model/discover'
@@ -92,6 +102,9 @@ import { useKaraokeStage } from '/src/model/karaokeStage'
 import { useNowPlaying, useUi } from '/src/model/ui'
 import { useShortcuts } from './shortcuts'
 import { prefetchRoutes } from '/src/lib/prefetch'
+import { watchWebUpdate } from '/src/lib/webUpdate'
+import { social } from '/src/model/social'
+import ShareSong from '../social/ShareSong.vue'
 
 const auth = useAuth()
 const account = useAccount()
@@ -102,7 +115,19 @@ const player = usePlayer()
 const { showLyrics } = usePlayerPrefs()
 const route = useRoute()
 const router = useRouter()
+const stopSocial = social.start(router)
+onUnmounted(stopSocial)
 const ui = useUi()
+watch(
+  [social.account, auth.authDisabled],
+  ([uid, shared]) => {
+    restoreSession(shared ? 'shared' : uid)
+    startHistory(uid, API.browserHistory, () =>
+      ui.toast('Could not sync recent activity.', { kind: 'error' })
+    )
+  },
+  { immediate: true }
+)
 const nowPlaying = useNowPlaying()
 const shortcutsOpen = ref(false)
 const PREFETCHED_ROUTES = [
@@ -122,12 +147,20 @@ const loadNowPlaying = () => import('./NowPlaying.vue')
 const NowPlaying = defineAsyncComponent(loadNowPlaying)
 const nowPlayingWanted = ref(false)
 let stopPolicy
+let stopUpdates
 onMounted(() => {
+  stopUpdates = watchWebUpdate(() =>
+    ui.toast('A new version of Simply Sound is ready.', {
+      timeout: 0,
+      action: { label: 'Refresh', run: () => window.location.reload() },
+    })
+  )
   stopPolicy = startMusicPolicy()
   // The pages people open most, fetched ahead while nothing else happens.
   prefetchRoutes(router, PREFETCHED_ROUTES, { extra: [loadNowPlaying] })
 })
 onUnmounted(() => stopPolicy?.())
+onUnmounted(() => stopUpdates?.())
 
 // The Now playing overlay lives in the query string (?np=1); it must not
 // remount the page underneath it.

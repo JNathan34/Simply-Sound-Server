@@ -23,6 +23,11 @@
           {{ t(item.label) }}
         </span>
         <span
+          v-if="item.name === 'Friends' && unread"
+          class="social-badge absolute top-0 left-[55%]"
+          >{{ unread }}</span
+        >
+        <span
           v-if="item.name === 'Queue' && pending"
           class="tabular absolute top-0 left-[calc(50%+4px)] flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold"
           :class="
@@ -180,7 +185,10 @@ const sheetDuration = useMotionDuration(420, 300)
 const update = useUpdateCheck().status
 const hasUpdate = computed(() => Boolean(update.value?.update_available))
 
-const items = [
+import { social } from '/src/model/social'
+const { unread, account } = social
+const queue = { name: 'Queue', icon: 'download', label: 'nav.queue' }
+const items = computed(() => [
   { name: 'Home', icon: 'home', label: 'nav.home' },
   {
     name: 'Search',
@@ -194,8 +202,10 @@ const items = [
     label: 'nav.library',
     match: ['Album', 'Artist', 'Playlist'],
   },
-  { name: 'Queue', icon: 'download', label: 'nav.queue' },
-]
+  account.value
+    ? { name: 'Friends', icon: 'users', label: 'nav.friends' }
+    : queue,
+])
 const moreLinks = [
   {
     name: 'Discover',
@@ -224,14 +234,19 @@ const moreLinks = [
 
 // Maintenance is the admins' page.
 const visibleMoreLinks = computed(() =>
-  moreLinks.filter((link) => !link.admin || auth.isAdmin.value)
+  [
+    ...(account.value
+      ? [{ name: 'Rooms', icon: 'room', label: 'nav.rooms' }, queue]
+      : []),
+    ...moreLinks,
+  ].filter((link) => !link.admin || auth.isAdmin.value)
 )
 
 function isActive(item) {
   return route.name === item.name || (item.match || []).includes(route.name)
 }
 
-const moreActive = computed(() => moreLinks.some(isActive))
+const moreActive = computed(() => visibleMoreLinks.value.some(isActive))
 
 watch(
   () => route.fullPath,

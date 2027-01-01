@@ -3,7 +3,7 @@
        collapse, version) stay put; only the middle - the pages and the
        playlists - scrolls. Open, its right edge is dragged to resize it. -->
   <aside
-    class="sticky top-0 h-dvh shrink-0 flex-col border-r border-line bg-side pb-6"
+    class="sound-nav sticky top-0 h-dvh shrink-0 flex-col border-r border-line bg-side pb-4"
     :class="[
       expanded ? 'px-4' : 'w-[72px] px-3',
       resizing
@@ -41,9 +41,19 @@
     >
       <div ref="scrollContent" class="flex flex-col gap-7 pt-5 pb-1">
         <nav class="flex flex-col gap-0.5" :aria-label="t('nav.main')">
-          <div v-for="item in visibleItems" :key="item.name" class="relative">
+          <div
+            v-for="item in visibleItems"
+            :key="item.name"
+            class="relative"
+            :class="{ 'nav-break': item.group }"
+          >
+            <p v-if="item.group && expanded" class="nav-group">
+              {{ item.group }}
+            </p>
             <RouterLink
               :to="{ name: item.name }"
+              :aria-label="t(item.label)"
+              :data-selected="isActive(item)"
               class="group relative flex h-10 items-center gap-3 rounded-control px-3 text-sm transition-colors"
               :class="[
                 isActive(item)
@@ -59,6 +69,17 @@
                 :class="isActive(item) ? 'text-accent' : ''"
               />
               <span :class="labelClass">{{ t(item.label) }}</span>
+              <span
+                v-if="item.name === 'Friends' && unread"
+                class="social-badge"
+                :class="expanded ? 'ml-auto' : 'absolute right-0 top-0'"
+                >{{ unread }}</span
+              >
+              <span
+                v-if="item.name === 'Rooms' && session"
+                class="live-dot ml-auto"
+                aria-label="In room"
+              ></span>
               <span
                 v-if="item.name === 'Queue' && pending"
                 class="tabular flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold"
@@ -366,6 +387,10 @@ import { useQueuePause } from '/src/model/queuePause'
 import { openOnHold, useTrackDropTarget } from '/src/model/trackDrag'
 import { useUpdateCheck } from '/src/model/updateCheck'
 import { usePendingCount } from './navState'
+import { social } from '/src/model/social'
+import { rooms } from '/src/model/rooms'
+const { unread, account } = social
+const { session } = rooms
 import {
   SIDEBAR_COLLAPSE_AT,
   SIDEBAR_DEFAULT,
@@ -495,10 +520,11 @@ const items = [
     label: 'nav.library',
     match: ['Album', 'Artist', 'Playlist'],
   },
-  { name: 'Queue', icon: 'download', label: 'nav.queue' },
-  { name: 'Maintenance', icon: 'gauge', label: 'nav.maintenance', admin: true },
+  { name: 'Friends', icon: 'users', label: 'nav.friends', personal: true },
+  { name: 'Rooms', icon: 'room', label: 'nav.rooms', personal: true },
   {
     name: 'Discover',
+    group: 'Explore',
     icon: 'sparkle',
     label: 'nav.discover',
     match: ['FinderBrowse'],
@@ -523,11 +549,16 @@ const items = [
   },
   { name: 'Charts', icon: 'trending', label: 'nav.charts' },
   { name: 'Similar', icon: 'wand', label: 'nav.similar' },
+  { name: 'Queue', icon: 'download', label: 'nav.queue', group: 'Manage' },
+  { name: 'Maintenance', icon: 'gauge', label: 'nav.maintenance', admin: true },
 ]
 
 // Maintenance is the admins' page.
 const visibleItems = computed(() =>
-  items.filter((item) => !item.admin || auth.isAdmin.value)
+  items.filter(
+    (item) =>
+      (!item.admin || auth.isAdmin.value) && (!item.personal || account.value)
+  )
 )
 
 function isActive(item) {

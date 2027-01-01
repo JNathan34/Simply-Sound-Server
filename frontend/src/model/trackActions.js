@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { usePlayer } from '/src/model/player'
 import { useLibrary } from '/src/model/library'
 import { useHistory } from '/src/model/history'
+import { shareSongItem } from './social'
 import { useUi } from '/src/model/ui'
 import { useAuth } from '/src/model/auth'
 import { useReplaceAudio } from '/src/model/replaceAudio'
@@ -185,6 +186,7 @@ export function useTrackActions() {
         icon: 'queue',
         action: () => enqueue([track]),
       },
+      shareSongItem(track),
       { divider: true },
       {
         label: t('actions.goToAlbum'),

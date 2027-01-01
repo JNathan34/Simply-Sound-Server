@@ -5,6 +5,7 @@
     <div v-if="visible" class="relative">
       <div
         ref="bar"
+        data-sound-player
         class="relative flex h-16 items-center gap-3 overflow-hidden rounded-[16px] border border-line-3 bg-glass pr-2 pl-2 shadow-float backdrop-blur-xl md:h-[76px] md:gap-5 md:rounded-[18px] md:pr-5 md:pl-3"
         :class="{ 'adjustable-player': wide }"
         :style="grid"
