@@ -51,7 +51,10 @@
 
     <template v-else>
       <div class="flex flex-wrap items-center gap-2">
-        <label
+        <UiButton v-if="sharedId" variant="ghost" icon="close" @click="clearFilters">
+          {{ t('library.clearFilters') }}
+        </UiButton>
+        <label v-else
           class="flex h-10 min-w-0 flex-1 basis-56 items-center gap-2.5 rounded-control border border-line-2 bg-surface px-3 focus-within:border-accent sm:max-w-xs"
         >
           <AppIcon name="filter" :size="16" class="text-faint" />
@@ -64,7 +67,7 @@
           />
         </label>
         <UiChips
-          v-if="tab === 'tracks' && formatChips.length > 2"
+          v-if="!sharedId && tab === 'tracks' && formatChips.length > 2"
           v-model="format"
           :items="formatChips"
           class="max-w-full"
@@ -99,9 +102,9 @@
       <!-- Loading: rows for the song list and the list view, tiles else -->
       <div
         v-if="
-          !catalogReady &&
+          resolving || (!catalogReady &&
           library.loading.value &&
-          (tab === 'tracks' || view === 'list')
+          (tab === 'tracks' || view === 'list'))
         "
         class="flex flex-col gap-4"
         aria-busy="true"
@@ -346,6 +349,7 @@ import SharedPlaylists from '/src/components/library/SharedPlaylists.vue'
 import TrackList from '/src/components/library/TrackList.vue'
 import TrackSortSelect from '/src/components/library/TrackSortSelect.vue'
 import API from '/src/model/api'
+import { useSharedTrack } from '/src/model/sharedTrack'
 import { useAccount } from '/src/model/account'
 import { useAuth } from '/src/model/auth'
 import { useVideoLibrary } from '/src/model/videoLibrary'
@@ -485,6 +489,7 @@ const trackSort = useLocalStorage('downtify-library-track-sort', {
   dir: 'asc',
 })
 
+const { id: sharedId, file: sharedFile, loading: resolving } = useSharedTrack(route, tab, API.sharedTrack)
 const filter = ref('')
 const format = ref('all')
 const selected = ref(new Set())
@@ -579,6 +584,9 @@ const formatChips = computed(() => {
 const items = computed(() => {
   if (tab.value === 'tracks') {
     let list = library.tracks.value
+    if (sharedId.value) {
+      return sharedFile.value ? list.filter((row) => row.file === sharedFile.value) : []
+    }
     if (format.value !== 'all') {
       list = list.filter((track) => track.format === format.value)
     }
@@ -773,6 +781,11 @@ function playlistMenu(item) {
 }
 
 function clearFilters() {
+  if (sharedId.value) {
+    const query = { ...route.query }
+    delete query.track
+    router.replace({ query })
+  }
   filter.value = ''
   format.value = 'all'
 }

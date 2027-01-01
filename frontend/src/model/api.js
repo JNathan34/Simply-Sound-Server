@@ -1746,6 +1746,7 @@ function editMetadata(trackIds, changes, revisions) {
 }
 
 export default {
+  sharedTrack: (id) => API.get('/api/v1/tracks/' + encodeURIComponent(id)),
   getStillMissing,
   getSlskdMisses,
   resetSlskdMisses,
