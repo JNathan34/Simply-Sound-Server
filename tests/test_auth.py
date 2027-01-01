@@ -1309,10 +1309,33 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     assert incoming['state'] == 'request'
     b = incoming['id']
     assert alice('accept', peer=b)['people'][0]['state'] == 'friend'
-    history = PlayHistory(tmp_path / 'listens.db')
-    monkeypatch.setattr(app_state.state, 'play_history', history)
     assert own['pins'] == ['one']
     assert own['shareStats'] is False
+    history = PlayHistory(tmp_path / 'listens.db')
+    monkeypatch.setattr(app_state.state, 'play_history', history)
+    _check_friend_profile(alice, bob, a, b, data, history)
+    bob('send', peer=a, track='one')
+    assert alice('friends')['inbox'] == [dict(name='bob', track='one')]
+    assert bob('remove', peer=a)['people'] == []
+    assert alice('friends')['inbox'] == []
+    bob('profile', 403, peer=a)
+
+    room = alice('host')
+    assert room['host'] and not room['track']
+    key = room['code']
+    bob('poll', 403, code=key)
+    assert bob('join', code=key)['members'] == ['alice', 'bob']
+    bob('pulse', 403, code=key, track='two')
+    bob('add', code=key, track='one')
+    assert alice('pulse', code=key)['pending'] == [dict(id=1, track='one')]
+    assert not alice('pulse', code=key, track='one', ack=1)['pending']
+    assert bob('poll', code=key)['track'] == 'one'
+    alice('leave', code=key)
+    bob('poll', 404, code=key)
+    assert bob('host')['host']
+
+
+def _check_friend_profile(alice, bob, a, b, data, history):
     assert 'totals' not in bob('profile', peer=a)['profile']
     play = play_row(artist='Someone', title='One', seconds=240)
     history.record(a, play)
@@ -1340,25 +1363,6 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     assert not cleared['pins']
     assert not cleared['anthem']
     assert 'totals' not in bob('profile', peer=a)['profile']
-    bob('send', peer=a, track='one')
-    assert alice('friends')['inbox'] == [dict(name='bob', track='one')]
-    assert bob('remove', peer=a)['people'] == []
-    assert alice('friends')['inbox'] == []
-    bob('profile', 403, peer=a)
-
-    room = alice('host')
-    assert room['host'] and not room['track']
-    key = room['code']
-    bob('poll', 403, code=key)
-    assert bob('join', code=key)['members'] == ['alice', 'bob']
-    bob('pulse', 403, code=key, track='two')
-    bob('add', code=key, track='one')
-    assert alice('pulse', code=key)['pending'] == [dict(id=1, track='one')]
-    assert not alice('pulse', code=key, track='one', ack=1)['pending']
-    assert bob('poll', code=key)['track'] == 'one'
-    alice('leave', code=key)
-    bob('poll', 404, code=key)
-    assert bob('host')['host']
 
 
 def test_deleting_listener_removes_social_data(client):
