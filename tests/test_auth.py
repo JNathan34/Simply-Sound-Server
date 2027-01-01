@@ -1753,6 +1753,7 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
         return send
 
     alice, bob = listener('alice'), listener('bob')
+    assert alice('profile')['profile']['shareStats'] is True
     assert not alice('friends')['people']
     assert 'code' not in alice('friends')
     photo = BytesIO()
@@ -1792,7 +1793,7 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     b = incoming['id']
     assert alice('accept', peer=b)['people'][0]['state'] == 'friend'
     assert own['pins'] == ['one']
-    assert own['shareStats'] is False
+    assert own['shareStats'] is True
     history = PlayHistory(tmp_path / 'listens.db')
     monkeypatch.setattr(app_state.state, 'play_history', history)
     from tests.test_banner import crop, fixture
@@ -1877,13 +1878,16 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
 
 
 def _check_friend_profile(alice, bob, a, b, data, history):
-    assert 'totals' not in bob('profile', peer=a)['profile']
+    assert bob('profile', peer=a)['profile']['totals'] == dict(
+        tracks=0, artists=0, plays=0, seconds=0
+    )
     play = play_row(artist='Someone', title='One', seconds=240)
     history.record(a, play)
     history.record(a, play)
     history.record(b, play_row(artist='Other', title='Three', seconds=130))
     totals = dict(tracks=1, artists=1, plays=2, seconds=480)
     assert alice('profile')['profile']['totals'] == totals
+    assert bob('profile', peer=a)['profile']['totals'] == totals
     for bad in (['a', 'b', 'c', 'd'], ['a', 'a'], [' '], ['']):
         alice('update_profile', 422, profile=dict(data, pins=bad))
     three = dict(data, pins=['three', 'one', 'two'], shareStats=True)
@@ -1907,7 +1911,16 @@ def _check_friend_profile(alice, bob, a, b, data, history):
     )['profile']
     assert not cleared['pins']
     assert not cleared['anthem']
+    assert cleared['totals'] == totals
+    assert cleared['shareStats'] is False
     assert 'totals' not in bob('profile', peer=a)['profile']
+    # A later profile edit that omits the preference must preserve an opt-out.
+    edited = alice('update_profile', profile=dict(data, bio='Edited'))['profile']
+    assert edited['shareStats'] is False
+    assert edited['shareActivity'] is True
+    assert 'totals' not in bob('profile', peer=a)['profile']
+    alice('update_profile', profile=dict(data, shareStats=True))
+    assert bob('profile', peer=a)['profile']['totals'] == totals
 
 
 def test_deleting_listener_removes_social_data(client):

@@ -245,8 +245,11 @@
               {{ view.name || view.handle }}
             </h2>
             <small class="text-muted"
-              >@{{ view.handle }} · {{ view.friends }}
-              {{ view.friends === 1 ? 'friend' : 'friends' }}</small
+              >@{{ view.handle
+              }}<template v-if="!totals || editing">
+                · {{ view.friends }}
+                {{ view.friends === 1 ? 'friend' : 'friends' }}</template
+              ></small
             >
           </div>
         </div>
@@ -314,6 +317,25 @@
               @change="photo"
           /></label>
           <label
+            v-if="view.shareStats != null"
+            class="flex items-center gap-4 rounded-2xl bg-surface-2 p-4"
+          >
+            <span class="flex-1">
+              <strong>Share listening stats</strong>
+              <span class="block text-sm text-muted"
+                >Let friends see your song, artist and play counts and estimated
+                listening time.</span
+              >
+            </span>
+            <input
+              v-model="view.shareStats"
+              type="checkbox"
+              role="switch"
+              aria-label="Share listening stats"
+              class="size-5 cursor-pointer accent-accent"
+            />
+          </label>
+          <label
             v-if="view.shareActivity != null"
             class="flex items-center gap-4 rounded-2xl bg-surface-2 p-4"
           >
@@ -338,6 +360,31 @@
           <p v-if="view.bio" class="whitespace-pre-wrap break-words">
             {{ view.bio }}
           </p>
+          <details v-if="totals" class="rounded-2xl bg-surface-2">
+            <summary
+              class="grid cursor-pointer list-none grid-cols-3 items-center divide-x divide-line-2 py-3 text-center"
+              aria-label="Listening stats and details"
+            >
+              <span v-for="stat in profileStats" :key="stat.label" class="px-1">
+                <strong class="block text-lg tabular-nums">{{
+                  stat.value
+                }}</strong>
+                <span class="text-xs text-muted">{{ stat.label }}</span>
+              </span>
+            </summary>
+            <div class="mx-4 border-t border-line-2 py-3 text-sm">
+              <strong class="text-accent"
+                >{{ totals.plays.toLocaleString() }}
+                {{ totals.plays === 1 ? 'play' : 'plays' }} ·
+                {{ totals.artists.toLocaleString() }}
+                {{ totals.artists === 1 ? 'artist' : 'artists' }}</strong
+              >
+              <p class="mt-1 text-muted">
+                Each song counts once. Listening time is estimated from the
+                length of each recorded play.
+              </p>
+            </div>
+          </details>
           <button
             v-for="pin in pins"
             :key="pin.file"
@@ -453,6 +500,29 @@ const view = ref(null),
   editing = ref(false),
   saving = ref(false)
 const library = useLibrary()
+const totals = computed(() =>
+  owner.value || view.value?.shareStats ? view.value?.totals : null
+)
+function listeningTime(seconds) {
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor(seconds / 60) % 60
+  if (hours >= 10) return hours.toLocaleString() + 'h'
+  if (hours) return `${hours}h ${minutes}m`
+  return seconds > 0 && seconds < 60 ? '<1m' : minutes + 'm'
+}
+const profileStats = computed(() => {
+  if (!totals.value) return []
+  const { tracks, seconds } = totals.value
+  const friends = view.value.friends
+  return [
+    { label: tracks === 1 ? 'Song' : 'Songs', value: tracks.toLocaleString() },
+    { label: 'Listening', value: listeningTime(seconds) },
+    {
+      label: friends === 1 ? 'Friend' : 'Friends',
+      value: friends.toLocaleString(),
+    },
+  ]
+})
 const activity = computed(() =>
   !owner.value &&
   view.value &&

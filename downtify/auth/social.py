@@ -108,7 +108,7 @@ class Social:
                     id BIGINT PRIMARY KEY REFERENCES sound_people(id) ON DELETE CASCADE,
                     second_pin TEXT NOT NULL DEFAULT '',
                     third_pin TEXT NOT NULL DEFAULT '',
-                    share_stats INTEGER NOT NULL DEFAULT 0
+                    share_stats INTEGER NOT NULL DEFAULT 1
                 )""")
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS sound_links (
@@ -258,7 +258,7 @@ class Social:
                         (uid, int(data.shareActivity)),
                     )
                 if share is None:
-                    share = bool(old_prefs and old_prefs['share_stats'])
+                    share = old_prefs is None or bool(old_prefs['share_stats'])
                 conn.execute(
                     """INSERT INTO sound_showcase (id,second_pin,third_pin,share_stats)
                        VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET
@@ -318,7 +318,8 @@ def connected(conn, a, b):
 def profile(conn, uid, *, own=False):
     row = conn.execute(
         """SELECT p.name,u.username AS handle,p.bio,p.avatar,p.banner,p.anthem,
-                   s.second_pin,s.third_pin,s.share_stats,COALESCE(a.enabled, 1) AS active
+                   s.second_pin,s.third_pin,COALESCE(s.share_stats, 1) AS share_stats,
+                   COALESCE(a.enabled, 1) AS active
             FROM sound_people p JOIN users u ON u.id=p.id
             LEFT JOIN sound_presence_settings a ON a.id=p.id
             LEFT JOIN sound_showcase s ON s.id=p.id WHERE p.id=?""",
