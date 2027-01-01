@@ -1345,20 +1345,59 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     assert alice('friends')['inbox'] == []
     bob('profile', 403, peer=a)
 
-    room = alice('host')
+    room = alice('room_host')
     assert room['host']
     assert not room['track']
-    key = room['code']
-    bob('poll', 403, code=key)
-    assert bob('join', code=key)['members'] == ['alice', 'bob']
-    bob('pulse', 403, code=key, track='two')
-    bob('add', code=key, track='one')
-    assert alice('pulse', code=key)['pending'] == [dict(id=1, track='one')]
-    assert not alice('pulse', code=key, track='one', ack=1)['pending']
-    assert bob('poll', code=key)['track'] == 'one'
-    alice('leave', code=key)
-    bob('poll', 404, code=key)
-    assert bob('host')['host']
+    assert 'code' not in room
+    key = room['roomId']
+    assert room['members'][0]['avatar'] == found['avatar']
+    assert room['members'][0]['name'] == 'Alice A'
+    bob('join', 400, code=key)
+    bob('poll', 403, roomId=key)
+    bob('room_join', 403, roomId=key)
+    alice('room_invite', 403, roomId=key, peer=b)
+    alice('invite', peer=b)
+    alice('room_invite', 403, roomId=key, peer=b)
+    bob('accept', peer=a)
+    assert alice('room_invite', roomId=key, peer=b)['invited'] == [b]
+    assert not alice('room_inbox')['invitations']
+    assert bob('room_inbox')['invitations'] == [
+        dict(roomId=key, sender=room['members'][0])
+    ]
+    bob('room_decline', roomId=key)
+    bob('room_join', 403, roomId=key)
+    alice('room_invite', roomId=key, peer=b)
+    alice('room_cancel', roomId=key, peer=b)
+    assert not bob('room_inbox')['invitations']
+    alice('room_invite', roomId=key, peer=b)
+    guest = bob('room_join', roomId=key)
+    assert [person['id'] for person in guest['members']] == [a,b]
+    assert not bob('room_inbox')['invitations']
+    bob('room_invite', 403, roomId=key, peer=a)
+    bob('pulse', 403, roomId=key, track='two')
+    bob('add', roomId=key, track='one')
+    pulse = alice('pulse', roomId=key, roster=room['roster'])
+    assert pulse['members'] == guest['members']
+    assert pulse['pending'] == [dict(id=1, track='one')]
+    assert not alice('pulse', roomId=key, track='one', ack=1)['pending']
+    state = bob('poll', roomId=key, roster=guest['roster'])
+    assert not state['members']
+    assert state['track'] == 'one'
+    bob('leave', roomId=key)
+    bob('room_join', 403, roomId=key)
+    alice('room_invite', roomId=key, peer=b)
+    bob('remove', peer=a)
+    bob('room_join', 403, roomId=key)
+    assert not bob('room_inbox')['invitations']
+    bob('invite', peer=a)
+    alice('accept', peer=b)
+    alice('room_invite', roomId=key, peer=b)
+    bob('room_join', roomId=key)
+    alice('remove', peer=b)
+    bob('poll', 403, roomId=key)
+    alice('leave', roomId=key)
+    bob('poll', 404, roomId=key)
+    assert bob('room_host')['host']
 
 
 def _check_friend_profile(alice, bob, a, b, data, history):

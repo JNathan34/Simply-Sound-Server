@@ -31,7 +31,8 @@ class Profile(BaseModel):
 
 class Command(BaseModel):
     action: str = Field(max_length=20)
-    code: str = Field(default='', max_length=32)
+    roomId: str = Field(default='', max_length=32)
+    roster: int = Field(default=0, ge=0)
     peer: int = Field(default=0, ge=0, le=2147483647)
     track: str = Field(default='', max_length=256)
     position: int = Field(default=0, ge=0, le=604800000)
@@ -117,9 +118,20 @@ class Social:
             chat.init(conn)
 
     def command(self, uid, username, cmd):
-        if cmd.action in {'host', 'join', 'pulse', 'add', 'leave', 'poll'}:
+        if cmd.action in {
+            'room_host',
+            'room_join',
+            'room_inbox',
+            'room_invite',
+            'room_decline',
+            'room_cancel',
+            'pulse',
+            'add',
+            'leave',
+            'poll',
+        }:
             with self.lock:
-                return room(self.rooms, uid, username, cmd)
+                return room(self.rooms, self.db, uid, cmd)
         if cmd.action == 'search':
             with self.db.connect() as conn:
                 return search(conn, uid, cmd.query)
@@ -202,7 +214,7 @@ class Social:
                         uid,
                     ),
                 )
-            if cmd.action in ('profile', 'update_profile'):
+            if cmd.action in {'profile', 'update_profile'}:
                 peer = cmd.peer or uid
                 require(
                     peer == uid
@@ -212,7 +224,21 @@ class Social:
                     )
                 )
                 return dict(profile=profile(conn, peer))
-            return friends(conn, uid, cmd)
+            result = friends(conn, uid, cmd)
+        if cmd.action == 'remove':
+            # Revoking a friendship also revokes any invitation and active guest access.
+            with self.lock:
+                for session in self.rooms.values():
+                    if session['host'] in {uid, cmd.peer}:
+                        guest = cmd.peer if session['host'] == uid else uid
+                        session['invited'].discard(guest)
+                        if (
+                            guest != session['host']
+                            and guest in session['members']
+                        ):
+                            del session['members'][guest]
+                            session['roster'] += 1
+        return result
 
 
 def connected(conn, a, b):
@@ -251,7 +277,7 @@ def profile(conn, uid):
 
 def friends(conn, uid, cmd):
     peer = cmd.peer
-    if cmd.action in ('invite', 'accept'):
+    if cmd.action in {'invite', 'accept'}:
         if cmd.action == 'invite':
             require(
                 peer
@@ -379,42 +405,100 @@ def search(conn, uid, query):
     return dict(people=people)
 
 
-def room(rooms, uid, name, cmd):
+def room_person(conn, uid, role):
+    row = conn.execute(
+        """SELECT u.id, u.username AS handle,
+                  COALESCE(NULLIF(p.name,''),u.username) AS name,
+                  COALESCE(p.thumb,'') AS avatar
+           FROM users u LEFT JOIN sound_people p ON p.id=u.id WHERE u.id=?""",
+        (uid,),
+    ).fetchone()
+    require(row, 404)
+    return dict(row, state=role)
+
+
+def friends_with(conn, a, b):
+    return a != b and connected(conn, a, b) and connected(conn, b, a)
+
+
+def room(rooms, db, uid, cmd):
     now = monotonic()
-    for key in list(rooms):
-        if now - rooms[key]['updated'] > 45:
+    for key, session in list(rooms.items()):
+        if now - session['updated'] > 45:
             del rooms[key]
-    code = cmd.code.upper()
-    if cmd.action == 'host':
-        for key in list(rooms):
-            if rooms[key]['host'] == uid:
-                del rooms[key]
-        code = new_code()
-        rooms[code] = dict(
-            host=uid, members={}, pending=[], serial=0, updated=now
+    action = cmd.action
+    if action == 'room_inbox':
+        invites = []
+        for key, session in rooms.items():
+            if uid not in session['invited']:
+                continue
+            with db.connect() as conn:
+                host_id = session['host']
+                if not friends_with(conn, uid, host_id):
+                    session['invited'].discard(uid)
+                    continue
+                invites.append(
+                    dict(roomId=key, sender=room_person(conn, host_id, 'host'))
+                )
+        return dict(invitations=invites)
+
+    key = cmd.roomId
+    if action == 'room_host':
+        for old_key, session in list(rooms.items()):
+            if session['host'] == uid:
+                del rooms[old_key]
+        key = secrets.token_urlsafe(18)
+        rooms[key] = dict(
+            host=uid,
+            members={},
+            pending=[],
+            serial=0,
+            updated=now,
+            invited=set(),
+            roster=1,
         )
-    state = rooms.get(code)
+    state = rooms.get(key)
     require(state, 404)
-    members = state['members']
+    members, invited = state['members'], state['invited']
     host = uid == state['host']
-    for key in list(members):
-        if now - members[key][1] > 45:
-            del members[key]
-    if cmd.action == 'join':
-        require(not host and (uid in members or len(members) < 24), 409)
-    elif cmd.action != 'host':
-        require(uid in members)
-    if cmd.action == 'leave':
-        members.pop(uid)
-        if host:
-            del rooms[code]
+    for member, last in list(members.items()):
+        if member != state['host'] and now - last > 45:
+            del members[member]
+            state['roster'] += 1
+    if action == 'room_decline':
+        invited.discard(uid)
         return {}
-    if cmd.action == 'pulse':
+    if action == 'room_join':
+        require(uid in invited and not host)
+        with db.connect() as conn:
+            if not friends_with(conn, state['host'], uid):
+                invited.discard(uid)
+                raise HTTPException(403)
+        require(len(members) < 24, 409)
+        invited.remove(uid)
+        state['roster'] += 1
+    elif action != 'room_host':
+        require(uid in members)
+    if action in {'room_invite', 'room_cancel'}:
         require(host)
-    members[uid] = (name, now)
-    if cmd.action in ('host', 'pulse'):
+        if action == 'room_invite':
+            with db.connect() as conn:
+                require(friends_with(conn, uid, cmd.peer))
+            require(cmd.peer not in members and len(members) < 24, 409)
+            invited.add(cmd.peer)
+        else:
+            invited.discard(cmd.peer)
+        return dict(invited=sorted(invited))
+    if action == 'leave':
+        members.pop(uid)
+        state['roster'] += 1
+        if host:
+            del rooms[key]
+        return {}
+    if action == 'pulse':
         require(host)
-        require(all(len(item) <= 256 for item in cmd.queue), 400)
+    members[uid] = now
+    if action in {'room_host', 'pulse'}:
         state.update(
             track=cmd.track,
             position=cmd.position,
@@ -425,17 +509,34 @@ def room(rooms, uid, name, cmd):
         state['pending'] = [
             item for item in state['pending'] if item['id'] > cmd.ack
         ]
-    elif cmd.action == 'add':
+    elif action == 'add':
         require(cmd.track and len(state['pending']) < 50, 409)
         state['serial'] += 1
         state['pending'].append(dict(id=state['serial'], track=cmd.track))
+        return {}
     else:
-        require(cmd.action in ('join', 'poll'), 400)
+        require(action in {'room_join', 'poll'}, 400)
+    # Do not retransmit every listener's photo on each playback heartbeat.
+    people = []
+    if cmd.roster != state['roster'] or action in {'room_join', 'room_host'}:
+        with db.connect() as conn:
+            for member in list(members):
+                if member != state['host'] and not friends_with(
+                    conn, member, state['host']
+                ):
+                    del members[member]
+                    state['roster'] += 1
+                    continue
+                role = 'host' if member == state['host'] else 'listener'
+                people.append(room_person(conn, member, role))
+        require(uid in members)
     elapsed = int((now - state['updated']) * 1000) if state['playing'] else 0
     return dict(
-        code=code,
+        roomId=key,
         host=host,
-        members=[v[0] for v in members.values()],
+        members=people,
+        roster=state['roster'],
+        invited=sorted(invited) if host else [],
         track=state['track'],
         playing=state['playing'],
         position=state['position'] + elapsed,

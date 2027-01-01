@@ -42,7 +42,7 @@ Simply Sound Android 0.10.0 and later use the built-in `POST /api/puffdeck` rout
 
 Route both `/api/puffdeck` and its subpaths to the server. Allow 20 MiB uploads. Chat supports text, emoji, library song IDs, photos, GIFs and MP4 video (requires ffprobe). Messages and media are stored in the auth database, readable by the server operator. They are not end-to-end encrypted. Attachments are limited to 256 MiB per sender. Removing a friend or deleting an account clears the conversation for both people. Backups may retain prior content.
 
-Anyone can host or join a room. Keep authentication enabled. Use one server worker. Rooms live in memory and expire 45 seconds after the host stops checking in.
+With Android 0.10.43 or later, hosts invite accepted friends directly. Friends can join or decline in the app. Rooms show profile thumbnails, and guests need a pending invitation to join. Update both the server and app for this change. Keep authentication enabled. Use one server worker. Rooms live in memory and expire 45 seconds after the host stops checking in.
 
 A friend request shows your display name, username and thumbnail. Only accepted friends can open your full profile or send you songs. Profile photos, banners, bios, pinned song IDs, friendships and shared song IDs stay in the account database. Removing a friend clears the shared inbox between those accounts. The server never proxies audio through a room.
 
