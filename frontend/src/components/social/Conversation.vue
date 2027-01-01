@@ -14,7 +14,10 @@
         <Avatar :person="person" :size="42" />
         <span class="min-w-0"
           ><strong class="block truncate">{{ person.name }}</strong
-          ><span class="block truncate text-sm text-muted"
+          ><ListeningStatus
+            v-if="person.activity"
+            :activity="person.activity"
+          /><span v-else class="block truncate text-sm text-muted"
             >@{{ person.handle }}</span
           ></span
         >
@@ -170,6 +173,7 @@ import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import CoverArt from '../ui/CoverArt.vue'
 import Avatar from './Avatar.vue'
+import ListeningStatus from './ListeningStatus.vue'
 import Invitation from './Invitation.vue'
 import MessageMedia from './MessageMedia.vue'
 import SongPicker from './SongPicker.vue'

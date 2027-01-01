@@ -351,6 +351,30 @@ class NowPlaying:
             entries, key=lambda e: (e['paused'], e['username'].lower())
         )
 
+    def listening_now(self, friends: set[int]) -> dict[int, dict[str, str]]:
+        """Only the latest playing device per friend. Never expose device or file data."""
+        now = time.monotonic()
+        with self._lock:
+            self._drop_stale(now)
+            latest = {}
+            for (uid, _), entry in self._players.items():
+                age = now - entry['seen']
+                if uid not in friends or entry['paused'] or age >= 60:
+                    continue
+                duration = entry['track'].get('duration')
+                if duration and entry['position'] + age >= duration:
+                    continue
+                if uid not in latest or entry['seen'] > latest[uid]['seen']:
+                    latest[uid] = entry
+            return {
+                uid: {
+                    'title': entry['track']['title'].strip(),
+                    'artist': entry['track'].get('artist', '').strip(),
+                }
+                for uid, entry in latest.items()
+                if entry['track'].get('title', '').strip()
+            }
+
     def sessions(self, user_id: int) -> list[dict[str, Any]]:
         """*user_id*'s own players heard from lately, latest first, with
         their queue: what "Continue here" offers. ``position`` is where

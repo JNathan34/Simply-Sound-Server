@@ -21,14 +21,17 @@ export function avatar(value) {
   return 'data:image/' + type + ';base64,' + value
 }
 
-export function friendsFirst(people, invitations) {
+export function friendsFirst(people, invitations, presence = new Map()) {
   const invited = new Set(invitations.map((r) => r.sender.id))
+  const rank = (id) => (presence.get(id)?.title ? 2 : Number(presence.has(id)))
   return people
     .filter((p) => p.state === 'friend')
+    .map((p) => ({ ...p, activity: presence.get(p.id) }))
     .sort(
       (a, b) =>
         Number(invited.has(b.id)) - Number(invited.has(a.id)) ||
-        Number(!!b.unread) - Number(!!a.unread)
+        Number(!!b.unread) - Number(!!a.unread) ||
+        rank(b.id) - rank(a.id)
     )
 }
 

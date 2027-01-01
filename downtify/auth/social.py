@@ -23,6 +23,7 @@ class Profile(BaseModel):
         Field(default=None, max_length=3)
     )
     shareStats: bool | None = None
+    shareActivity: bool | None = None
     avatar: str = Field(default='', max_length=120000)
     banner: str = Field(default='', max_length=MAX_ENCODED)
     bannerCrop: BannerCrop | None = None
@@ -31,6 +32,7 @@ class Profile(BaseModel):
 
 class Command(BaseModel):
     action: str = Field(max_length=20)
+    foreground: bool = False
     roomId: str = Field(default='', max_length=32)
     roster: int = Field(default=0, ge=0)
     peer: int = Field(default=0, ge=0, le=2147483647)
@@ -86,6 +88,8 @@ class Social:
     def __init__(self, db):
         self.db = db
         self.rooms = {}
+        self.online = {}
+        self.presence_lock = threading.Lock()
         self.lock = threading.Lock()
         with db.connect() as conn:
             conn.execute("""
@@ -115,11 +119,41 @@ class Social:
                     track TEXT, sent BIGINT, PRIMARY KEY(sender, recipient, track)
                 )""")
 
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS sound_presence_settings (
+                    id BIGINT PRIMARY KEY REFERENCES sound_people(id) ON DELETE CASCADE,
+                    enabled INTEGER NOT NULL
+                )""")
             chat.init(conn)
             listening.init(conn)
             dj_chats.init(conn)
 
-    def command(self, uid, username, cmd):
+    def presence(self, conn, uid, players):
+        # Only an open app or tab marks a user online, never a notification worker.
+        with self.presence_lock:
+            now = monotonic()
+            self.online[uid] = now
+            self.online = {
+                k: t for k, t in self.online.items() if now - t < 35
+            }
+            online = set(self.online)
+        allowed = {
+            row['recipient']
+            for row in conn.execute(
+                """SELECT l.recipient FROM sound_links l JOIN sound_links r
+                     ON l.sender=r.recipient AND l.recipient=r.sender
+                   LEFT JOIN sound_presence_settings s ON s.id=l.recipient
+                   WHERE l.sender=? AND COALESCE(s.enabled, 1)=1""",
+                (uid,),
+            ).fetchall()
+        }
+        songs = players.listening_now(allowed) if allowed else {}
+        return [
+            dict(id=peer, **songs.get(peer, {}))
+            for peer in sorted((allowed & online) | songs.keys())
+        ]
+
+    def command(self, uid, username, cmd, players=None):
         if cmd.action in {
             'room_host',
             'room_join',
@@ -137,6 +171,8 @@ class Social:
             if cmd.action == 'room_inbox':
                 with self.db.connect() as conn:
                     result['people'] = chat.unread_alerts(conn, uid)
+                    if cmd.foreground and players is not None:
+                        result['presence'] = self.presence(conn, uid, players)
             return result
         if cmd.action == 'search':
             with self.db.connect() as conn:
@@ -198,6 +234,12 @@ class Social:
                     pins = list(dict.fromkeys(filter(None, pins)))
                 first, second, third = (pins + ['', '', ''])[:3]
                 share = data.shareStats
+                if data.shareActivity is not None:
+                    conn.execute(
+                        """INSERT INTO sound_presence_settings (id,enabled) VALUES (?,?)
+                           ON CONFLICT(id) DO UPDATE SET enabled=excluded.enabled""",
+                        (uid, int(data.shareActivity)),
+                    )
                 if share is None:
                     share = bool(old_prefs and old_prefs['share_stats'])
                 conn.execute(
@@ -229,7 +271,7 @@ class Social:
                         and connected(conn, peer, uid)
                     )
                 )
-                return dict(profile=profile(conn, peer))
+                return dict(profile=profile(conn, peer, own=peer == uid))
             result = friends(conn, uid, cmd)
         if cmd.action == 'remove':
             # Revoking a friendship also revokes any invitation and active guest access.
@@ -253,11 +295,12 @@ def connected(conn, a, b):
     ).fetchone()
 
 
-def profile(conn, uid):
+def profile(conn, uid, *, own=False):
     row = conn.execute(
         """SELECT p.name,u.username AS handle,p.bio,p.avatar,p.banner,p.anthem,
-                   s.second_pin,s.third_pin,s.share_stats
+                   s.second_pin,s.third_pin,s.share_stats,COALESCE(a.enabled, 1) AS active
             FROM sound_people p JOIN users u ON u.id=p.id
+            LEFT JOIN sound_presence_settings a ON a.id=p.id
             LEFT JOIN sound_showcase s ON s.id=p.id WHERE p.id=?""",
         (uid,),
     ).fetchone()
@@ -278,6 +321,9 @@ def profile(conn, uid):
         )
     )
     result['shareStats'] = bool(result.pop('share_stats'))
+    share_activity = bool(result.pop('active'))
+    if own:
+        result['shareActivity'] = share_activity
     return result
 
 

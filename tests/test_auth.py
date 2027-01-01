@@ -26,6 +26,7 @@ from starlette.routing import Mount, Route
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+from downtify.auth import activity, social
 from downtify.auth import core as auth
 from downtify.auth.core import (
     ADMIN,
@@ -1347,6 +1348,106 @@ def test_sound_shared_open_identity_has_no_profile(client, monkeypatch):
     assert response.status_code == 403
 
 
+@pytest.fixture
+def activity_clock(monkeypatch):
+    clock = [1000.0]
+    players = activity.NowPlaying()
+    monkeypatch.setattr(app_state.state, 'now_playing', players)
+    monkeypatch.setattr(social, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(
+        activity, 'time', SimpleNamespace(monotonic=lambda: clock[0])
+    )
+    return clock, players
+
+
+def test_live_friend_activity(client, activity_clock):
+    clock, players = activity_clock
+
+    def listener(name):
+        uid = app_state.state.auth.users.create(name, PASSWORD)['id']
+        login = _sign_in_app(client, name).json()
+        headers = {'Authorization': 'Bearer ' + login['token']}
+
+        def send(action, **kwargs):
+            res = client.post(
+                '/api/puffdeck',
+                headers=headers,
+                json=dict(action=action, **kwargs),
+            )
+            assert res.status_code == 200
+            assert 'no-store' in res.headers['cache-control']
+            return res.json()
+
+        return uid, send
+
+    a, alice = listener('alice')
+    b, bob = listener('bob')
+    _, stranger = listener('unknown')
+
+    def live(send):
+        return send('room_inbox', foreground=True)['presence']
+
+    def play(state, player='phone', title='City lights', position=0):
+        players.report(
+            user_id=a,
+            username='alice',
+            player=player,
+            client='private',
+            ip='10.0.0.1',
+            state=state,
+            position=position,
+            track=dict(
+                title=title,
+                artist='North',
+                duration=180,
+                file='secret.wav',
+                cover='private',
+            ),
+        )
+
+    alice('invite', peer=b)
+    play('playing')
+    assert live(bob) == []
+    bob('accept', peer=a)
+    song = dict(id=a, title='City lights', artist='North')
+    assert live(bob) == [song]
+    assert live(stranger) == []
+    assert 'presence' not in bob('room_inbox')
+    assert 'shareActivity' not in bob('profile', peer=a)['profile']
+    clock[0] += 1
+    play('playing', 'web', 'Second')
+    assert live(bob) == [dict(song, title='Second')]
+    play('paused', 'web')
+    assert live(bob) == [song]
+    play('stopped')
+    alice('room_inbox')  # A background notification check is not online.
+    assert live(bob) == []
+    live(alice)
+    assert live(bob) == [dict(id=a)]
+    clock[0] += 36
+    assert live(bob) == []
+    play('playing', position=179)
+    clock[0] += 2
+    assert live(bob) == []
+    play('playing')
+    clock[0] += 61
+    assert live(bob) == []
+    play('playing')
+    live(alice)
+    _check_presence_privacy(alice, bob, b, live, song)
+
+
+def _check_presence_privacy(alice, bob, b, live, song):
+    alice('update_profile', profile=dict(shareActivity=False))
+    alice('update_profile', profile=dict(name='Legacy client'))
+    assert alice('profile')['profile']['shareActivity'] is False
+    assert live(bob) == []
+    alice('update_profile', profile=dict(shareActivity=True))
+    assert live(bob) == [song]
+    alice('remove', peer=b)
+    assert live(bob) == []
+
+
 def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     import base64
     from io import BytesIO
@@ -1512,7 +1613,11 @@ def _check_friend_profile(alice, bob, a, b, data, history):
     assert own['anthem'] == 'three'
     assert own['pins'] == three['pins']
     assert own['totals'] == totals
-    assert bob('profile', peer=a) == dict(profile=own)
+    assert bob('profile', peer=a) == dict(
+        profile={
+            key: value for key, value in own.items() if key != 'shareActivity'
+        }
+    )
     # Older apps only send an anthem. They cannot erase the other pins.
     older = alice('update_profile', profile=dict(data, anthem='four'))[
         'profile'

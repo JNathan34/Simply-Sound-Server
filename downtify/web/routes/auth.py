@@ -138,9 +138,12 @@ async def personal_dj(request: Request, response: Response, cmd: dj.Mix):
 
 
 @router.post('/api/puffdeck')
-def sound_social(request: Request, cmd: social.Command):
+def sound_social(request: Request, response: Response, cmd: social.Command):
+    response.headers['Cache-Control'] = 'private, no-store'
     me = _listener(request)
-    result = _store().users.social.command(me.user_id, me.username, cmd)
+    result = _store().users.social.command(
+        me.user_id, me.username, cmd, app_state.state.now_playing
+    )
     # The social command has already checked reciprocal friendship.
     profile = result.get('profile')
     history = app_state.state.play_history

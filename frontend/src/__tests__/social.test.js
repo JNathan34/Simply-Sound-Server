@@ -28,6 +28,21 @@ describe('Simply Sound web and mobile social contract', () => {
       friendsFirst(people, [{ sender: { id: 4 } }]).map((p) => p.id)
     ).toEqual([4, 2, 1])
   })
+  it('shows only friends and clears their live song on the next idle snapshot', () => {
+    const people = [1, 2, 3, 4].map((id) => ({
+      id,
+      state: id === 4 ? 'request' : 'friend',
+    }))
+    const activity = new Map([
+      [2, { id: 2 }],
+      [3, { id: 3, title: 'City lights' }],
+      [4, { id: 4 }],
+    ])
+    const friends = friendsFirst(people, [], activity)
+    expect(friends.map((f) => f.id)).toEqual([3, 2, 1])
+    expect(friends[0].activity.title).toBe('City lights')
+    expect(friendsFirst(people, [], new Map())[2].activity).toBeUndefined()
+  })
   it('merges older messages and drops unsent ones when refreshed', () => {
     const old = [{ id: '2' }, { id: '3' }]
     expect(

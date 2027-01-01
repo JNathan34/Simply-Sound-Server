@@ -52,11 +52,16 @@
                 <Avatar :person="p" />
                 <span class="min-w-0 flex-1"
                   ><strong class="block truncate">{{ p.name }}</strong>
-                  <small :class="{ 'text-accent!': hasInvite(p) }">{{
-                    hasInvite(p)
-                      ? 'Room invitation'
-                      : p.preview || '@' + p.handle
-                  }}</small></span
+                  <ListeningStatus :activity="p.activity" />
+                  <small
+                    v-if="!p.activity || p.unread || hasInvite(p)"
+                    :class="{ 'text-accent!': hasInvite(p) }"
+                    >{{
+                      hasInvite(p)
+                        ? 'Room invitation'
+                        : p.preview || '@' + p.handle
+                    }}</small
+                  ></span
                 >
                 <span v-if="p.unread" class="social-badge">{{ p.unread }}</span>
                 <span class="soft-icon"
@@ -68,8 +73,9 @@
               <div v-else class="person-row">
                 <Avatar :person="p" :size="37" />
                 <div class="min-w-0 flex-1">
-                  <strong class="block truncate">{{ p.name }}</strong
-                  ><small>@{{ p.handle }}</small>
+                  <strong class="block truncate">{{ p.name }}</strong><small
+                    >@{{ p.handle }}</small
+                  >
                 </div>
                 <button
                   v-if="p.state === 'request'"
@@ -186,8 +192,9 @@
       <div v-for="p in results" :key="p.id" class="person-row">
         <Avatar :person="p" />
         <div class="min-w-0 flex-1">
-          <strong class="block truncate">{{ p.name }}</strong
-          ><small>@{{ p.handle }}</small>
+          <strong class="block truncate">{{ p.name }}</strong><small
+            >@{{ p.handle }}</small
+          >
         </div>
         <button
           v-if="p.state === 'friend'"
@@ -239,6 +246,11 @@
             >
           </div>
         </div>
+        <ListeningStatus
+          v-if="!owner"
+          expanded
+          :activity="friends.find((p) => p.id === view.id)?.activity"
+        />
         <form v-if="editing" class="grid gap-4" @submit.prevent="saveProfile">
           <label class="grid gap-2"
             >Display name<input
@@ -260,6 +272,25 @@
               class="text-sm file:mr-3 file:cursor-pointer file:text-accent"
               @change="photo"
           /></label>
+          <label
+            v-if="view.shareActivity != null"
+            class="flex items-center gap-4 rounded-2xl bg-surface-2 p-4"
+          >
+            <span class="flex-1"
+              ><strong>Share live activity</strong>
+              <span class="block text-sm text-muted"
+                >Let friends see when you’re online and what you’re listening
+                to.</span
+              ></span
+            >
+            <input
+              v-model="view.shareActivity"
+              type="checkbox"
+              role="switch"
+              aria-label="Share live activity"
+              class="size-5 cursor-pointer accent-accent"
+            />
+          </label>
           <button class="sound-btn" :disabled="saving">Save profile</button>
         </form>
         <template v-else>
@@ -297,6 +328,7 @@ import { usePlayer } from '/src/model/player'
 import AppIcon from '/src/components/ui/AppIcon.vue'
 import UiModal from '/src/components/ui/UiModal.vue'
 import Avatar from '/src/components/social/Avatar.vue'
+import ListeningStatus from '/src/components/social/ListeningStatus.vue'
 import Conversation from '/src/components/social/Conversation.vue'
 import Invitation from '/src/components/social/Invitation.vue'
 const {
@@ -446,11 +478,12 @@ async function photo(e) {
   }
 }
 async function saveProfile() {
-  const { name, bio, avatar, banner, pins, shareStats } = view.value
+  const { name, bio, avatar, banner, pins, shareStats, shareActivity } =
+    view.value
   saving.value = true
   try {
     await social.change('update_profile', 0, {
-      profile: { name, bio, avatar, banner, pins, shareStats },
+      profile: { name, bio, avatar, banner, pins, shareStats, shareActivity },
     })
     closeProfile()
     ui.toast('Profile saved.')
@@ -461,7 +494,6 @@ async function saveProfile() {
   }
 }
 onMounted(() => {
-  social.refresh()
   if (route.query.add) adding.value = true
 })
 </script>

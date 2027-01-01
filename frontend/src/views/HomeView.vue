@@ -118,7 +118,13 @@
           >
             <Avatar :person="p" :size="39" /><span class="min-w-0 flex-1"
               ><strong class="block truncate">{{ p.name }}</strong>
-              <small>{{
+              <ListeningStatus
+                v-if="
+                  p.activity && !invitations.some((i) => i.sender.id === p.id)
+                "
+                :activity="p.activity"
+              />
+              <small v-else>{{
                 invitations.some((i) => i.sender.id === p.id)
                   ? 'Room invitation'
                   : p.preview || '@' + p.handle
@@ -453,6 +459,7 @@
 <script setup>
 import UiModal from '/src/components/ui/UiModal.vue'
 import Avatar from '/src/components/social/Avatar.vue'
+import ListeningStatus from '/src/components/social/ListeningStatus.vue'
 import { social } from '/src/model/social'
 import { rooms } from '/src/model/rooms'
 const { account, friends, invitations, requests, profile } = social

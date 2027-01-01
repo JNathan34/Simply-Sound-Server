@@ -10,7 +10,10 @@ const people = shallowRef([]),
 const error = ref(''),
   loaded = ref(false),
   refreshing = ref(false)
-const friends = computed(() => friendsFirst(people.value, invitations.value))
+const presence = shallowRef(new Map())
+const friends = computed(() =>
+  friendsFirst(people.value, invitations.value, presence.value)
+)
 const requests = computed(() =>
   people.value.filter((p) => p.state === 'request')
 )
@@ -49,11 +52,14 @@ async function refresh(full = true) {
   refreshing.value = true
   try {
     const [inbox, list] = await Promise.all([
-      API.social('room_inbox'),
+      API.social('room_inbox', { foreground: !document.hidden }),
       full ? API.social('friends') : null,
     ])
     if (id !== seq) return
     invitations.value = inbox.invitations
+    presence.value = new Map(
+      (document.hidden ? [] : inbox.presence || []).map((p) => [p.id, p])
+    )
     if (list) people.value = list.people
     else {
       const alerts = new Map(inbox.people.map((p) => [p.id, p]))
@@ -66,8 +72,10 @@ async function refresh(full = true) {
     error.value = ''
     loaded.value = true
   } catch (e) {
-    if (id === seq)
+    if (id === seq) {
+      presence.value = new Map()
       error.value = 'Could not refresh Friends. Check your connection.'
+    }
   } finally {
     if (id === seq) refreshing.value = false
   }
@@ -87,6 +95,7 @@ function start(router) {
       const scope = ++generation
       seq++
       people.value = []
+      presence.value = new Map()
       invitations.value = []
       profile.value = null
       loaded.value = false
@@ -99,21 +108,38 @@ function start(router) {
         })
         .catch(() => {})
       let cycles = 0,
+        run = 0,
         timer
       async function poll() {
+        const current = ++run
         clearTimeout(timer)
-        if (document.hidden || scope !== generation) return
+        if (scope !== generation) return
+        if (document.hidden) {
+          presence.value = new Map()
+          return
+        }
         const active = ['Friends', 'Rooms'].includes(
           router.currentRoute.value.name
         )
         if (!refreshing.value)
           await refresh(!loaded.value || active || cycles++ % 4 === 0)
-        if (scope === generation && !document.hidden)
-          timer = setTimeout(poll, active ? 5500 : 14000)
+        if (scope === generation && current === run && !document.hidden)
+          timer = setTimeout(
+            poll,
+            active
+              ? 5500
+              : router.currentRoute.value.name === 'Home'
+                ? 8000
+                : 14000
+          )
       }
-      poll()
+      // Recalculate the cadence immediately when opening Friends from a slower page.
+      const stopRoute = watch(() => router.currentRoute.value.name, poll, {
+        immediate: true,
+      })
       document.addEventListener('visibilitychange', poll)
       cleanup(() => {
+        stopRoute()
         generation++
         seq++
         clearTimeout(timer)
