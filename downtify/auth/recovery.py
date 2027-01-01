@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hmac
+import math
 import os
 import re
 import secrets
@@ -38,8 +39,12 @@ def enabled():
     )
 
 
-def message(code=None):
-    if code:
+def message(code=None, *, signup=False):
+    if signup:
+        title = 'Verify your email'
+        body = 'Enter this six-digit code in Simply Sound to request an account. It expires in 10 minutes.'
+        note = 'Never share this code. If you didn’t sign up, ignore this email. No account has been created.'
+    elif code:
         title = 'Reset your password'
         body = 'Enter this code in Simply Sound to choose a new password. It expires in 10 minutes.'
         note = 'Never share this code. If you didn’t request it, ignore this email. Your password hasn’t changed.'
@@ -70,7 +75,7 @@ def message(code=None):
     return {'subject': f'Simply Sound · {title}', 'text': text, 'html': html}
 
 
-def deliver(email, code=None):
+def deliver(email, code=None, *, signup=False):
     try:
         response = httpx.post(
             'https://api.resend.com/emails',
@@ -78,7 +83,7 @@ def deliver(email, code=None):
             json={
                 'from': f'Simply Sound <{os.environ["SIMPLY_RESET_FROM"]}>',
                 'to': [email],
-                **message(code),
+                **message(code, signup=signup),
             },
             timeout=10,
         )
@@ -128,23 +133,23 @@ def _replace_password(users, user_id, email, previous_hash, password):
     return user_id
 
 
-class Recovery:
+class EmailCodes:
+    """Separate stores and keys for each purpose. Only keep digests in memory."""
+
     def __init__(self):
         self.lock = threading.Lock()
         self.secret = secrets.token_bytes(32)
         self.codes = {}
         self.sent = []
 
-    def digest(self, row, email, code):
-        values = (str(row['id']), row['password_hash'], email, code)
+    def digest(self, binding, email, code):
+        values = (*binding, email, code)
         return hmac.digest(self.secret, '\0'.join(values).encode(), 'sha256')
 
-    def issue(self, users, email):
+    def send(self, email, binding, *, signup=False):
+        """Return zero on delivery, seconds to retry on throttling, or None on failure."""
         if not _ADDRESS.fullmatch(email):
-            return
-        row = _account(users, email)
-        if not row:
-            return
+            raise ValueError('Unsupported email address')
         with self.lock:
             now = time.monotonic()
             self.codes = {
@@ -152,42 +157,60 @@ class Recovery:
             }
             self.sent = [(t, addr) for t, addr in self.sent if t > now - 3600]
             recent = [t for t, addr in self.sent if addr == email]
-            if (
-                len(self.sent) >= 60
-                or len(recent) >= 3
-                or (recent and now - recent[-1] < 60)
-            ):
-                return
+            if len(self.sent) >= 60:
+                return math.ceil(self.sent[0][0] + 3600 - now)
+            if len(recent) >= 3:
+                return math.ceil(recent[0] + 3600 - now)
+            if recent and now - recent[-1] < 60:
+                return math.ceil(recent[-1] + 60 - now)
             code = f'{secrets.randbelow(1_000_000):06d}'
-            challenge = Challenge(self.digest(row, email, code), now + TTL)
-            self.codes[email] = challenge
+            challenge = Challenge(self.digest(binding, email, code), now + TTL)
             self.sent.append((now, email))
-        if not deliver(email, code):
-            with self.lock:
-                if self.codes.get(email) is challenge:
-                    self.codes.pop(email)
-
-    def confirm(self, users, email, code, password):
-        check_password_rules(password)
-        if not re.fullmatch(r'[0-9]{6}', code):
+        sent = deliver(email, code, signup=True) if signup else deliver(email, code)
+        if not sent:
             return None
+        with self.lock:
+            self.codes[email] = challenge
+        return 0
+
+    def consume(self, email, binding, code):
+        if not isinstance(code, str) or not re.fullmatch(r'[0-9]{6}', code):
+            return False
         with self.lock:
             challenge = self.codes.get(email)
             if not challenge or challenge.expires <= time.monotonic():
                 self.codes.pop(email, None)
-                return None
-            row = _account(users, email)
-            if not row or not hmac.compare_digest(
-                challenge.digest, self.digest(row, email, code)
+                return False
+            if not hmac.compare_digest(
+                challenge.digest, self.digest(binding, email, code)
             ):
                 challenge.attempts -= 1
                 if not challenge.attempts:
                     self.codes.pop(email)
-                return None
+                return False
             self.codes.pop(email)
+            return True
+
+
+class Recovery(EmailCodes):
+    def issue(self, users, email):
+        if not _ADDRESS.fullmatch(email):
+            return
+        row = _account(users, email)
+        if row:
+            self.send(email, (str(row['id']), row['password_hash']))
+
+    def confirm(self, users, email, code, password):
+        check_password_rules(password)
+        row = _account(users, email)
+        if not row or not self.consume(
+            email, (str(row['id']), row['password_hash']), code
+        ):
+            return None
         return _replace_password(
             users, row['id'], email, row['password_hash'], password
         )
 
 
 codes = Recovery()
+signup_codes = EmailCodes()

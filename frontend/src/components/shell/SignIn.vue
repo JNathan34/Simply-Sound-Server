@@ -20,10 +20,13 @@
       <section class="entry-content">
         <header v-if="page !== 'qr' && page !== 'pending'">
           <h1 class="text-display text-3xl font-bold tracking-tight">
-            {{ recovering ? 'Reset password' : signup ? 'Sign up' : 'Welcome back' }}
+            {{ checkingEmail ? 'Verify your email' : recovering ? 'Reset password' : signup ? 'Sign up' : 'Welcome back' }}
           </h1>
-          <p v-if="recovering || signup" class="entry-copy">
-            {{ signup ? 'Your request goes to the server owner for approval.'
+          <p v-if="checkingEmail" class="entry-copy">
+            We sent a six-digit code to <strong>{{ email.trim() }}</strong>. It expires in 10 minutes.
+          </p>
+          <p v-else-if="recovering || signup" class="entry-copy">
+            {{ signup ? 'Verify your email before the server owner reviews your request.'
               : verifying ? 'If ' + email.trim() + ' is linked to an account, a code is on its way. It expires in 10 minutes.'
               : 'Enter your email to get a six-digit reset code.' }}
           </p>
@@ -45,6 +48,19 @@
             Back to login
           </UiButton>
         </div>
+        <form v-else-if="checkingEmail" class="flex flex-col gap-4" @submit.prevent="verifySignup">
+          <label for="signup-code" class="text-sm font-semibold">Six-digit code</label>
+          <input id="signup-code" :value="code" inputmode="numeric" autocomplete="one-time-code"
+            class="name-control code-input" placeholder="000000" :readonly="busy"
+            :aria-invalid="!!error" @input="updateCode" />
+          <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
+          <UiButton type="submit" variant="primary" size="lg" class="entry-action"
+            :loading="busy" :disabled="busy || code.length !== 6">Verify and request approval</UiButton>
+          <button type="button" class="entry-link disabled:opacity-60" :disabled="busy || seconds > 0"
+            @click="sendSignupCode">{{ seconds ? 'Resend code in ' + seconds + 's' : 'Resend code' }}</button>
+          <button type="button" class="cursor-pointer py-2 text-sm text-muted" :disabled="busy"
+            @click="editSignup">Change email</button>
+        </form>
         <form v-else-if="recovering" :key="page" class="flex flex-col gap-4" @submit.prevent="resetPassword(false)">
           <UiInput v-if="!verifying" v-model="email" label="Email address" type="email" autocomplete="email" />
           <template v-else>
@@ -69,7 +85,7 @@
             <label for="signup-name" class="text-[13px] font-semibold text-fg-3">{{ t('auth.username') }}</label>
             <div class="name-control" :class="nameState">
               <span aria-hidden="true" class="text-muted">@</span>
-              <input id="signup-name" :value="username" autocomplete="username" autocapitalize="none"
+              <input id="signup-name" :value="username" :readonly="busy" autocomplete="username" autocapitalize="none"
                 spellcheck="false" placeholder="username" aria-describedby="username-status"
                 :aria-invalid="nameInvalid" class="min-w-0 flex-1 text-sm outline-none"
                 @input="updateUsername" />
@@ -81,11 +97,11 @@
               {{ nameMessage }}
             </span>
           </div>
-          <UiInput v-model="email" :label="signup ? 'Email address' : 'Email or username'"
+          <UiInput v-model="email" :readonly="busy" :label="signup ? 'Email address' : 'Email or username'"
             :type="signup ? 'email' : 'text'" inputmode="email" icon="mail"
             placeholder="you@example.com" :autocomplete="signup ? 'email' : 'username'" />
           <div class="password-field">
-            <UiInput v-model="password" type="password" :label="t('auth.password')" icon="lock"
+            <UiInput v-model="password" :readonly="busy" type="password" :label="t('auth.password')" icon="lock"
               :placeholder="signup ? 'At least 8 characters' : 'Enter your password'"
               :autocomplete="signup ? 'new-password' : 'current-password'" />
             <button v-if="!signup && auth.status.value?.password_reset" type="button"
@@ -94,7 +110,7 @@
           <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
           <UiButton type="submit" variant="primary" size="lg" class="entry-action"
             :loading="busy" :disabled="!ready">
-            {{ signup ? 'Request approval' : 'Log in' }}
+            {{ signup ? 'Send code' : 'Log in' }}
           </UiButton>
           <template v-if="!signup && auth.status.value?.browser_login">
             <div class="divider">or</div>
@@ -182,6 +198,7 @@ const seconds = ref(0)
 let timer
 onUnmounted(() => clearInterval(timer))
 const signup = computed(() => page.value === 'signup')
+const checkingEmail = computed(() => page.value === 'verify-signup')
 const email = ref('')
 const username = ref('')
 const password = ref('')
@@ -239,6 +256,70 @@ function useNotice() {
   noticeOpen.value = false
 }
 
+function startResendTimer(wait = 60) {
+  seconds.value = wait
+  clearInterval(timer)
+  timer = setInterval(() => { if (--seconds.value <= 0) clearInterval(timer) }, 1000)
+}
+
+function updateCode(event) {
+  code.value = event.target.value.replace(/\D/g, '').slice(0, 6)
+  event.target.value = code.value
+  error.value = ''
+}
+
+function editSignup() {
+  clearInterval(timer)
+  seconds.value = 0
+  code.value = ''
+  error.value = ''
+  page.value = 'signup'
+}
+
+async function sendSignupCode() {
+  if (busy.value || (checkingEmail.value && seconds.value)) return
+  if (password.value.length < 8 || password.value.length > 256) {
+    error.value = 'Use 8 to 256 characters for your password.'
+    return
+  }
+  error.value = ''
+  busy.value = true
+  try {
+    const { data } = await API.sendSignupCode(username.value.trim(), email.value.trim())
+    if (!data?.accepted) throw new Error()
+    page.value = 'verify-signup'
+    code.value = ''
+    startResendTimer()
+  } catch (err) {
+    const response = err?.response
+    if (response?.status === 422 && signup.value) recheck()
+    if (response?.status === 429 && checkingEmail.value)
+      startResendTimer(Number(response.headers?.['retry-after']) || 60)
+    error.value = response?.data?.detail || 'Could not send a verification email. Try again later.'
+  } finally {
+    busy.value = false
+  }
+}
+
+async function verifySignup() {
+  if (busy.value || !checkingEmail.value || !/^[0-9]{6}$/.test(code.value)) return
+  busy.value = true
+  error.value = ''
+  try {
+    const { data } = await API.requestAccount({
+      username: username.value.trim(), email: email.value.trim(),
+      password: password.value, code: code.value,
+    })
+    if (!data?.pending) throw new Error()
+    show('pending')
+  } catch (err) {
+    if (err?.response?.status === 422) editSignup()
+    error.value = err?.response?.data?.detail || 'Could not verify your email. Try again.'
+  } finally {
+    busy.value = false
+  }
+}
+
 async function resetPassword(resend) {
   if (busy.value) return
   error.value = ''
@@ -248,9 +329,7 @@ async function resetPassword(resend) {
       await API.requestPasswordReset(email.value.trim())
       page.value = 'verify'
       code.value = ''
-      seconds.value = 60
-      clearInterval(timer)
-      timer = setInterval(() => { if (--seconds.value <= 0) clearInterval(timer) }, 1000)
+      startResendTimer()
     } else {
       if (!/^[0-9]{6}$/.test(code.value.trim())) {
         error.value = 'Enter the six digits from the email.'
@@ -286,24 +365,9 @@ function show(next) {
 
 async function submit() {
   if (!ready.value || busy.value) return
+  if (signup.value) return sendSignupCode()
   busy.value = true
   error.value = ''
-  if (signup.value) {
-    try {
-      await API.requestAccount({
-        username: username.value.trim(),
-        email: email.value.trim(),
-        password: password.value,
-      })
-      show('pending')
-    } catch (err) {
-      if (err?.response?.status === 422) recheck()
-      error.value = err?.response?.data?.detail || 'Could not send your request.'
-    } finally {
-      busy.value = false
-    }
-    return
-  }
   const result = await auth.signIn(email.value.trim().replace(/^@/, ''), password.value)
   if (result !== true) {
     if (result === 'pending_approval') show('pending')
@@ -412,6 +476,7 @@ function startOidc() {
 .sound-entry :deep(input::placeholder) { color: var(--color-muted); }
 .username-field { display: grid; gap: 6px; }
 .name-control { display: flex; align-items: center; gap: 8px; padding: 0 13px; }
+.code-input { min-width: 0; width: 100%; height: 62px; text-align: center; font: 700 26px monospace; letter-spacing: .36em; text-indent: .36em; }
 .name-control.available { border-color: var(--positive); }
 .name-control.taken, .name-control.invalid { border-color: var(--color-danger); outline-color: color-mix(in srgb, var(--color-danger) 14%, transparent); }
 .positive, .entry-link { color: var(--positive); }

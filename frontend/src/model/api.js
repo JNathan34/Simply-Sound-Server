@@ -1928,6 +1928,8 @@ export default {
   signOutEverywhere,
   listUsers,
   requestAccount,
+  sendSignupCode: (username, email) =>
+    API.post('/api/auth/signup/code', { username, email }, { timeout: 20000 }),
   checkUsername,
   startBrowserLogin: (zone) =>
     API.post('/api/auth/browser/start', { zone }, { timeout: 10000 }),

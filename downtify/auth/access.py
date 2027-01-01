@@ -4,6 +4,7 @@ import re
 import secrets
 import time
 
+from downtify.auth import recovery
 from downtify.auth.users import (
     UserError,
     _now,
@@ -11,7 +12,7 @@ from downtify.auth.users import (
     clean_username,
     hash_password,
 )
-from downtify.core.db.dialect import insert_returning_id
+from downtify.core.db.dialect import column_names, insert_returning_id
 from downtify.core.db.errors import IntegrityError
 
 
@@ -32,6 +33,10 @@ def init_accounts(users):
               id TEXT PRIMARY KEY, username TEXT NOT NULL, name_key TEXT UNIQUE NOT NULL,
               email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, requested BIGINT NOT NULL
             )""")
+        if 'email_verified' not in column_names(conn, 'sound_requests'):
+            conn.execute(
+                'ALTER TABLE sound_requests ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0'
+            )
 
 
 def clean_email(value):
@@ -74,13 +79,31 @@ def username_available(users, value):
         ).fetchone() is None
 
 
+class InvalidSignupCode(UserError):
+    pass
+
+
+def send_signup_code(users, payload):
+    name = clean_username(payload.get('username'))
+    email = clean_email(payload.get('email'))
+    if not username_available(users, name):
+        raise UserError('That username is already taken. Try another.')
+    try:
+        return recovery.signup_codes.send(email, (name.lower(),), signup=True)
+    except ValueError as exc:
+        raise UserError('Enter a valid email address') from exc
+
+
 def request_access(users, payload):
     name = clean_username(payload.get('username'))
     email = clean_email(payload.get('email'))
     password = payload.get('password')
     if not isinstance(password, str):
         raise UserError('Enter a password')
-    hashed = hash_password(check_password_rules(password))
+    check_password_rules(password)
+    if not recovery.signup_codes.consume(email, (name.lower(),), payload.get('code')):
+        raise InvalidSignupCode('Invalid or expired code. Check your latest email or request a new code.')
+    hashed = hash_password(password)
     now = int(time.time())
     unavailable = (
         'That username or email is already in use or awaiting approval'
@@ -110,7 +133,7 @@ def request_access(users, payload):
             ):
                 raise UserError('Requests are full. Contact the server owner.')
             conn.execute(
-                'INSERT INTO sound_requests (id, username, name_key, email, password_hash, requested) VALUES (?,?,?,?,?,?)',
+                'INSERT INTO sound_requests (id, username, name_key, email, password_hash, requested, email_verified) VALUES (?,?,?,?,?,?,1)',
                 (
                     secrets.token_hex(16),
                     name,
@@ -131,9 +154,9 @@ def pending(users):
             (int(time.time()) - 30 * 86400,),
         )
         return [
-            dict(row)
+            dict(row, email_verified=bool(row['email_verified']))
             for row in conn.execute(
-                'SELECT id,username,email,requested FROM sound_requests ORDER BY requested'
+                'SELECT id,username,email,requested,email_verified FROM sound_requests ORDER BY requested'
             )
         ]
 
@@ -154,6 +177,8 @@ def decide(users, key, approve):
                 raise UserError('Request already resolved')
             if not approve:
                 return
+            if not row['email_verified']:
+                raise UserError('Email not verified. Decline this request so the applicant can sign up again.')
             if row['requested'] < int(time.time()) - 30 * 86400:
                 raise UserError('Request expired')
             uid = insert_returning_id(

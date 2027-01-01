@@ -26,6 +26,9 @@ services:
       # DATABASE_URL: postgresql://downtify:${POSTGRES_PASSWORD:-downtify}@postgres:5432/downtify
       SIMPLY_DJ_HOME: /var/lib/simply-dj
       SIMPLY_ACCOUNT_REQUESTS: "${SIMPLY_ACCOUNT_REQUESTS:-true}"
+      SIMPLY_RESET_FROM: "${SIMPLY_RESET_FROM:-}"
+      SIMPLY_RESEND_KEY_FILE: "${SIMPLY_RESEND_KEY_FILE:-}"
+      SIMPLY_RESEND_API_KEY: "${SIMPLY_RESEND_API_KEY:-}"
       DOWNTIFY_TRASH: true
       # slskd polling: active/idle interval, shared snapshot TTL (seconds),
       # and recursive fallback scan cadence (ticks).

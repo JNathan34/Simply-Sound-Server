@@ -31,10 +31,11 @@ Android and web sign-in use email and password. Code pairing is retired. Under *
 
 ## Approve access
 
-1. A listener chooses **Sign up** in the Android app or browser and submits a username, email address and password. The server stores a password hash in a pending request. No account or device token exists yet.
-2. Sign in to the web dashboard as an administrator. Go to **Settings → Users → Access requests** and use **Refresh** to check for requests. Check ordinary email addresses with the applicant yourself. This build sends no verification or approval email.
-3. Choose **Approve** to create a listener or **Decline** to delete the request. Requests expire after 30 days. An approved listener can log in with their email and password. Only administrators can review requests.
-4. Set `SIMPLY_ACCOUNT_REQUESTS=false` to close sign-ups. Existing accounts can still sign in. Require authentication and leave password login enabled. Keep upstream browser OIDC auto-provisioning disabled if you require administrator approval for all new accounts.
+1. Configure [email delivery](#password-recovery-by-email) and update both the server and the Android app (0.11.10 or newer). In the browser, reload the sign-up page. Without a configured sender, new signup requests cannot proceed.
+2. The listener chooses **Sign up**, fills in the form and selects **Send code**. Simply Sound sends a six-digit code to that address. Only after the listener verifies it does the server save a pending request and password hash. Sign-up codes are separate from password resets. Each expires after 10 minutes, five wrong guesses, a successful verification, a successful resend or a server restart. Resends are available after 60 seconds, up to three emails per address per hour.
+3. As an administrator, go to **Settings → Users → Access requests**. Requests from before the upgrade are marked **Unverified email** and cannot be approved. Decline those requests so applicants can sign up again. Existing accounts and accounts created directly by an administrator are unaffected.
+4. Choose **Approve** to create a listener or **Decline** to delete the request. Requests expire after 30 days. An approved listener can log in with their email and password. Only administrators can review requests.
+5. Set `SIMPLY_ACCOUNT_REQUESTS=false` to close sign-ups. Existing accounts can still sign in. Require authentication and leave password login enabled. Keep upstream browser OIDC auto-provisioning disabled if you require administrator approval for all new accounts.
 
 ## Profiles, friends and listening rooms
 
@@ -62,7 +63,7 @@ Set `SIMPLY_RESET_FROM` to an address on your verified Resend domain and
 `SIMPLY_RESEND_KEY_FILE` to a read-only file containing a domain-restricted
 sending key. Keep the file outside the source tree and media directories.
 You can also provide the key through `SIMPLY_RESEND_API_KEY`. Restart the
-server after configuring it. Use HTTPS for public deployments.
+server after configuring it. For Docker Compose, use the container path for the key file and mount the file read-only. Signup shares this mail configuration. Use HTTPS for public deployments.
 
 The Android and web login screens offer **Forgot password?** when mail is
 configured and local login is enabled. A reset requires an approved account

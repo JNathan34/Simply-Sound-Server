@@ -1,6 +1,6 @@
 <template>
   <div class="flex min-w-0 flex-col gap-8">
-    <SettingGroup title="Access requests" description="Only approved listeners can sign in. Check unverified email addresses with the person before approving.">
+    <SettingGroup title="Access requests" description="Only listeners who verified their email can be approved. Decline older unverified requests so the applicant can sign up again.">
       <div class="flex items-center justify-between gap-3 px-5 py-4">
         <p class="text-sm text-muted">{{ requests.length }} waiting for approval</p>
         <UiButton variant="ghost" @click="loadRequests">Refresh</UiButton>
@@ -9,10 +9,10 @@
         <div class="min-w-0 flex-1 basis-48">
           <p class="break-all text-sm font-semibold">{{ item.username }}</p>
           <p class="break-all text-sm text-muted">{{ item.email }}</p>
-          <p class="text-xs text-muted">Unverified email &middot; {{ new Date(item.requested * 1000).toLocaleDateString() }}</p>
+          <p class="text-xs text-muted">{{ item.email_verified ? 'Email verified' : 'Unverified email' }} &middot; {{ new Date(item.requested * 1000).toLocaleDateString() }}</p>
         </div>
         <UiButton variant="ghost" :disabled="reviewing" @click="review(item, false)">Decline</UiButton>
-        <UiButton variant="primary" :disabled="reviewing" @click="review(item, true)">Approve</UiButton>
+        <UiButton variant="primary" :disabled="reviewing || !item.email_verified" @click="review(item, true)">Approve</UiButton>
       </div>
     </SettingGroup>
     <SettingGroup :title="t('users.title')" :description="t('users.hint')">

@@ -1215,10 +1215,127 @@ def test_admin_creates_user_with_sign_in_and_recovery_email(client, reset_mail):
     assert reset_mail[0][0] == 'radio@example.com'
 
 
-def test_rejected_admin_email_does_not_create_user(client, monkeypatch):
+@pytest.fixture
+def signup_mail(client, monkeypatch):
+    from downtify.auth import recovery
+
+    monkeypatch.setenv('SIMPLY_RESET_FROM', 'accounts@example.com')
+    monkeypatch.setenv('SIMPLY_RESEND_API_KEY', 'test')
+    monkeypatch.delenv('SIMPLY_RESEND_KEY_FILE', raising=False)
+    monkeypatch.setattr(auth_routes, '_signup_send', RateLimiter())
+    monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter(limit=25))
+    monkeypatch.setattr(recovery, 'signup_codes', recovery.EmailCodes())
+    sent = []
+
+    def send(url, *, headers, json, timeout):
+        assert url == 'https://api.resend.com/emails'
+        assert headers['Authorization'] == 'Bearer test'
+        assert 'Verify your email' in json['subject']
+        assert 'password' not in json['text'] and PASSWORD not in json['html']
+        code = re.search(r'\b[0-9]{6}\b', json['text'])[0]
+        assert code in json['html']
+        sent.append((json['to'][0], code))
+        return httpx.Response(200, request=httpx.Request('POST', url))
+
+    monkeypatch.setattr(recovery, 'httpx', SimpleNamespace(post=send, HTTPError=httpx.HTTPError))
+    return sent
+
+
+SIGNUP = '/api/auth/signup'
+
+
+def _with_code(client, sent, payload):
+    identity = {k: payload[k] for k in ('username', 'email')}
+    result = client.post(SIGNUP + '/code', json=identity)
+    assert result.status_code == 202 and result.json() == {'accepted': True}
+    assert sent[-1][0] == payload['email'].strip().lower()
+    return dict(payload, code=sent[-1][1])
+
+
+def test_signup_proof_is_required_and_bound_to_the_applicant(client, signup_mail, monkeypatch):
+    from downtify.auth import access, recovery
+
+    monkeypatch.setattr(recovery.secrets, 'randbelow', lambda _: 123)
+    data = dict(username='radio', email='Radio@example.com ', password=PASSWORD, email_verified=True)
+    assert client.post(SIGNUP, json=data).status_code == 422
+    payload = _with_code(client, signup_mail, data)
+    assert payload['code'] == '000123'
+    for override in ({'code': 123}, {'code': 'abcdef'}, {'email': 'other@example.com'}, {'username': 'someone'}):
+        assert client.post(SIGNUP, json={**payload, **override}).status_code == 400
+    users = app_state.state.auth.users
+    assert access.pending(users) == [] and users.by_username('radio') is None
+    assert access.username_available(users, 'radio')
+    assert client.post(SIGNUP, json=dict(payload, password='short')).status_code == 422
+    assert client.post(SIGNUP, json=payload).json() == {'pending': True}
+    assert client.post(SIGNUP, json=payload).status_code == 400
+    assert access.pending(users)[0]['email_verified'] is True
+
+
+def test_signup_limits_expiry_resend_and_failed_delivery(client, signup_mail, monkeypatch):
+    from downtify.auth import recovery
+
+    now = 1000
+    monkeypatch.setattr(recovery, 'time', SimpleNamespace(monotonic=lambda: now))
+    sequence = iter([12, 34, 56, 78])
+    monkeypatch.setattr(recovery.secrets, 'randbelow', lambda _: next(sequence))
+    data = dict(username='radio', email='radio@example.com', password=PASSWORD)
+    first = _with_code(client, signup_mail, data)
+    assert client.post(SIGNUP + '/code', json=data).status_code == 429
+    now += 60
+    second = _with_code(client, signup_mail, data)
+    for _ in range(5):
+        assert client.post(SIGNUP, json=first).status_code == 400
+    assert client.post(SIGNUP, json=second).status_code == 400
+    now += 60
+    third = _with_code(client, signup_mail, data)
+    now += 600
+    assert client.post(SIGNUP, json=third).status_code == 400
+    assert client.post(SIGNUP + '/code', json=data).status_code == 429
+    now += 3600
+    monkeypatch.setattr(recovery, 'deliver', lambda *a, **kw: False)
+    assert client.post(SIGNUP + '/code', json=data).status_code == 503
+    assert client.post(SIGNUP, json=dict(data, code='000078')).status_code == 400
+    monkeypatch.delenv('SIMPLY_RESEND_API_KEY')
+    assert client.post(SIGNUP + '/code', json=data).status_code == 503
+    monkeypatch.setenv('SIMPLY_ACCOUNT_REQUESTS', 'false')
+    assert client.post(SIGNUP + '/code', json=data).status_code == 403
+    assert client.post(SIGNUP, json=third).status_code == 403
+
+
+def test_signup_codes_are_single_use_across_threads_and_separate_from_resets(client, signup_mail, monkeypatch):
+    from downtify.auth import recovery
+
+    monkeypatch.setattr(recovery, 'codes', recovery.Recovery())
+    data = dict(username='radio', email='radio@example.com', password=PASSWORD)
+    payload = _with_code(client, signup_mail, data)
+    args = (data['email'], ('radio',), payload['code'])
+    assert not recovery.codes.consume(*args)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda _: recovery.signup_codes.consume(*args), range(8)))
+    assert sum(results) == 1
+
+
+def test_legacy_pending_request_can_be_declined_but_not_approved(client):
+    from downtify.auth import access
+
+    users = app_state.state.auth.users
+    with users.db.connect() as conn:
+        conn.execute(
+            'INSERT INTO sound_requests (id, username, name_key, email, password_hash, requested) '
+            'VALUES (?,?,?,?,?,?)',
+            ('old', 'radio', 'radio', 'radio@example.com', 'unused', int(time.time())),
+        )
+    _sign_in(client)
+    assert client.post('/api/users/requests/old/approve', json={}).status_code == 409
+    assert access.pending(users)[0]['email_verified'] is False
+    assert users.by_username('radio') is None
+    assert client.post('/api/users/requests/old/decline', json={}).status_code == 200
+
+
+def test_rejected_admin_email_does_not_create_user(client, monkeypatch, signup_mail):
     monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter())
     pending = dict(username='pending', password=PASSWORD, email='wait@example.com')
-    assert client.post('/api/auth/signup', json=pending).status_code == 202
+    assert client.post(SIGNUP, json=_with_code(client, signup_mail, pending)).status_code == 202
     assert _sign_in(client).status_code == 200
     taken = dict(username='taken', password=PASSWORD, email='used@example.com')
     assert client.post('/api/users', json=taken).status_code == 200
@@ -1233,7 +1350,7 @@ def test_rejected_admin_email_does_not_create_user(client, monkeypatch):
     assert _sign_in_app(client, 'retry').status_code == 200
 
 
-def test_signup_name_check_respects_accounts_requests_and_expiry(client, monkeypatch):
+def test_signup_name_check_respects_accounts_requests_and_expiry(client, monkeypatch, signup_mail):
     monkeypatch.setattr(auth_routes, '_username_limit', RateLimiter())
     monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter(limit=1))
     url = '/api/auth/signup/username'
@@ -1246,7 +1363,7 @@ def test_signup_name_check_respects_accounts_requests_and_expiry(client, monkeyp
     assert check('someone@example.com').status_code == 422
     assert check('My.Name-34').json() == {'available': True}
     payload = dict(username='my.name-34', email='radio@example.com', password=PASSWORD)
-    assert client.post('/api/auth/signup', json=payload).status_code == 202
+    assert client.post(SIGNUP, json=_with_code(client, signup_mail, payload)).status_code == 202
     assert check(' MY.name-34 ').json() == {'available': False}
     with app_state.state.auth.users.db.connect() as conn:
         conn.execute('UPDATE sound_requests SET requested=0')
@@ -1255,7 +1372,7 @@ def test_signup_name_check_respects_accounts_requests_and_expiry(client, monkeyp
     assert check('admin').status_code == 403
 
 
-def test_username_checks_are_limited_separately(client, monkeypatch):
+def test_username_checks_are_limited_separately(client, monkeypatch, signup_mail):
     monkeypatch.setattr(auth_routes, '_username_limit', RateLimiter(limit=1))
     monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter(limit=1))
     url = '/api/auth/signup/username'
@@ -1263,10 +1380,10 @@ def test_username_checks_are_limited_separately(client, monkeypatch):
     assert client.post(url, json=payload).json() == {'available': True}
     assert client.post(url, json=payload).status_code == 429
     payload.update(email='available@example.com', password=PASSWORD)
-    assert client.post('/api/auth/signup', json=payload).status_code == 202
+    assert client.post(SIGNUP, json=_with_code(client, signup_mail, payload)).status_code == 202
 
 
-def test_sound_signup_requires_approval(client, monkeypatch):
+def test_sound_signup_requires_approval(client, monkeypatch, signup_mail):
     monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter())
     assert client.get('/api/server/info').json()['capabilities'][
         'account_requests'
@@ -1277,7 +1394,7 @@ def test_sound_signup_requires_approval(client, monkeypatch):
         password=PASSWORD,
         role='admin',
     )
-    assert client.post('/api/auth/signup', json=payload).status_code == 202
+    assert client.post(SIGNUP, json=_with_code(client, signup_mail, payload)).status_code == 202
     assert client.get('/api/users/requests').status_code == 401
     for response in (
         _sign_in_app(client, 'RADIO'),
@@ -1292,7 +1409,8 @@ def test_sound_signup_requires_approval(client, monkeypatch):
     assert client.get('/api/queue').status_code == 401
     assert _sign_in(client).status_code == 200
     (item,) = client.get('/api/users/requests').json()
-    assert set(item) == {'id', 'username', 'email', 'requested'}
+    assert set(item) == {'id', 'username', 'email', 'requested', 'email_verified'}
+    assert item['email_verified'] is True
     url = '/api/users/requests/' + item['id'] + '/approve'
     assert client.post(url, json={}).status_code == 200
     assert client.post(url, json={}).status_code == 409
@@ -1306,11 +1424,11 @@ def test_sound_signup_requires_approval(client, monkeypatch):
     assert client.post(url, json={}).status_code == 403
 
 
-def test_pending_login_requires_valid_credentials_and_unexpired_request(client, monkeypatch):
+def test_pending_login_requires_valid_credentials_and_unexpired_request(client, monkeypatch, signup_mail):
     monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter())
     monkeypatch.setattr(app_state.state, 'login_limiter', RateLimiter())
     payload = dict(username='radio', email='radio@example.com', password=PASSWORD)
-    assert client.post('/api/auth/signup', json=payload).status_code == 202
+    assert client.post(SIGNUP, json=_with_code(client, signup_mail, payload)).status_code == 202
     for sign_in in (_sign_in, _sign_in_app):
         wrong = sign_in(client, 'radio@example.com', 'wrong')
         assert wrong.status_code == 401
@@ -1321,13 +1439,14 @@ def test_pending_login_requires_valid_credentials_and_unexpired_request(client, 
     assert _sign_in_app(client, 'radio').status_code == 401
 
 
-def test_sound_decline(client, monkeypatch):
+def test_sound_decline(client, monkeypatch, signup_mail):
     monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter(limit=2))
     payload = dict(
         username='radio', email='radio@example.com', password=PASSWORD
     )
+    payload = _with_code(client, signup_mail, payload)
     assert client.post('/api/auth/signup', json=payload).status_code == 202
-    assert client.post('/api/auth/signup', json=payload).status_code == 422
+    assert client.post('/api/auth/signup', json=payload).status_code == 400
     assert client.post('/api/auth/signup', json=payload).status_code == 429
     _sign_in(client)
     (item,) = client.get('/api/users/requests').json()

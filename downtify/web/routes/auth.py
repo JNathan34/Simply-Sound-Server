@@ -252,6 +252,7 @@ def get_server_info() -> dict[str, Any]:
     result['capabilities']['social'] = result['require_sign_in']
     if result['capabilities'].get('password_sign_in'):
         result['capabilities']['account_requests'] = requests_enabled()
+        result['capabilities']['signup_verification'] = True
         result['capabilities']['password_reset'] = recovery.enabled()
     return result
 
@@ -412,6 +413,7 @@ async def auth_status(request: Request) -> dict[str, Any]:
         'account_requests': requests_enabled()
         and not store.auth_disabled
         and getattr(app_state.state, 'local_login_enabled', True),
+        'signup_verification': True,
         'browser_login': not store.auth_disabled and getattr(app_state.state, 'local_login_enabled', True),
         'password_reset': recovery.enabled() and not store.auth_disabled
         and getattr(app_state.state, 'local_login_enabled', True),
@@ -752,7 +754,8 @@ def retired_pairing():
     raise HTTPException(410, 'Pairing has been retired. Sign in with email and password.')
 
 
-_signup_limit = RateLimiter(limit=5, window=900)
+_signup_limit = RateLimiter(limit=25, window=900)
+_signup_send = RateLimiter(limit=5, window=900)
 _username_limit = RateLimiter(limit=30, window=60)
 
 
@@ -897,13 +900,34 @@ async def check_username(request: Request):
     return {'available': available}
 
 
+@router.post('/api/auth/signup/code', status_code=202)
+async def signup_code(request: Request):
+    _require_signup()
+    _limit(request, _signup_send)
+    if not recovery.enabled():
+        raise HTTPException(503, 'Email verification is unavailable. Contact the server owner.')
+    try:
+        wait = await asyncio.to_thread(access.send_signup_code, _store().users, await _json(request))
+    except UserError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    if wait is None:
+        raise HTTPException(503, 'Could not send the code. Check your email address and try again later.')
+    if wait:
+        raise _too_many(wait)
+    return {'accepted': True}
+
+
 @router.post('/api/auth/signup', status_code=202)
 async def request_account(request: Request):
     _require_signup()
     _limit(request, _signup_limit)
     payload = await _json(request)
+    if 'code' not in payload:
+        raise HTTPException(422, 'Email verification is required. Update Simply Sound or reload the sign-up page.')
     try:
         await asyncio.to_thread(access.request_access, _store().users, payload)
+    except access.InvalidSignupCode as exc:
+        raise HTTPException(400, str(exc)) from exc
     except UserError as exc:
         raise HTTPException(422, str(exc)) from exc
     return {'pending': True}
