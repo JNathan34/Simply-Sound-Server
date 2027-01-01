@@ -1,12 +1,12 @@
 export default {
   radioSettings: {
     title: '라디오',
-    description: 'Downtify를 SUB/WAVE 방송국에 연결합니다.',
+    description: 'Simply Sound를 SUB/WAVE 방송국에 연결합니다.',
     connection: 'SUB/WAVE API 주소',
-    noEndpoint: 'Downtify 서버에 DOWNTIFY_SUBWAVE_URL을 설정하세요.',
+    noEndpoint: 'Simply Sound 서버에 DOWNTIFY_SUBWAVE_URL을 설정하세요.',
     check: '연결 확인',
     enable: '라디오 사용',
-    enableHint: 'Downtify에서 라디오를 듣고 프로그램을 선택할 수 있습니다.',
+    enableHint: 'Simply Sound에서 라디오를 듣고 프로그램을 선택할 수 있습니다.',
     transition: '전환 방식',
     transitionHint: '청취자가 없을 때 재생 전에 적용됩니다.',
     station: '방송국 설정',
@@ -268,7 +268,7 @@ export default {
     search: '“{query}” 검색',
     website: '공식 웹사이트',
     failed: '스토어를 조회하지 못했습니다.',
-    note: 'Bandcamp는 판매 금액의 대부분을 아티스트에게 전달합니다. 단순한 링크일 뿐이며 Downtify는 아무것도 판매하거나 수익을 얻지 않습니다.',
+    note: 'Bandcamp는 판매 금액의 대부분을 아티스트에게 전달합니다. 단순한 링크일 뿐이며 Simply Sound는 아무것도 판매하거나 수익을 얻지 않습니다.',
   },
   playlistSearch: {
     placeholder: '이 재생목록에서 검색',
@@ -283,13 +283,13 @@ export default {
     noMatchHint: '다른 단어나 다른 필터를 사용해 보세요.',
   },
   whatsNew: {
-    title: 'Downtify {version}의 새로운 기능',
-    intro: 'Downtify가 {version}(으)로 업데이트되었습니다. 변경 사항:',
+    title: 'Simply Sound {version}의 새로운 기능',
+    intro: 'Simply Sound가 {version}(으)로 업데이트되었습니다. 변경 사항:',
     noHighlights:
-      'Downtify가 {version}(으)로 업데이트되었습니다. 전체 변경 사항은 GitHub에 있습니다.',
+      'Simply Sound가 {version}(으)로 업데이트되었습니다. 전체 변경 사항은 GitHub에 있습니다.',
     changelog: '전체 변경 로그',
     gotIt: '확인',
-    star: 'Downtify가 마음에 드시나요? GitHub에서 별을 눌러 주세요',
+    star: 'Simply Sound가 마음에 드시나요? GitHub에서 별을 눌러 주세요',
     reopen: '새로운 기능',
     reopenHint: '이 버전의 주요 변경 사항과 전체 변경 로그 링크입니다.',
   },
@@ -376,11 +376,11 @@ export default {
     unreadable: '여기서는 메모리 사용량을 읽을 수 없어요.',
     sourceContainer: '컨테이너의 메모리에서 읽었어요.',
     sourceProcess:
-      'Downtify 자체 메모리에서 읽었어요. 컨테이너 한도를 찾지 못했어요.',
+      'Simply Sound 자체 메모리에서 읽었어요. 컨테이너 한도를 찾지 못했어요.',
     measured: '측정값: {gb} GB, 지금까지 본 가장 높은 사용량({highest}) 기준.',
     usageTitle: '작업별 메모리',
     usageEmpty:
-      '아직 측정된 것이 없어요. Downtify는 쉬는 동안, 다운로드하는 동안, 각 작업 중에 메모리를 기록해서 여기에 보여 줘요.',
+      '아직 측정된 것이 없어요. Simply Sound는 쉬는 동안, 다운로드하는 동안, 각 작업 중에 메모리를 기록해서 여기에 보여 줘요.',
     usageTask: '작업',
     usageAverage: '평균',
     usagePeak: '보통 최고',
@@ -389,7 +389,7 @@ export default {
     usageNow: '진행 중, 최고 {now}',
     usageExtra: '쉴 때보다 +{gb}',
     usageHint:
-      '각 작업이 실행되는 동안 Downtify가 쓴 전체 메모리(시작한 프로그램 포함)로, 최근 20번 기준이에요. Downtify에 최소한 최고값만큼, 여유를 두고 주세요.',
+      '각 작업이 실행되는 동안 Simply Sound가 쓴 전체 메모리(시작한 프로그램 포함)로, 최근 20번 기준이에요. Simply Sound에 최소한 최고값만큼, 여유를 두고 주세요.',
     usage_idle: '쉬는 중(실행 중인 것 없음)',
     usage_downloads: '다운로드 중',
     usage_downloads_full: '모든 다운로드 자리 사용 중',
@@ -399,13 +399,13 @@ export default {
     modeAuto: '자동',
     modeManual: '직접 설정',
     budgetLabel: '메모리 예산(GB)',
-    autoHint: 'Downtify가 컨테이너 한도에 맞춰 예산을 정해요.',
+    autoHint: 'Simply Sound가 컨테이너 한도에 맞춰 예산을 정해요.',
     save: '저장',
     saved: '메모리 예산을 저장했어요',
     saveFailed: '메모리 예산을 저장하지 못했어요',
     recommended: '권장 컨테이너 한도: {gb}GB',
     why: '왜 그런가요?',
-    part_base: 'Downtify 자체에 약 {gb}GB',
+    part_base: 'Simply Sound 자체에 약 {gb}GB',
     part_library: '라이브러리 크기에 약 {gb}GB',
     part_downloads: '동시 다운로드에 약 {gb}GB',
     part_headroom: '큰 작업 하나를 위한 여유 약 {gb}GB',
@@ -417,7 +417,7 @@ export default {
     removeFailed: '제거하지 못했어요',
     interruptedTitle: '재시작으로 멈춘 작업',
     interruptedHint:
-      'Downtify가 재시작될 때 실행 중이거나 대기 중이던 작업이에요.',
+      'Simply Sound가 재시작될 때 실행 중이거나 대기 중이던 작업이에요.',
     startAgain: '다시 시작',
     startTitle: '작업 시작',
     ratingsHint:
@@ -589,7 +589,7 @@ export default {
       'YouTube Music을 검색하거나 Spotify 또는 YouTube Music의 곡, 앨범, 재생목록 링크를 붙여넣으세요.',
     step2Title: '다운로드',
     step2Body:
-      'Downtify가 음원을 가져와 각 파일에 제목, 아티스트, 앨범, 커버 아트 및 가사 태그를 지정합니다.',
+      'Simply Sound가 음원을 가져와 각 파일에 제목, 아티스트, 앨범, 커버 아트 및 가사 태그를 지정합니다.',
     step3Title: '어디서나 감상',
     step3Body:
       '여기서 직접 재생하거나, 재생목록 모니터링으로 동기화 상태를 유지하고, Jellyfin, Plex, Navidrome에 라이브러리를 연결하세요.',
@@ -629,7 +629,7 @@ export default {
       '“{title}”에는 이미 뮤직비디오가 있습니다. 이 동영상으로 바뀝니다.',
     videoDownloadSong: '곡 + 동영상 다운로드',
     videoDownloadSongHint:
-      '이 곡은 아직 라이브러리에 없습니다. Downtify가 곡을 다운로드한 뒤 이 동영상을 옆에 저장합니다.',
+      '이 곡은 아직 라이브러리에 없습니다. Simply Sound가 곡을 다운로드한 뒤 이 동영상을 옆에 저장합니다.',
     videoSaved: '동영상 저장됨',
     videoSavedHint: '“{title}”과 함께 저장된 뮤직비디오입니다.',
     videoTaken: '동영상 있음',
@@ -645,7 +645,7 @@ export default {
     typeSingle: '싱글',
     typeEp: 'EP',
     unsupportedLink:
-      'Downtify에서 지원하지 않는 링크입니다. Spotify 트랙, 앨범, 재생목록, YouTube Music 링크 또는 SoundCloud 트랙을 입력하세요.',
+      'Simply Sound에서 지원하지 않는 링크입니다. Spotify 트랙, 앨범, 재생목록, YouTube Music 링크 또는 SoundCloud 트랙을 입력하세요.',
     tipSearchTitle: '이름으로 검색',
     tipSearchBody:
       '아티스트, 앨범 또는 곡명을 입력하세요 — 결과는 YouTube Music에서 가져옵니다.',
@@ -892,7 +892,7 @@ export default {
     memoryCarefulBody:
       '메모리가 차고 있어서 동시에 받는 다운로드를 줄이고 감시는 하나씩 확인해요. 메모리가 줄면 저절로 원래대로 돌아가요.',
     pausedKept:
-      'Downtify를 다시 시작하거나 업데이트해도 대기 중인 곡은 대기열에 남아 있습니다.',
+      'Simply Sound를 다시 시작하거나 업데이트해도 대기 중인 곡은 대기열에 남아 있습니다.',
     focusTitle: '집중 모드가 켜져 있습니다',
     focusBody:
       '유지 관리 대기열이 빌 때까지 다운로드와 모니터링 확인이 기다립니다. 사라지는 것은 없습니다.',
@@ -1011,7 +1011,7 @@ export default {
     noMatchesHint: '다른 필터를 적용해보세요.',
     clearFilters: '필터 초기화',
     loadFailed: '라이브러리를 불러오지 못했습니다',
-    loadFailedHint: 'Downtify가 실행 중인지 확인한 후 다시 시도하세요.',
+    loadFailedHint: 'Simply Sound가 실행 중인지 확인한 후 다시 시도하세요.',
     maybeDeleted: '파일이 삭제되었거나 이름이 변경되었을 수 있습니다.',
     backToLibrary: '라이브러리로 돌아가기',
     selectAll: '전체 선택',
@@ -1054,7 +1054,7 @@ export default {
     replaceAudio: 'Use verified Deemix recordings',
     replaceAudioHint:
       'Match the exact artist, title and album. Keep music in the Deemix folder. Ambiguous matches leave originals untouched. This scan replaces audio instead of retagging it.',
-    deleteOriginals: 'Remove old Downtify audio after import',
+    deleteOriginals: 'Remove old Simply Sound audio after import',
     deleteOriginalsHint:
       'Only remove each verified original after playlists, likes and playback references are updated. External files and sidecars are never removed.',
     replacementProgress:
@@ -1066,7 +1066,7 @@ export default {
     subtitle:
       '이미 다운로드한 음악을 다시 다운로드하지 않고 정보를 개선합니다.',
     intro:
-      'Downtify가 라이브러리의 모든 트랙을 검사하여 이전 버전에서 누락된 작은 커버 아트, 누락된 가사, 불완전한 메타데이터 태그를 보완합니다.',
+      'Simply Sound가 라이브러리의 모든 트랙을 검사하여 이전 버전에서 누락된 작은 커버 아트, 누락된 가사, 불완전한 메타데이터 태그를 보완합니다.',
     audioNote:
       '오디오 파일 자체는 교체되지 않으며 커버 아트, 가사 및 태그 정보만 업데이트됩니다. 잘못된 출처에서 다운로드된 트랙은 그대로 유지되므로, 삭제 후 다시 다운로드해야 합니다.',
     safeNote:
@@ -1098,7 +1098,7 @@ export default {
       '가사가 없는 트랙을 공급자 목록에서 검색하여 발견된 가사를 파일에 포함시킵니다.',
     metadata: '태그 새로고침',
     metadataHint:
-      'Spotify에서 앨범명, 앨범 아티스트, 발매일, 트랙 번호를 가져와 채웁니다. Downtify가 Spotify 트랙 정보를 보관하고 있는 곡에만 적용됩니다.',
+      'Spotify에서 앨범명, 앨범 아티스트, 발매일, 트랙 번호를 가져와 채웁니다. Simply Sound가 Spotify 트랙 정보를 보관하고 있는 곡에만 적용됩니다.',
     tracksAffected: { one: '트랙 {count}개', other: '트랙 {count}개' },
     options: '옵션',
     artworkMin: '다음 크기 미만의 커버 아트 업그레이드',
@@ -1111,7 +1111,7 @@ export default {
     preferYoutube: 'YouTube Music 우선',
     recheck: '다음 기간 동안 재검사 건너뛰기',
     recheckHint:
-      '방금 확인한 트랙은 다음 검사 시 건너뜁니다. Downtify 새 버전으로 업데이트되면 항상 모든 항목을 다시 검사합니다.',
+      '방금 확인한 트랙은 다음 검사 시 건너뜁니다. Simply Sound 새 버전으로 업데이트되면 항상 모든 항목을 다시 검사합니다.',
     recheckDays: { one: '{count}일', other: '{count}일' },
     recheckNever: '항상 모든 트랙 검사',
     start: '업그레이드 시작',
@@ -1137,7 +1137,7 @@ export default {
       'ISRC가 없는 파일에 녹음의 ISRC를 추가합니다. Deezer가 확실히 확인한 경우에만 추가합니다.',
     isrcQuickTitle: '오래된 노래의 ISRC',
     isrcQuickHint:
-      'Downtify가 ISRC를 기록하기 전에 받은 노래에는 ISRC가 없습니다. ISRC는 녹음 고유의 코드로, Downtify가 중복을 찾고 음악 휴지통이 파일을 알아보는 데 쓰입니다. Deezer가 확실히 확인한 코드만 추가하며(같은 아티스트와 제목, 길이 차이 3초 이내), 나머지 파일은 그대로 둡니다. 먼저 조회해서 목록을 확인하세요.',
+      'Simply Sound가 ISRC를 기록하기 전에 받은 노래에는 ISRC가 없습니다. ISRC는 녹음 고유의 코드로, Simply Sound가 중복을 찾고 음악 휴지통이 파일을 알아보는 데 쓰입니다. Deezer가 확실히 확인한 코드만 추가하며(같은 아티스트와 제목, 길이 차이 3초 이내), 나머지 파일은 그대로 둡니다. 먼저 조회해서 목록을 확인하세요.',
     isrcLookupButton: 'ISRC 조회 (아무것도 기록하지 않음)',
     isrcAddButton: 'ISRC 추가',
     acoustid: '소리로 ISRC 추가',
@@ -1241,7 +1241,7 @@ export default {
     loadFailed: '통계를 불러오지 못했습니다.',
     startsNowTitle: '청취 통계는 지금부터 시작됩니다',
     startsNowBody:
-      '이전에는 Downtify가 어떤 곡을 재생했는지 저장하지 않았으므로 재생은 지금부터 집계됩니다. 곡의 절반(또는 4분)이 재생되면 한 번으로 집계됩니다. 다운로드는 처음부터 집계됩니다.',
+      '이전에는 Simply Sound가 어떤 곡을 재생했는지 저장하지 않았으므로 재생은 지금부터 집계됩니다. 곡의 절반(또는 4분)이 재생되면 한 번으로 집계됩니다. 다운로드는 처음부터 집계됩니다.',
     tilePlays: '재생',
     tileTime: '청취 시간',
     tileSongs: '곡',
@@ -1294,7 +1294,7 @@ export default {
     loadFailed: '한 해 음악을 불러오지 못했습니다.',
     since: '{date}부터',
     sinceBody:
-      'Downtify가 {date}부터 재생한 곡을 집계하기 시작해서 그날부터 계산됩니다.',
+      'Simply Sound가 {date}부터 재생한 곡을 집계하기 시작해서 그날부터 계산됩니다.',
     emptyTitle: '{year}년에는 재생 기록이 없습니다',
     emptyBody: '곡의 절반(또는 4분)이 재생되면 집계됩니다.',
     minutesListened: '들은 시간(분)',
@@ -1371,7 +1371,7 @@ export default {
     estimatedNote:
       '{date} 이전의 크기는 라이브러리에 아직 남아 있는 곡의 날짜로 추정하므로, 그 후 삭제된 곡은 빠져 있습니다.',
     allEstimatedNote:
-      'Downtify가 이제부터 매시간 라이브러리 크기를 기록합니다. 이전 날짜는 라이브러리에 아직 남아 있는 곡의 날짜로 추정합니다.',
+      'Simply Sound가 이제부터 매시간 라이브러리 크기를 기록합니다. 이전 날짜는 라이브러리에 아직 남아 있는 곡의 날짜로 추정합니다.',
     addedPerDay: '일별 추가',
     addedPerWeek: '주별 추가',
     sourcesTitle: '출처별',
@@ -1409,11 +1409,11 @@ export default {
     downloadedBySource: '출처별 다운로드 · {size}',
     noDownloads: '이 기간에는 다운로드한 항목이 없습니다.',
     logEmptyNote:
-      '아직 집계된 다운로드가 없습니다. Downtify는 이 버전부터 다운로드를 집계합니다.',
+      '아직 집계된 다운로드가 없습니다. Simply Sound는 이 버전부터 다운로드를 집계합니다.',
     logSinceNote: '다운로드는 {date}부터 집계됩니다.',
     cleanupTitle: '정리 가능',
     cleanupHint:
-      'Downtify가 중복되거나 남은 것으로 판단할 수 있는 공간입니다. 여기서는 아무것도 삭제하지 않습니다.',
+      'Simply Sound가 중복되거나 남은 것으로 판단할 수 있는 공간입니다. 여기서는 아무것도 삭제하지 않습니다.',
     duplicatesTitle: '중복된 곡',
     duplicatesHint:
       '{exact}곡은 같은 파일로 두 번 저장되었고, {likely}곡은 다른 출처에서 온 같은 곡으로 보입니다. 크기는 가장 큰 사본만 남길 때 확보되는 공간입니다.',
@@ -1423,7 +1423,7 @@ export default {
     },
     workingTitle: 'slskd 작업 사본',
     workingHint:
-      'Downtify가 라이브러리로 복사한 뒤 slskd 폴더에 남은 Soulseek 전송 파일입니다.',
+      'Simply Sound가 라이브러리로 복사한 뒤 slskd 폴더에 남은 Soulseek 전송 파일입니다.',
     workingInPlace:
       'slskd 파일을 그 자리에 두도록 설정되어 있어 slskd 폴더도 라이브러리의 일부입니다.',
     leftoversTitle: '남은 임시 파일',
@@ -1431,7 +1431,7 @@ export default {
     orphansTitle: '고아 부속 파일',
     orphansHint: '곡이 사라진 가사 파일과 앨범 커버입니다.',
     foldersTitle: '폴더',
-    foldersHint: 'Downtify가 기록하는 폴더의 모든 내용을 종류별로 보여줍니다.',
+    foldersHint: 'Simply Sound가 기록하는 폴더의 모든 내용을 종류별로 보여줍니다.',
     rescan: '다시 검사',
     scanFailed: '폴더를 검사하지 못했습니다.',
     scanning: '폴더 검사 중…',
@@ -1523,7 +1523,7 @@ export default {
       '일부 에디션을 읽지 못했습니다. 모두 보려면 나중에 다시 시도하세요.',
     inLibrary: '라이브러리에 있음',
     download: { one: '{count}곡 다운로드', other: '{count}곡 다운로드' },
-    notFound: 'Downtify가 이 앨범을 찾지 못했습니다',
+    notFound: 'Simply Sound가 이 앨범을 찾지 못했습니다',
     notFoundBody:
       'Deezer와 YouTube Music 모두 {artist}의 {album}을(를) 제공하지 않습니다. YouTube Music에서 수록곡을 직접 검색할 수는 있습니다.',
     failed: '이 앨범을 조회하지 못했습니다',
@@ -1602,7 +1602,7 @@ export default {
       unavailable: '이 재생목록의 진단 정보를 사용할 수 없습니다.',
       items: {
         spotify_tracks: 'Spotify 트랙',
-        downloaded: 'Downtify 다운로드',
+        downloaded: 'Simply Sound 다운로드',
         physical_files: '찾은 파일',
         track_index: 'TrackIndex 매핑',
         monitor_history: 'Monitor 기록',
@@ -1788,7 +1788,7 @@ export default {
     outputHint:
       '기기를 누르면 그 기기에서만 재생합니다. 스피커 아이콘으로 추가하거나 뺄 수 있습니다.',
     ownPlayback: '독립 재생 중인 기기',
-    alone: '다른 기기에서 Downtify를 열면 동기화하여 재생할 수 있습니다.',
+    alone: '다른 기기에서 Simply Sound를 열면 동기화하여 재생할 수 있습니다.',
   },
   player: {
     unlockLayout: '플레이어 레이아웃 잠금 해제',
@@ -1809,8 +1809,8 @@ export default {
     karaoke: '노래방',
     karaokeWindow: '새 창에서 열기',
     karaokeWindowBlocked:
-      '브라우저가 새 창을 차단했습니다. Downtify의 팝업을 허용한 후 다시 시도하세요.',
-    karaokeWaiting: 'Downtify 기본 창에서 노래를 기다리는 중',
+      '브라우저가 새 창을 차단했습니다. Simply Sound의 팝업을 허용한 후 다시 시도하세요.',
+    karaokeWaiting: 'Simply Sound 기본 창에서 노래를 기다리는 중',
     fullscreen: '전체 화면',
     details: '세부정보',
     playing: '재생 중',
@@ -2000,7 +2000,7 @@ export default {
     watched: '모니터링 중',
     personalMixTitle: '한 사람을 위해 만든 Spotify 믹스',
     personalMixBody:
-      '데일리 믹스, 위클리 디스커버리, 릴리즈 레이더 등 Spotify의 ‘회원님을 위한’ 플레이리스트는 로그인한 본인에게만 그 곡들을 보여 줍니다. Downtify는 계정 없이 Spotify를 읽기 때문에 로그인하지 않은 사람에게 보이는 버전을 받으며, 곡이 완전히 다른 경우가 많습니다. 내 버전을 유지하려면 Spotify에서 곡들을 내 플레이리스트로 복사한 뒤 그 플레이리스트를 사용하세요.',
+      '데일리 믹스, 위클리 디스커버리, 릴리즈 레이더 등 Spotify의 ‘회원님을 위한’ 플레이리스트는 로그인한 본인에게만 그 곡들을 보여 줍니다. Simply Sound는 계정 없이 Spotify를 읽기 때문에 로그인하지 않은 사람에게 보이는 버전을 받으며, 곡이 완전히 다른 경우가 많습니다. 내 버전을 유지하려면 Spotify에서 곡들을 내 플레이리스트로 복사한 뒤 그 플레이리스트를 사용하세요.',
     personalMixWatch: '그래도 모니터링',
     personalMixBadge: '개인 믹스',
     companionQueued:
@@ -2022,7 +2022,7 @@ export default {
       '사진을 확인하고 확실하지 않으면 프로필을 열어 본 뒤 맞는 아티스트를 팔로우하세요.',
     userLinkTitle: 'Spotify 사용자 링크이며 아티스트 링크가 아닙니다',
     userLinkBody:
-      'open.spotify.com/user/…는 청취자 계정으로, 누군가 만든 플레이리스트이지 아티스트의 음악이 아닙니다. Downtify는 이를 감시할 수 없습니다. 아티스트의 발매작은 Spotify에 음악이 있는 모든 아티스트가 가진 아티스트 페이지(open.spotify.com/artist/…)에 있습니다.',
+      'open.spotify.com/user/…는 청취자 계정으로, 누군가 만든 플레이리스트이지 아티스트의 음악이 아닙니다. Simply Sound는 이를 감시할 수 없습니다. 아티스트의 발매작은 Spotify에 음악이 있는 모든 아티스트가 가진 아티스트 페이지(open.spotify.com/artist/…)에 있습니다.',
     userLinkYours: '입력한 링크',
     userLinkArtist: '아티스트 링크',
     userLinkHint: '대신 아티스트 이름을 검색해 사진으로 골라 보세요.',
@@ -2162,17 +2162,17 @@ export default {
   reconcile: {
     heldTitle: '다운로드한 곡 {count}개가 라이브러리 폴더에 없습니다',
     heldBody:
-      '감시가 다운로드한 곡 {checked}개 중 상당 부분이라 Downtify는 잊지 않았습니다. 음악 폴더가 마운트되지 않았거나 연결되지 않았을 수 있습니다. 결정하기 전까지 아무것도 다시 다운로드하지 않습니다. 폴더가 돌아오면 다음 매시간 검사에서 사라집니다.',
+      '감시가 다운로드한 곡 {checked}개 중 상당 부분이라 Simply Sound는 잊지 않았습니다. 음악 폴더가 마운트되지 않았거나 연결되지 않았을 수 있습니다. 결정하기 전까지 아무것도 다시 다운로드하지 않습니다. 폴더가 돌아오면 다음 매시간 검사에서 사라집니다.',
     heldSample: '처음 {count}개 보기',
     forget: '잊기',
     forgetTitle: '없는 곡 {count}개를 잊을까요?',
     forgetBody:
       '각 감시가 다음 검사 때 다시 다운로드합니다. 폴더가 잠시 오프라인인 경우가 아니라 파일이 정말 사라진 경우에만 하세요.',
     forgotten: '잊음: {count}개. 감시가 다시 다운로드합니다.',
-    failed: '실패했습니다. Downtify에 아직 연결할 수 있나요?',
+    failed: '실패했습니다. Simply Sound에 아직 연결할 수 있나요?',
     removedTitle: '파일이 사라져 잊은 곡 ({count})',
     removedBody:
-      'Downtify는 한 시간마다 감시가 다운로드한 곡을 확인합니다. 어떤 라이브러리 폴더에도 파일이 없는 곡은 잊히고, 해당 감시가 다음 검사 때 다시 다운로드합니다.',
+      'Simply Sound는 한 시간마다 감시가 다운로드한 곡을 확인합니다. 어떤 라이브러리 폴더에도 파일이 없는 곡은 잊히고, 해당 감시가 다음 검사 때 다시 다운로드합니다.',
     clear: '목록 비우기',
   },
   watchProgress: {
@@ -2237,9 +2237,9 @@ export default {
     tileSharedHint: '{size}, 다른 모니터링에도 있으며 한 번만 저장됨',
     tileFailing: '실패 중',
     unknownNote: {
-      one: '곡 {count}개는 Downtify가 곡이 모니터링에 들어온 방식을 기록하기 전에 추가되었습니다.',
+      one: '곡 {count}개는 Simply Sound가 곡이 모니터링에 들어온 방식을 기록하기 전에 추가되었습니다.',
       other:
-        '곡 {count}개는 Downtify가 곡이 모니터링에 들어온 방식을 기록하기 전에 추가되었습니다.',
+        '곡 {count}개는 Simply Sound가 곡이 모니터링에 들어온 방식을 기록하기 전에 추가되었습니다.',
     },
     missingNote: {
       one: '이 모니터링이 기록한 곡 {count}개가 더 이상 디스크에 없습니다.',
@@ -2267,8 +2267,8 @@ export default {
       other: '{count}곡은 첫 확인에서 들어옴',
     },
     periodUnknown: {
-      one: '그중 {count}곡은 Downtify가 방식을 기록하기 전에 기록됨',
-      other: '그중 {count}곡은 Downtify가 방식을 기록하기 전에 기록됨',
+      one: '그중 {count}곡은 Simply Sound가 방식을 기록하기 전에 기록됨',
+      other: '그중 {count}곡은 Simply Sound가 방식을 기록하기 전에 기록됨',
     },
     barsPerDay: '하루 새 곡 수',
     barsPerWeek: '주간 새 곡 수',
@@ -2301,9 +2301,9 @@ export default {
   songDetails: {
     menu: '곡 세부 정보',
     title: '곡 세부 정보',
-    body: 'Downtify가 이 파일에 대해 저장한 내용과 Navidrome에서 어떻게 일치하는지 보여 줍니다.',
+    body: 'Simply Sound가 이 파일에 대해 저장한 내용과 Navidrome에서 어떻게 일치하는지 보여 줍니다.',
     failed:
-      '세부 정보를 불러오지 못했습니다. Downtify에 아직 연결할 수 있나요?',
+      '세부 정보를 불러오지 못했습니다. Simply Sound에 아직 연결할 수 있나요?',
     fileTitle: '파일',
     stored: '저장된 이름',
     onDisk: '서버 위치',
@@ -2321,7 +2321,7 @@ export default {
       duration: '길이',
       isrc: 'ISRC',
     },
-    savedTitle: 'Downtify가 저장한 정보',
+    savedTitle: 'Simply Sound가 저장한 정보',
     spotify: 'Spotify 트랙',
     provider: '다운로드 출처',
     watches: '모니터링',
@@ -2364,7 +2364,7 @@ export default {
       title: '제목과 길이로 일치',
       any: '일치',
     },
-    searches: 'Downtify가 한 검색',
+    searches: 'Simply Sound가 한 검색',
     found: { one: '{count}개 찾음', other: '{count}개 찾음' },
     fallback: '대체 검색',
     offered: 'Navidrome이 제시한 곡',
@@ -2376,7 +2376,7 @@ export default {
     body: '이 곡을 라이브러리로 가져온 재생목록 모니터링입니다.',
     failed: '이 곡의 출처를 불러오지 못했습니다.',
     firstTitle: '처음 다운로드한 모니터링',
-    none: '이 곡을 다운로드한 모니터링이 없습니다. 직접 다운로드했거나 Downtify가 기록하기 전에 받은 곡입니다.',
+    none: '이 곡을 다운로드한 모니터링이 없습니다. 직접 다운로드했거나 Simply Sound가 기록하기 전에 받은 곡입니다.',
     otherAccount: '다른 계정의 모니터링',
     backfill: '첫 확인',
     estimated: '추정',
@@ -2427,7 +2427,7 @@ export default {
     detach: '원본에서 분리',
     detachTitle: '“{name}”을(를) 원본에서 분리할까요?',
     detachBody:
-      '곡을 추가하고 제거할 수 있게 됩니다. 곡은 그대로 유지되지만 Downtify가 Spotify 또는 YouTube Music과 동기화하지 않으며, 모니터링이 있다면 함께 제거됩니다.',
+      '곡을 추가하고 제거할 수 있게 됩니다. 곡은 그대로 유지되지만 Simply Sound가 Spotify 또는 YouTube Music과 동기화하지 않으며, 모니터링이 있다면 함께 제거됩니다.',
     detached: '“{name}”을(를) 이제 편집할 수 있습니다',
     by: '{owner}님의 재생목록',
     sharedWithCount: {
@@ -2446,7 +2446,7 @@ export default {
   settings: {
     apps: '앱 연동',
     title: '설정',
-    subtitle: 'Downtify의 음악 검색, 다운로드 및 태그 처리 방식을 설정합니다.',
+    subtitle: 'Simply Sound의 음악 검색, 다운로드 및 태그 처리 방식을 설정합니다.',
     sections: '섹션',
     general: '일반',
     sources: '음원 출처',
@@ -2522,7 +2522,7 @@ export default {
       '사용자가 재생목록을 다른 사용자와 공유하거나 공개할 수 있습니다. 끄면 다시 켤 때까지 공유된 재생목록이 모두 숨겨집니다.',
     perUserLibrary: '사용자마다 자신만의 라이브러리',
     perUserLibraryHint:
-      '사용자는 자신이 다운로드한 곡과 열 수 있는 플레이리스트의 곡만 봅니다. 관리자는 계속 모든 곡을 봅니다. 아무도 Downtify로 다운로드하지 않은 곡(폴더에 직접 넣은 곡)은 이때 관리자에게만 보입니다.',
+      '사용자는 자신이 다운로드한 곡과 열 수 있는 플레이리스트의 곡만 봅니다. 관리자는 계속 모든 곡을 봅니다. 아무도 Simply Sound로 다운로드하지 않은 곡(폴더에 직접 넣은 곡)은 이때 관리자에게만 보입니다.',
     userFolders: '사용자마다 별도 폴더',
     userFoldersHint:
       '각 사용자의 새 다운로드는 음악 폴더 안에 그 사용자의 이름으로 된 전용 폴더에 저장되어, 다른 앱(예: 사람마다 하나씩인 Navidrome 라이브러리)이 각자의 음악을 따로 읽을 수 있습니다. 다른 사람이 이미 가진 곡은 다시 다운로드하지 않고 폴더에 연결합니다. 이미 라이브러리에 있는 곡은 그대로 둡니다.',
@@ -2552,13 +2552,13 @@ export default {
     sourceNeedsSlskd:
       'slskd: 무료 Soulseek 네트워크에 연결된 자신의 slskd 서버. 구독 없음. 음질은 사람들이 공유한 그대로이며 FLAC나 MP3 320인 경우가 많습니다.',
     sourceNeedsDeemix:
-      'Deemix: 자신의 Deemix 서버와 자신의 Deezer 계정. 무료 계정은 MP3 128kbps만 받습니다. MP3 320과 FLAC는 유료 Deezer 요금제가 필요합니다. Downtify는 요금제를 제공하거나 우회하지 않습니다.',
+      'Deemix: 자신의 Deemix 서버와 자신의 Deezer 계정. 무료 계정은 MP3 128kbps만 받습니다. MP3 320과 FLAC는 유료 Deezer 요금제가 필요합니다. Simply Sound는 요금제를 제공하거나 우회하지 않습니다.',
     sourceNeedsYoutube:
       'YouTube Music과 YouTube: 설정할 것 없음. 오디오는 손실 압축입니다(약 128–160kbps).',
     sourceNeedsSoundcloud:
       'SoundCloud: 설정할 것도, 계정도 필요 없습니다. 스트림은 보통 128–160kbps입니다.',
     sourceNeedsCover:
-      '어느 소스든 파일에 넣는 커버는 Downtify가 곡을 위해 가져온 것입니다(설정 → 다운로드 → 커버 크기).',
+      '어느 소스든 파일에 넣는 커버는 Simply Sound가 곡을 위해 가져온 것입니다(설정 → 다운로드 → 커버 크기).',
     deemixTitle: 'Deemix',
     deemixHint:
       'Download from your own Deemix server. Requested quality requires the matching Deezer entitlement.',
@@ -2567,7 +2567,7 @@ export default {
       'Keep audio, artwork and lyrics in the shared Deemix folder, without rewriting its tags. Configure a private ARL file on the server; do not paste it here.',
     deemixUrl: 'Deemix server URL',
     deemixRemote: 'Download folder inside Deemix',
-    deemixLocal: 'Same folder inside Downtify (read-only is supported)',
+    deemixLocal: 'Same folder inside Simply Sound (read-only is supported)',
     deemixQuality: 'Audio quality',
     slskdTitle: 'slskd',
     slskdAttempts: '후보 시도 횟수',
@@ -2581,7 +2581,7 @@ export default {
     slskdKey: 'API 키',
     slskdFolder: 'slskd 다운로드 폴더',
     slskdFolderHint:
-      '호스트 경로가 아닌 Downtify 컨테이너 내부 경로를 입력해야 합니다.',
+      '호스트 경로가 아닌 Simply Sound 컨테이너 내부 경로를 입력해야 합니다.',
     slskdQueuedTimeout: '대기 타임아웃',
     slskdQueuedTimeoutHint:
       '다른 사용자의 업로드 대기열에서 기다리는 시간입니다. 지나면 다음으로 넘어갑니다.',
@@ -2593,7 +2593,7 @@ export default {
       '켜짐: 원래 위치에서 태그를 작성하고 파일을 유지합니다. 꺼짐: 다운로드 폴더로 복사하고 태그를 작성한 뒤 가져오기가 성공해야 원본을 삭제합니다. 실패하면 원본을 유지합니다.',
     slskdKeepCover: '파일 자체 커버가 더 크면 유지',
     slskdKeepCoverHint:
-      '공유 파일에는 앨범의 원본 크기 커버가 들어 있는 경우가 많습니다. 켜면: slskd 파일의 자체 커버가 Downtify가 가져온 커버(Spotify, YouTube Music)보다 크면 그대로 둡니다. 끄면: 가져온 커버로 항상 바꿉니다.',
+      '공유 파일에는 앨범의 원본 크기 커버가 들어 있는 경우가 많습니다. 켜면: slskd 파일의 자체 커버가 Simply Sound가 가져온 커버(Spotify, YouTube Music)보다 크면 그대로 둡니다. 끄면: 가져온 커버로 항상 바꿉니다.',
     slskdLadderGroup: 'slskd 품질',
     slskdLadderGroupHint:
       'slskd가 고를 수 있는 Soulseek 파일, 가장 좋은 것부터. 모든 숫자는 ‘이 비트레이트의 MP3처럼 들림’을 뜻하며, 다른 형식은 내장 표로 환산됩니다.',
@@ -2695,7 +2695,7 @@ export default {
     cookiesSignedOutHint:
       'YouTube가 더 이상 이 쿠키를 받지 않습니다. 시크릿 창에서 YouTube에 로그인해 새 cookies.txt를 내보내고, 창을 닫은 뒤 여기에 파일을 업로드하세요.',
     cookiesKeepAliveHint:
-      'Downtify는 몇 분마다 이 쿠키를 갱신해 로그인 상태를 유지합니다. 시크릿 창에서 내보낸 뒤 창을 닫으세요. 브라우저 탭을 열어 두면 쿠키가 교체되어 이 사본이 로그아웃됩니다.',
+      'Simply Sound는 몇 분마다 이 쿠키를 갱신해 로그인 상태를 유지합니다. 시크릿 창에서 내보낸 뒤 창을 닫으세요. 브라우저 탭을 열어 두면 쿠키가 교체되어 이 사본이 로그아웃됩니다.',
     audioGroup: '오디오',
     format: '포맷',
     formatHint: 'YouTube에서 다운로드한 파일은 이 포맷으로 변환됩니다.',
@@ -2708,7 +2708,7 @@ export default {
     youtubeInfoWhatLabel: 'YouTube가 내려받는 것',
     youtubeInfoWhat:
       '무료 계정(쿠키 유무와 관계없이)에서는 약 130–160 kbps의 Opus 또는 128 kbps의 AAC입니다. YouTube는 MP3를 제공하지 않습니다. Premium은 AAC 256을 더해 줍니다.',
-    youtubeInfoAfterLabel: 'Downtify가 “MP3 320”으로 변환한 뒤',
+    youtubeInfoAfterLabel: 'Simply Sound가 “MP3 320”으로 변환한 뒤',
     youtubeInfoAfter:
       '파일에는 320이라고 적혀 있지만 소리는 원본 Opus(slskd 등급으로 대략 Mid 또는 Low)와 같거나 조금 더 나쁩니다. 손실 포맷을 다른 손실 포맷으로 바꾸면 조금 더 손실되기 때문입니다. 파일 크기는 원본의 약 2.5배입니다(4분짜리 곡: Opus 약 3.9 MB, MP3 320 약 9.6 MB).',
     youtubeInfoSoLabel: '정리',
@@ -2914,7 +2914,7 @@ export default {
     ratingsFirstRows: '처음 {count}곡을 표시합니다.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
-      '다운로드한 재생목록을 Navidrome에 미러링합니다. Navidrome의 음악 폴더에 Downtify 다운로드 경로가 포함되어 있어야 합니다.',
+      '다운로드한 재생목록을 Navidrome에 미러링합니다. Navidrome의 음악 폴더에 Simply Sound 다운로드 경로가 포함되어 있어야 합니다.',
     navidromeEnabled: 'Navidrome 사용',
     navidromeEnabledHint: '서버 URL, 사용자 이름, 비밀번호가 필요합니다.',
     navidromeUrl: '서버 URL',
@@ -2923,7 +2923,7 @@ export default {
     navidromeAdminUser: '관리자 사용자 이름',
     navidromeAdminPassword: '관리자 비밀번호',
     navidromeAdminHint:
-      '선택 사항 — 설정하면 새 곡이 빠르게 반영되도록 Downtify가 라이브러리 검사를 직접 트리거할 수 있습니다.',
+      '선택 사항 — 설정하면 새 곡이 빠르게 반영되도록 Simply Sound가 라이브러리 검사를 직접 트리거할 수 있습니다.',
     test: {
       connection_not_deemix: 'The server is not a compatible Deemix instance.',
       quality_unavailable:
@@ -2933,12 +2933,12 @@ export default {
       testing: '테스트 중…',
       needFields: '위 필드를 먼저 입력하세요.',
       requestFailed:
-        '테스트를 실행하지 못했습니다. Downtify 서버에 접근할 수 있습니까?',
+        '테스트를 실행하지 못했습니다. Simply Sound 서버에 접근할 수 있습니까?',
       connected: '{server}에 성공적으로 연결되었습니다.',
       unknown: '테스트에서 예기치 않은 응답을 반환했습니다 ({code}).',
       config_missing: '필수 필드를 먼저 입력하세요.',
       connection_unreachable:
-        '{url}에 연결할 수 없습니다. 주소를 확인하고 서버가 작동 중이며 Downtify에서 접근 가능한지 확인하세요.',
+        '{url}에 연결할 수 없습니다. 주소를 확인하고 서버가 작동 중이며 Simply Sound에서 접근 가능한지 확인하세요.',
       connection_timeout: '{url}의 응답 시간이 초과되었습니다.',
       connection_bad_url:
         '올바른 주소 형식이 아닙니다. http:// 또는 https://로 시작해야 합니다.',
@@ -2956,16 +2956,16 @@ export default {
       soulseek_ok: 'slskd가 Soulseek에 로그인되어 있습니다.',
       soulseek_offline:
         'slskd가 Soulseek에 로그인되어 있지 않습니다. 로그인되기 전까지 아무것도 찾을 수 없습니다.',
-      folder_ok: 'Downtify가 {detail} 폴더를 읽을 수 있습니다.',
+      folder_ok: 'Simply Sound가 {detail} 폴더를 읽을 수 있습니다.',
       folder_missing:
-        'Downtify가 {detail} 폴더를 읽을 수 없습니다. slskd의 다운로드 폴더가 이 컨테이너에 마운트되어 있는지 확인하세요.',
+        'Simply Sound가 {detail} 폴더를 읽을 수 없습니다. slskd의 다운로드 폴더가 이 컨테이너에 마운트되어 있는지 확인하세요.',
       scan_ok: '이 계정으로 라이브러리 검사를 시작할 수 있습니다.',
       scan_not_admin:
         '이 계정으로는 라이브러리 검사를 시작할 수 없습니다. Navidrome은 관리자 계정만 검사를 허용합니다. 새 곡이 빠르게 반영되도록 관리자 정보를 입력하세요.',
       scan_not_admin_separate:
         '입력한 관리자 계정에 관리자 권한이 없어 라이브러리 검사를 시작할 수 없습니다.',
       paths_real:
-        'Navidrome이 파일 위치를 Downtify에 알려 주므로 곡을 파일로 맞춥니다.',
+        'Navidrome이 파일 위치를 Simply Sound에 알려 주므로 곡을 파일로 맞춥니다.',
       paths_generated:
         'Navidrome이 파일 위치를 숨기고 있어 일부 곡이 재생목록에서 빠질 수 있습니다. Navidrome에서 Players를 열고 “{detail}”을(를) 편집해 Report Real Path를 켜세요.',
       scan_bad_admin:
@@ -2976,13 +2976,13 @@ export default {
       '재생목록 다운로드 및 모니터링 확인 후, Navidrome에 동일한 이름의 재생목록을 동기화합니다.',
     navidromeM3uImport: 'Navidrome이 M3U 재생목록을 가져오게 하기',
     navidromeM3uImportHint:
-      'Navidrome은 Downtify가 쓰는 각 M3U를 커버가 있는 재생목록으로 만듭니다. 켜면 Downtify가 API로 두 번째 재생목록을 만들지 않습니다.',
+      'Navidrome은 Simply Sound가 쓰는 각 M3U를 커버가 있는 재생목록으로 만듭니다. 켜면 Simply Sound가 API로 두 번째 재생목록을 만들지 않습니다.',
     discoverNavidromePlays: '둘러보기에 Navidrome 재생 기록 사용',
     discoverNavidromePlaysHint:
       '이 Navidrome 계정이 재생하고 별표한 곡이 관리자의 둘러보기 추천에 반영됩니다(Navidrome은 계정 자신의 재생 기록만 알려 줍니다).',
     navidromeScanWhenIdle: '아무도 듣지 않을 때까지 스캔 대기',
     navidromeScanWhenIdleHint:
-      'Navidrome 앱에서 재생 중이면 Downtify가 다운로드 뒤에 시작하는 스캔이 기다립니다(1분마다 확인). 재생이 끊기지 않으며, 새 노래는 재생이 멈추면 Navidrome에 나타납니다.',
+      'Navidrome 앱에서 재생 중이면 Simply Sound가 다운로드 뒤에 시작하는 스캔이 기다립니다(1분마다 확인). 재생이 끊기지 않으며, 새 노래는 재생이 멈추면 Navidrome에 나타납니다.',
     navidromePublic: 'Navidrome 재생목록 공개 설정',
     primaryLibrary: 'Primary library folder',
     primaryLibraryHint:
@@ -2993,7 +2993,7 @@ export default {
       '추출된 커버 아트를 디스크에 캐시하여 라이브러리를 빠르게 불러옵니다. 추가 디스크 용량을 사용합니다.',
     reconcile: '라이브러리 경로 정합성 검사',
     reconcileHint:
-      'Downtify 외부에서 파일을 이동하거나 이름을 바꿨습니까? 저장된 경로를 업데이트하고, 활성화된 경우 M3U 및 Navidrome 재생목록을 다시 씁니다.',
+      'Simply Sound 외부에서 파일을 이동하거나 이름을 바꿨습니까? 저장된 경로를 업데이트하고, 활성화된 경우 M3U 및 Navidrome 재생목록을 다시 씁니다.',
     reconcileButton: '경로 정합성 검사',
     reconcilePaths: {
       one: '경로 {count}개를 업데이트했습니다.',
@@ -3015,7 +3015,7 @@ export default {
       '이미 보유하고 있는 오디오 파일 폴더입니다. 파일은 원래 위치에 그대로 유지됩니다. 동기화 시 태그를 읽고 누락된 가사와 커버를 다운로드할 때와 동일하게 채운 후 해당 아티스트 항목으로 분류합니다. Docker 환경에서는 컨테이너 내부 경로를 입력하고 호스트 폴더를 마운트하세요.',
     externalLibraryFolder: '폴더 경로',
     externalLibraryFolderHint:
-      '호스트 경로가 아닌 Downtify 컨테이너 내부 경로여야 합니다.',
+      '호스트 경로가 아닌 Simply Sound 컨테이너 내부 경로여야 합니다.',
     externalLibraryPlaceholder: '/music/collection',
     externalLibraryAdd: '폴더 추가',
     externalLibraryRemove: '폴더 제거',
@@ -3062,13 +3062,13 @@ export default {
     version: '버전 {version}',
     upToDate: '최신 버전',
     source: '소스 코드',
-    sourceHint: 'Downtify는 오픈 소스 소프트웨어입니다.',
+    sourceHint: 'Simply Sound는 오픈 소스 소프트웨어입니다.',
     docs: '문서',
     docsHint: '설치 가이드, 설정 안내 및 API 레퍼런스.',
     openDocs: '문서 열기',
-    supportTitle: 'Downtify 후원하기',
+    supportTitle: 'Simply Sound 후원하기',
     supportHint:
-      'Downtify는 광고도 유료 요금제도 없는 무료 프로그램이며, 커뮤니티의 도움을 받아 여가 시간에 관리되고 있습니다. 서버에서 유용하게 쓰고 있다면 다음과 같은 방법으로 보답할 수 있습니다.',
+      'Simply Sound는 광고도 유료 요금제도 없는 무료 프로그램이며, 커뮤니티의 도움을 받아 여가 시간에 관리되고 있습니다. 서버에서 유용하게 쓰고 있다면 다음과 같은 방법으로 보답할 수 있습니다.',
     supportSponsor: 'GitHub Sponsors',
     supportSponsorHint:
       '매월 또는 한 번 개발을 후원하세요. 각 릴리스에 들어가는 시간을 충당하는 데 도움이 됩니다.',
@@ -3077,14 +3077,14 @@ export default {
     supportCoffeeHint: 'GitHub 계정 없이 한 번 감사를 전하세요.',
     supportCoffeeButton: '커피 한 잔 사주기',
     supportStar: '저장소에 별 주기',
-    supportStarHint: '무료이며 다른 사람들이 Downtify를 찾는 데 도움이 됩니다.',
+    supportStarHint: '무료이며 다른 사람들이 Simply Sound를 찾는 데 도움이 됩니다.',
     supportStarButton: 'GitHub에서 별 주기',
     supportFeedback: '문제 신고 또는 아이디어 제안',
     supportFeedbackHint: '버그 신고와 기능 요청이 다음 업데이트를 결정합니다.',
     supportFeedbackButton: '이슈 열기',
     supportTranslate: '번역 돕기',
     supportTranslateHint:
-      'Downtify를 여러분의 언어로 옮기거나 기존 번역을 개선하세요.',
+      'Simply Sound를 여러분의 언어로 옮기거나 기존 번역을 개선하세요.',
     supportTranslateButton: '번역 방법',
     diagnostics: '진단 정보 내보내기',
     diagnosticsHint:
@@ -3100,7 +3100,7 @@ export default {
     networkHint: '이 서버에 접근하는 주소 설정입니다. 관리자에게만 표시됩니다.',
     experimental: '실험적 기능',
     experimentalHint:
-      '모바일 앱은 아직 개발 중입니다. Android 앱은 정식 출시 전이며, Downtify 버전에 따라 기기 페어링 및 스트리밍 프로토콜이 변경될 수 있습니다.',
+      '모바일 앱은 아직 개발 중입니다. Android 앱은 정식 출시 전이며, Simply Sound 버전에 따라 기기 페어링 및 스트리밍 프로토콜이 변경될 수 있습니다.',
     slskdOutagePause: 'slskd가 작동하지 않으면 다운로드 일시 중지',
     slskdOutagePauseHint:
       'slskd가 검색하지 못한 곡(오프라인이거나 Soulseek 네트워크에서 끊김)이 이만큼 연달아 나오면, YouTube에서 받는 대신 대기열이 일시 중지되고 알림 채널에 알립니다. slskd가 돌아오면 스스로 다시 시작합니다. 0이면 끕니다.',
@@ -3114,25 +3114,25 @@ export default {
     ytdlpChecked: '{when} 확인',
     ytdlpAuto: 'yt-dlp 자동 업데이트',
     ytdlpAutoHint:
-      '하루에 한 번 Downtify가 더 새로운 yt-dlp를 찾아 PyPI에서 받고, 게시된 체크섬으로 확인한 뒤 YouTube 동영상으로 테스트합니다. 테스트를 통과한 버전만 사용하며, 이전 버전은 보관합니다.',
+      '하루에 한 번 Simply Sound가 더 새로운 yt-dlp를 찾아 PyPI에서 받고, 게시된 체크섬으로 확인한 뒤 YouTube 동영상으로 테스트합니다. 테스트를 통과한 버전만 사용하며, 이전 버전은 보관합니다.',
     ytdlpAutoRestart: '한가할 때 다시 시작',
     ytdlpAutoRestartHint:
-      '새 yt-dlp는 Downtify가 시작될 때 불러옵니다. 이 옵션을 켜면 다운로드나 실행 중인 작업이 없을 때 Downtify가 스스로 다시 시작합니다.',
+      '새 yt-dlp는 Simply Sound가 시작될 때 불러옵니다. 이 옵션을 켜면 다운로드나 실행 중인 작업이 없을 때 Simply Sound가 스스로 다시 시작합니다.',
     ytdlpCheck: '지금 확인',
     ytdlpChecking: '확인 중…',
     ytdlpDownloading: '다운로드 중…',
     ytdlpTesting: '테스트 중…',
     ytdlpRestart: '지금 다시 시작',
-    ytdlpRestarting: 'Downtify 다시 시작 중…',
+    ytdlpRestarting: 'Simply Sound 다시 시작 중…',
     ytdlpPending:
       'yt-dlp {version}이(가) 준비되었으며 다음에 다시 시작할 때 불러옵니다.',
     ytdlpPendingImage: '다음에 다시 시작할 때 내장 yt-dlp를 다시 불러옵니다.',
     ytdlpUsePrevious: '{version}(으)로 되돌리기',
     ytdlpUseImage: '내장 버전 사용',
     ytdlpUseImageConfirm:
-      'Downtify에 포함된 yt-dlp로 되돌릴까요? 자동 업데이트도 꺼집니다.',
+      'Simply Sound에 포함된 yt-dlp로 되돌릴까요? 자동 업데이트도 꺼집니다.',
     ytdlpUpdateOut:
-      'yt-dlp {version}이(가) 나왔습니다. 다음 Downtify 릴리스 전에 사용하려면 자동 업데이트를 켜세요.',
+      'yt-dlp {version}이(가) 나왔습니다. 다음 Simply Sound 릴리스 전에 사용하려면 자동 업데이트를 켜세요.',
     ytdlpFailing:
       'YouTube 다운로드가 계속 실패하고 있습니다(연속 {count}회). 마지막 오류: {error}',
     ytdlpBootError: '업데이트된 yt-dlp를 불러오지 못했습니다: {error}',
@@ -3141,14 +3141,14 @@ export default {
     ytdlpRepairing: '복구 중…',
     ytdlpInstallingDeno: 'Deno 설치 중…',
     ytdlpRepairHint:
-      "YouTube 다운로드가 계속 실패하면 Downtify가 스스로 복구합니다. yt-dlp 캐시를 비우고 yt-dlp 자체 플레이어 클라이언트를 시도하며, 자동 업데이트가 켜져 있으면 최신 yt-dlp 릴리스, 그다음 나이틀리 빌드, 더 새로운 Deno도 시도합니다. '지금 복구'는 같은 작업을 바로 실행합니다.",
+      "YouTube 다운로드가 계속 실패하면 Simply Sound가 스스로 복구합니다. yt-dlp 캐시를 비우고 yt-dlp 자체 플레이어 클라이언트를 시도하며, 자동 업데이트가 켜져 있으면 최신 yt-dlp 릴리스, 그다음 나이틀리 빌드, 더 새로운 Deno도 시도합니다. '지금 복구'는 같은 작업을 바로 실행합니다.",
     ytdlpRepaired: '마지막 복구 {when}: {text}',
     ytdlpNotRepaired: '{when}의 마지막 복구로 해결되지 않음: {text}',
     ytdlpDeno: 'Deno {version}',
     ytdlpDenoMissing: 'Deno를 찾을 수 없음',
     ytdlpClientsYtdlp:
-      'Downtify의 목록이 작동하지 않아 다운로드에 yt-dlp 자체 플레이어 클라이언트를 사용합니다.',
-    ytdlpUseOwnClients: 'Downtify 클라이언트 사용',
+      'Simply Sound의 목록이 작동하지 않아 다운로드에 yt-dlp 자체 플레이어 클라이언트를 사용합니다.',
+    ytdlpUseOwnClients: 'Simply Sound 클라이언트 사용',
     ytdlpNotify:
       '설정 > 알림에서 YouTube 다운로드가 계속 실패할 때, yt-dlp가 업데이트될 때, 쿠키가 로그아웃될 때 알림을 받을 수 있습니다.',
     diskSpaceGroup: '디스크 공간',
@@ -3181,7 +3181,7 @@ export default {
     help: '단축키 안내 보기',
   },
   auth: {
-    signInTitle: 'Downtify 로그인',
+    signInTitle: 'Simply Sound 로그인',
     signInBody: '사용자 이름과 비밀번호를 입력하여 로그인하세요.',
     signInBodyOidcOnly: 'ID 공급자를 통해 로그인하세요.',
     username: '사용자 이름',
@@ -3194,7 +3194,7 @@ export default {
     tooMany: '로그인 시도가 너무 많습니다. 몇 분 후 다시 시도하세요.',
     forgotHint:
       '관리자 비밀번호를 잊으셨나요? 서버 터미널에서 “python main.py auth-reset”을 실행하세요.',
-    noticeTitle: 'Downtify에 사용자 계정 기능이 도입되었습니다',
+    noticeTitle: 'Simply Sound에 사용자 계정 기능이 도입되었습니다',
     noticeBody:
       '이제 모든 사용자가 고유한 계정으로 로그인해야 하며, 관리자는 설정 → 사용자 관리에서 다른 사용자를 추가할 수 있습니다. 다음 정보로 로그인하세요:',
     noticeKeptPassword: '이전에 설정한 비밀번호',
@@ -3203,7 +3203,7 @@ export default {
   },
   companion: {
     title: 'Spotify 동반 확장',
-    hint: 'Downtify가 로그인 없이 보는 일반 버전이 아니라, Spotify 개인 믹스(Daily Mix, Discover Weekly, 기분 믹스…)의 내 버전을 모니터링이 따라가게 합니다. 동반 확장은 Spotify에 로그인한 브라우저(내 컴퓨터 또는 서버의 브라우저 컨테이너)에서 믹스를 읽는 브라우저 확장입니다. Spotify 로그인은 그 브라우저에만 남습니다.',
+    hint: 'Simply Sound가 로그인 없이 보는 일반 버전이 아니라, Spotify 개인 믹스(Daily Mix, Discover Weekly, 기분 믹스…)의 내 버전을 모니터링이 따라가게 합니다. 동반 확장은 Spotify에 로그인한 브라우저(내 컴퓨터 또는 서버의 브라우저 컨테이너)에서 믹스를 읽는 브라우저 확장입니다. Spotify 로그인은 그 브라우저에만 남습니다.',
     enable: '동반 확장으로 개인 믹스 읽기',
     enableHint:
       '켜져 있는 동안 개인 믹스는 절대 로그인 없이 읽지 않습니다. 동반 확장이 읽을 수 없으면 기다립니다.',
@@ -3273,13 +3273,13 @@ export default {
   },
   aurral: {
     title: 'Aurral',
-    hint: 'Aurral이 Downtify를 통해 음악을 받게 합니다. 선택 사항: 켜기 전에는 아무것도 바뀌지 않습니다.',
-    enable: 'Aurral이 Downtify로 다운로드하도록 허용',
+    hint: 'Aurral이 Simply Sound를 통해 음악을 받게 합니다. 선택 사항: 켜기 전에는 아무것도 바뀌지 않습니다.',
+    enable: 'Aurral이 Simply Sound로 다운로드하도록 허용',
     enableHint:
-      '그러면 Aurral의 Downtify 플러그인이 여기서 검색하고 곡과 앨범을 받을 수 있습니다. 다운로드는 라이브러리가 아닌 별도 폴더에 저장되고, Aurral이 가져가면 삭제됩니다.',
+      '그러면 Aurral의 Simply Sound 플러그인이 여기서 검색하고 곡과 앨범을 받을 수 있습니다. 다운로드는 라이브러리가 아닌 별도 폴더에 저장되고, Aurral이 가져가면 삭제됩니다.',
     key: 'Aurral용 키',
     keyHint:
-      'Aurral의 Downtify 플러그인 설정에 이 서버 주소와 함께 붙여 넣으세요. 연결된 앱 목록에 표시되며 거기서 해제할 수 있습니다.',
+      'Aurral의 Simply Sound 플러그인 설정에 이 서버 주소와 함께 붙여 넣으세요. 연결된 앱 목록에 표시되며 거기서 해제할 수 있습니다.',
     makeKey: '키 만들기',
     plugin: 'Aurral 플러그인',
     keyOnce: '지금 복사하세요. 다시 표시되지 않습니다.',
@@ -3306,7 +3306,7 @@ export default {
     make: '앱 비밀번호 만들기',
     password: '앱 비밀번호',
     passwordOnce:
-      '지금 복사하세요. 다시 표시되지 않습니다. Downtify 비밀번호는 Subsonic 앱에서 작동하지 않습니다.',
+      '지금 복사하세요. 다시 표시되지 않습니다. Simply Sound 비밀번호는 Subsonic 앱에서 작동하지 않습니다.',
     copy: '복사',
     copied: '복사됨',
     listed:
@@ -3314,12 +3314,12 @@ export default {
   },
   listenbrainz: {
     title: 'ListenBrainz',
-    hint: '재생한 노래를 내 ListenBrainz 프로필로 보냅니다: Downtify, Downtify 앱, Downtify에 연결된 Subsonic 앱에서 재생한 노래. 내 토큰으로 내 재생만 보냅니다.',
+    hint: '재생한 노래를 내 ListenBrainz 프로필로 보냅니다: Simply Sound, Simply Sound 앱, Simply Sound에 연결된 Subsonic 앱에서 재생한 노래. 내 토큰으로 내 재생만 보냅니다.',
     navidrome: 'Navidrome이 이미 재생 기록을 ListenBrainz로 보내고 있나요?',
     navidromeHint:
-      'Navidrome에서 ListenBrainz 스크로블을 켰다면 이것을 켜세요. 그러면 Downtify는 아무것도 보내지 않고 Navidrome에 맡깁니다.',
+      'Navidrome에서 ListenBrainz 스크로블을 켰다면 이것을 켜세요. 그러면 Simply Sound는 아무것도 보내지 않고 Navidrome에 맡깁니다.',
     navidromeOn:
-      'Downtify는 재생 기록을 보내지 않습니다. Navidrome은 Navidrome에 연결된 앱에서 재생한 것만 보냅니다. Downtify, Downtify 앱, Downtify에 연결된 Subsonic 앱에서 재생한 노래는 Navidrome을 거치지 않으므로 ListenBrainz에 도착하지 않습니다. Downtify가 이것들도 보내게 하려면 끄세요. 두 번 집계되는 것은 없습니다.',
+      'Simply Sound는 재생 기록을 보내지 않습니다. Navidrome은 Navidrome에 연결된 앱에서 재생한 것만 보냅니다. Simply Sound, Simply Sound 앱, Simply Sound에 연결된 Subsonic 앱에서 재생한 노래는 Navidrome을 거치지 않으므로 ListenBrainz에 도착하지 않습니다. Simply Sound가 이것들도 보내게 하려면 끄세요. 두 번 집계되는 것은 없습니다.',
     enable: '내 재생 기록을 ListenBrainz로 보내기',
     enableHint:
       '노래의 절반(또는 4분)이 재생되면 집계됩니다. 통계 페이지와 같습니다.',
@@ -3355,9 +3355,9 @@ export default {
       '토큰을 확인하려고 ListenBrainz에 연결할 수 없었습니다. 나중에 다시 시도하세요.',
     discovery: {
       title: '주간 플레이리스트',
-      hint: 'ListenBrainz는 듣는 음악을 바탕으로 플레이리스트를 만들어 줍니다. 하나를 지켜보면 Downtify가 노래를 다운로드하고, 새 플레이리스트가 나올 때마다 따라갑니다.',
+      hint: 'ListenBrainz는 듣는 음악을 바탕으로 플레이리스트를 만들어 줍니다. 하나를 지켜보면 Simply Sound가 노래를 다운로드하고, 새 플레이리스트가 나올 때마다 따라갑니다.',
       needToken:
-        '먼저 위에서 ListenBrainz 사용자 토큰을 저장하세요. Downtify는 ListenBrainz 이름으로 플레이리스트를 찾습니다.',
+        '먼저 위에서 ListenBrainz 사용자 토큰을 저장하세요. Simply Sound는 ListenBrainz 이름으로 플레이리스트를 찾습니다.',
       watch: '지켜보기',
       open: '지켜보기 열기',
       oldSongs: '플레이리스트에서 빠진 노래',
@@ -3393,13 +3393,13 @@ export default {
         notAdmin:
           '관리자의 지켜보기만 노래를 정리하므로 여기서는 아무것도 삭제되지 않습니다.',
         noNavidrome:
-          '설정에 Navidrome이 설정되어 있지 않아 Downtify에서 재생한 것만 셉니다. Navidrome(예: Symfonium)으로 듣는다면 설정 → Navidrome에 같은 Navidrome 계정을 설정해 그 재생·별표·평점도 세도록 하세요.',
+          '설정에 Navidrome이 설정되어 있지 않아 Simply Sound에서 재생한 것만 셉니다. Navidrome(예: Symfonium)으로 듣는다면 설정 → Navidrome에 같은 Navidrome 계정을 설정해 그 재생·별표·평점도 세도록 하세요.',
       },
     },
   },
   apps: {
     serverGroup: '현재 서버',
-    serverGroupHint: 'Downtify 앱에서 이 서버를 식별하는 정보입니다.',
+    serverGroupHint: 'Simply Sound 앱에서 이 서버를 식별하는 정보입니다.',
     serverName: '서버 이름',
     serverNameHint:
       '앱 내부 및 네트워크에서 서버를 검색할 때 표시되는 이름입니다.',
@@ -3420,7 +3420,7 @@ export default {
     signOutEverywhereTitle: '모든 기기에서 로그아웃하시겠습니까?',
     pairTitle: '스마트폰 연결',
     pairBody:
-      'Downtify 앱에서 “코드 스캔”을 선택하고 이 화면의 카메라를 비추세요.',
+      'Simply Sound 앱에서 “코드 스캔”을 선택하고 이 화면의 카메라를 비추세요.',
     qrLabel: '기기 연결용 QR 코드',
     orTypeCode: '또는 아래 코드를 직접 입력하세요',
     expiresIn: '{time} 후 만료',
@@ -3435,7 +3435,7 @@ export default {
       '현재 브라우저를 포함해 로그인된 모든 웹 브라우저에서 로그아웃하고 연결된 모든 전용 앱과의 연동을 해제합니다.',
     signOutEverywhereBody:
       '연결된 전용 앱을 다시 페어링해야 하며, 모든 브라우저에서 다시 로그인해야 합니다.',
-    androidGroup: 'Android용 Downtify',
+    androidGroup: 'Android용 Simply Sound',
     androidHint:
       '서버 라이브러리를 스마트폰에서 바로 탐색하고 재생할 수 있는 모바일 앱입니다.',
     androidBody:
@@ -3443,7 +3443,7 @@ export default {
     androidUnreleased:
       '아직 정식 버전이 출시되지 않았습니다. 현재 활발히 개발 중이므로 설치 가능한 파일이 아직 없습니다.',
     androidRepo: '저장소 보기',
-    iosGroup: 'iOS용 Downtify',
+    iosGroup: 'iOS용 Simply Sound',
     iosHint:
       '이 서버의 라이브러리를 탐색하고 재생하는 iPhone 및 iPad 앱입니다.',
     iosBody:
@@ -3505,7 +3505,7 @@ export default {
     restore: '복원',
     fromFile: '백업 파일 복원',
     fromFileHint:
-      '이 Downtify나 다른 Downtify의 백업을 불러옵니다(예: 새로 설치한 곳). 이미 있는 감시는 그대로 둡니다.',
+      '이 Simply Sound나 다른 Simply Sound의 백업을 불러옵니다(예: 새로 설치한 곳). 이미 있는 감시는 그대로 둡니다.',
     part_settings: '설정',
     part_watches: '감시',
     part_songs: '라이브러리에 없는 곡 다시 다운로드',
@@ -3538,7 +3538,7 @@ export default {
     channel_webhookHint:
       '아무 주소로나 JSON POST를 보냅니다. Apprise API의 /notify 주소는 그대로 쓸 수 있습니다.',
     channelOn: '이 채널 사용',
-    discordMode: 'Downtify 연결 방식',
+    discordMode: 'Simply Sound 연결 방식',
     discordModeHint:
       '웹훅: 보내기만. 봇: 보내기와 명령 응답. Discord Developer Portal에서 만든 봇을 서버에 초대해야 합니다.',
     modeWebhook: '웹훅 (보내기만)',
@@ -3554,7 +3554,7 @@ export default {
       '봇이 글을 올리고 답하는 곳입니다. Discord에서 개발자 모드를 켜고 채널을 오른쪽 클릭 → 채널 ID 복사.',
     commands: '명령에 답하기',
     commandsHint:
-      '명령은 읽기만 합니다. Discord에서 누구도 Downtify의 작업을 시작, 중지, 변경할 수 없습니다.',
+      '명령은 읽기만 합니다. Discord에서 누구도 Simply Sound의 작업을 시작, 중지, 변경할 수 없습니다.',
     allowedUsers: '허용된 사용자',
     allowedUsersHint:
       '명령을 쓸 수 있는 Discord 사용자 ID를 공백으로 구분해 적습니다. 비워 두면 채널의 모두가 쓸 수 있습니다.',
@@ -3627,7 +3627,7 @@ export default {
   },
   port: {
     label: '포트',
-    hint: 'Downtify가 수신 대기할 네트워크 포트입니다. 서버를 재시작하거나 “저장 후 재시작”을 누르면 즉시 적용됩니다.',
+    hint: 'Simply Sound가 수신 대기할 네트워크 포트입니다. 서버를 재시작하거나 “저장 후 재시작”을 누르면 즉시 적용됩니다.',
     locked:
       '서버의 {source} 환경 설정에 의해 고정되어 있습니다. 이 설정을 제거해야 여기서 포트를 변경할 수 있습니다.',
     save: '저장',
@@ -3637,7 +3637,7 @@ export default {
     saved: '다음 시작 시 사용할 포트로 {port}번이 저장되었습니다',
     invalid: '{min}부터 {max} 사이의 포트 번호를 입력하세요',
     dockerWarning:
-      'Downtify가 Docker 환경에서 실행 중인 경우: 포트 매핑을 동일한 포트(ports: NEW:NEW)로 변경하고 컨테이너를 재생성하거나 network_mode: host 설정을 사용해야 합니다. 그렇지 않으면 서버에 접근할 수 없게 됩니다. 문제가 발생하면 DOWNTIFY_PORT 환경 변수를 설정하여 이전 포트로 복구할 수 있습니다.',
+      'Simply Sound가 Docker 환경에서 실행 중인 경우: 포트 매핑을 동일한 포트(ports: NEW:NEW)로 변경하고 컨테이너를 재생성하거나 network_mode: host 설정을 사용해야 합니다. 그렇지 않으면 서버에 접근할 수 없게 됩니다. 문제가 발생하면 DOWNTIFY_PORT 환경 변수를 설정하여 이전 포트로 복구할 수 있습니다.',
     proxyWarning:
       '리버스 프록시나 별도 포트 매핑 등 다른 주소를 통해 접속하고 있다면, 해당 프록시 설정의 대상 포트도 새 포트로 변경해야 합니다.',
     confirmTitle: '{port}번 포트로 재시작하시겠습니까?',
@@ -3645,10 +3645,10 @@ export default {
       '진행 중인 모든 다운로드가 중단되며, 연결된 모든 웹 페이지와 앱이 새 포트로 다시 접속을 시도합니다.',
     restartingTitle: '{port}번 포트로 재시작 중',
     restartingBody:
-      'Downtify가 다시 온라인 상태가 되기를 기다리는 중… 자동으로 새 주소로 이동합니다.',
+      'Simply Sound가 다시 온라인 상태가 되기를 기다리는 중… 자동으로 새 주소로 이동합니다.',
     unreachable:
-      '새 포트에서 Downtify의 응답이 아직 없습니다. 새 주소로 직접 접속해보거나 서버 로그를 확인하세요.',
-    openNew: 'Downtify가 재시작 중입니다. 새 주소로 열기:',
+      '새 포트에서 Simply Sound의 응답이 아직 없습니다. 새 주소로 직접 접속해보거나 서버 로그를 확인하세요.',
+    openNew: 'Simply Sound가 재시작 중입니다. 새 주소로 열기:',
   },
   account: {
     title: '계정',
@@ -3885,7 +3885,7 @@ export default {
     kicker: '팟캐스트',
     notFound: '더 이상 구독하지 않는 프로그램입니다',
     noEpisodesTitle: '아직 에피소드가 없습니다',
-    noEpisodesBody: 'Downtify가 자체 일정에 맞춰 이 피드를 확인합니다.',
+    noEpisodesBody: 'Simply Sound가 자체 일정에 맞춰 이 피드를 확인합니다.',
     download: '에피소드 다운로드',
     downloadFailed: '에피소드를 다운로드하지 못했습니다',
     played: '재생 완료',
@@ -4047,7 +4047,7 @@ export default {
       none: '손상된 곡이 없습니다.',
       found: '손상된 곡: {count}.',
       unknownNote:
-        '어떤 곡인지 Downtify가 알 수 없어(기록, 태그, "아티스트 - 제목" 이름 없음) 다시 다운로드할 수 없는 곡: {count}.',
+        '어떤 곡인지 Simply Sound가 알 수 없어(기록, 태그, "아티스트 - 제목" 이름 없음) 다시 다운로드할 수 없는 곡: {count}.',
       reasonEmpty: '빈 파일',
       reasonUnreadable: '오디오로 읽을 수 없음',
       reasonDamaged: '손상된 채로 재생됨',
@@ -4076,7 +4076,7 @@ export default {
       error: {
         missing: '파일이 없습니다',
         broken_plays: '이제 재생됩니다',
-        broken_unknown: '어떤 곡인지 Downtify가 알 수 없습니다',
+        broken_unknown: '어떤 곡인지 Simply Sound가 알 수 없습니다',
         broken_download_failed: '어느 소스에도 없었습니다',
       },
     },
@@ -4169,7 +4169,7 @@ export default {
     },
     title: '닥터',
     intro:
-      '새 버전의 Downtify는 그때부터 문제를 고치지만, 예전 버전이 쓴 파일과 재생목록은 그대로 남습니다. 닥터는 그런 잔여 상태를 찾아 안전하다고 증명할 수 있는 것만 고칩니다.',
+      '새 버전의 Simply Sound는 그때부터 문제를 고치지만, 예전 버전이 쓴 파일과 재생목록은 그대로 남습니다. 닥터는 그런 잔여 상태를 찾아 안전하다고 증명할 수 있는 것만 고칩니다.',
     checkup: '상태 점검',
     checkupHint:
       'slskd 잔여 파일, 중복 노래와 재생목록, Navidrome에 보이는 내용을 살펴봅니다. 아무것도 바꾸지 않습니다.',
@@ -4258,7 +4258,7 @@ export default {
       hint: 'Claude나 ChatGPT 같은 AI 어시스턴트가 라이브러리 관리를 함께하게 하세요: Doctor가 찾은 것, 다운로드, 감시, 변환, 업그레이드까지. 원하는 것을 쉬운 말로 말하면 설명하고 할 일을 제안하며, 결정은 직접 내립니다.',
       status: '상태',
       offHint:
-        '꺼짐. 도움이 필요할 때 시작하세요. 2시간 동안 사용하지 않거나 Downtify가 다시 시작되면 저절로 멈춥니다.',
+        '꺼짐. 도움이 필요할 때 시작하세요. 2시간 동안 사용하지 않거나 Simply Sound가 다시 시작되면 저절로 멈춥니다.',
       connected:
         '켜짐 · {client} 연결됨 · {minutes}분 동안 사용하지 않으면 멈춤',
       waitingForAi:
@@ -4294,7 +4294,7 @@ export default {
       firstHint:
         '시작할 때 이것을 붙여 넣고, 원하는 것을 자신의 말로 알려 주세요.',
       firstMessage:
-        'downtify 도구를 사용해서 내 Downtify 라이브러리 관리를 도와줘. get_overview와 get_tasks부터 시작하고(검사가 오래됐으면 다시 실행), Doctor가 찾은 것과 그 밖에 신경 써야 할 것(실패한 다운로드, 변환할 노래, 망가진 노래, 빠진 곡이 있는 앨범)을 쉬운 말로 알려 줘. 한 번에 하나씩 살펴보면서 찾은 것과 추천하는 것을 설명해 줘. 아무것도 적용하지 말고 제안만 해 줘. Downtify에서 검토할게.',
+        'downtify 도구를 사용해서 내 Simply Sound 라이브러리 관리를 도와줘. get_overview와 get_tasks부터 시작하고(검사가 오래됐으면 다시 실행), Doctor가 찾은 것과 그 밖에 신경 써야 할 것(실패한 다운로드, 변환할 노래, 망가진 노래, 빠진 곡이 있는 앨범)을 쉬운 말로 알려 줘. 한 번에 하나씩 살펴보면서 찾은 것과 추천하는 것을 설명해 줘. 아무것도 적용하지 말고 제안만 해 줘. Simply Sound에서 검토할게.',
       canApply: '채팅에서 동의한 변경을 어시스턴트가 직접 하도록 허용',
       canApplyHint:
         '끔: 여기서 직접 적용을 누릅니다. 켬: 채팅에서 동의하면 어시스턴트가 그 변경(다운로드, 변환, 업그레이드, 복구)을 직접 할 수 있습니다. 도우미를 시작할 때마다 다시 꺼집니다.',
@@ -4327,7 +4327,7 @@ export default {
       andMore: '외 {count}개',
       ndRemoved: '삭제됨',
       ndImport:
-        '“Navidrome이 M3U 재생목록을 가져오게 하기”도 켜서 Downtify가 두 번째 사본을 만들지 않게 합니다.',
+        '“Navidrome이 M3U 재생목록을 가져오게 하기”도 켜서 Simply Sound가 두 번째 사본을 만들지 않게 합니다.',
       lockedHint:
         '수리로 이 항목이 바뀌었습니다. 적용하기 전에 검사를 다시 실행하세요.',
       section: {
@@ -4358,7 +4358,7 @@ export default {
       },
       ndKind: {
         import: 'M3U에서 가져옴',
-        downtify: 'Downtify 사본',
+        downtify: 'Simply Sound 사본',
         other: '기타',
       },
     },
@@ -4392,13 +4392,13 @@ export default {
       libraryHint: '저장 공간 페이지가 slskd 노래로 세는 것입니다.',
       leftover: '남은 사본',
       leftoverHint: '위의 slskd 확인이 라이브러리와 비교하는 사본입니다.',
-      unlisted_audio: 'Downtify가 모르는 오디오',
+      unlisted_audio: 'Simply Sound가 모르는 오디오',
       unlisted_audioHint:
         '가져온 적이 없거나 가져오기에 실패한 뒤 남은 파일입니다. 라이브러리에 없고 다른 곳에서도 세지 않습니다.',
       other: '기타 파일',
       otherHint: '커버, 가사 등 노래가 아닌 모든 것.',
       otherKinds: '종류별 기타 파일:',
-      unlisted_audioList: 'Downtify가 모르는 가장 큰 오디오 파일',
+      unlisted_audioList: 'Simply Sound가 모르는 가장 큰 오디오 파일',
       otherList: '가장 큰 기타 파일',
       units:
         '크기는 1GB를 1024³바이트로 셉니다. 일부 파일 탐색기는 1000³으로 세므로 같은 폴더가 더 크게 보일 수 있습니다.',
@@ -4447,11 +4447,11 @@ export default {
     navidromeFixBody:
       '“삭제 예정” 표시된 재생목록을 지우고({count}) Navidrome이 다시 검색합니다.',
     navidromeFixImport:
-      'Downtify는 Navidrome이 가져오는 재생목록의 자체 사본도 더 이상 만들지 않습니다.',
+      'Simply Sound는 Navidrome이 가져오는 재생목록의 자체 사본도 더 이상 만들지 않습니다.',
     navidromeSuggestImport:
-      'Navidrome이 Downtify의 M3U 파일을 커버와 함께 가져오고, Downtify도 같은 재생목록을 API로 만들어서 각각 두 번씩 보입니다.',
+      'Navidrome이 Simply Sound의 M3U 파일을 커버와 함께 가져오고, Simply Sound도 같은 재생목록을 API로 만들어서 각각 두 번씩 보입니다.',
     reason: {
-      m3u_and_api: '가져온 M3U와 Downtify 사본',
+      m3u_and_api: '가져온 M3U와 Simply Sound 사본',
       imports: '두 번 가져옴',
       api: '두 번 생성됨',
       name: '같은 이름',
@@ -4459,7 +4459,7 @@ export default {
     },
     kind: {
       import: 'M3U에서 가져옴',
-      downtify: 'Downtify가 만듦',
+      downtify: 'Simply Sound가 만듦',
       other: '기타',
     },
     willRemove: '삭제 예정',
@@ -4565,7 +4565,7 @@ export default {
       dedupe_remove:
         '다른 사본을 제거하지 못해 모두 남겨 두었습니다. 해당 플레이리스트, 좋아요, 모니터링은 이미 남긴 사본을 사용합니다.',
       doctor_not_ready:
-        'Downtify가 아직 시작 중입니다. 잠시 후 다시 시도하세요.',
+        'Simply Sound가 아직 시작 중입니다. 잠시 후 다시 시도하세요.',
       navidrome_off: 'Navidrome이 설정되지 않았습니다.',
     },
   },
@@ -4720,15 +4720,15 @@ export default {
     adminOnly: '관리자만 볼 수 있습니다',
     trueQualityTitle: 'YouTube가 실제로 주는 음질',
     trueQuality:
-      'YouTube와 YouTube Music의 음질은 약 128–160 kbps입니다. Downtify는 선택한 형식(예: MP3 320)으로 저장하지만, 표시가 원본에 없던 음질을 되살릴 수는 없습니다. 진짜 320 kbps 사본은 Soulseek에서 받습니다.',
+      'YouTube와 YouTube Music의 음질은 약 128–160 kbps입니다. Simply Sound는 선택한 형식(예: MP3 320)으로 저장하지만, 표시가 원본에 없던 음질을 되살릴 수는 없습니다. 진짜 320 kbps 사본은 Soulseek에서 받습니다.',
     howItWorks:
-      'Downtify는 YouTube에서 받은 곡을 찾고, 출처를 모르는 오래된 곡은 소리를 검사합니다. 각 곡마다 Soulseek(slskd)에서 찾아봅니다. 사본이 모든 검사를 통과하면 알아서 곡을 교체하고, 이전 파일은 음악 휴지통으로 가므로 복원할 수 있습니다. Soulseek에 확실한 사본이 없으면 곡은 YouTube 사본으로 그대로 둡니다. 한 번에 한 곡씩 처리하고, 직접 받는 다운로드가 끝날 때까지 기다리며, slskd에 부담을 주지 않도록 곡 사이에 쉬어 갑니다.',
+      'Simply Sound는 YouTube에서 받은 곡을 찾고, 출처를 모르는 오래된 곡은 소리를 검사합니다. 각 곡마다 Soulseek(slskd)에서 찾아봅니다. 사본이 모든 검사를 통과하면 알아서 곡을 교체하고, 이전 파일은 음악 휴지통으로 가므로 복원할 수 있습니다. Soulseek에 확실한 사본이 없으면 곡은 YouTube 사본으로 그대로 둡니다. 한 번에 한 곡씩 처리하고, 직접 받는 다운로드가 끝날 때까지 기다리며, slskd에 부담을 주지 않도록 곡 사이에 쉬어 갑니다.',
     slskdOff:
       'Soulseek(slskd)이 설정되지 않아 아무것도 업그레이드할 수 없습니다. 설정 → 음원 출처에서 켜세요.',
     trashOff:
       '이 서버에서 음악 휴지통이 꺼져 있습니다. 모든 교체를 되돌릴 수 있도록 업그레이드에는 휴지통이 필요합니다.',
     analysisOff:
-      '이 서버는 파일의 소리를 검사할 수 없으므로(ffmpeg 없음), Downtify가 YouTube에서 받은 것으로 아는 곡만 업그레이드합니다.',
+      '이 서버는 파일의 소리를 검사할 수 없으므로(ffmpeg 없음), Simply Sound가 YouTube에서 받은 것으로 아는 곡만 업그레이드합니다.',
     start: '시작',
     stop: '중지',
     stopping:
@@ -4755,10 +4755,10 @@ export default {
     },
     empty: '아직 찾은 곡이 없습니다',
     emptyHint:
-      '시작을 누르세요. Downtify가 먼저 라이브러리를 살펴본 뒤 업그레이드를 시작합니다.',
+      '시작을 누르세요. Simply Sound가 먼저 라이브러리를 살펴본 뒤 업그레이드를 시작합니다.',
     stopped: {
       unreachable:
-        '멈춤: Downtify가 slskd에 연결하지 못했습니다. 실행 중인지 확인한 뒤 시작을 누르세요.',
+        '멈춤: Simply Sound가 slskd에 연결하지 못했습니다. 실행 중인지 확인한 뒤 시작을 누르세요.',
       offline:
         '멈춤: slskd가 Soulseek 네트워크에 연결되어 있지 않습니다. 스스로 다시 연결하니 나중에 다시 시작을 누르세요.',
       not_configured:
@@ -4876,9 +4876,9 @@ export default {
       before: '특정 날짜 이전에 시도한 곡',
       different: '지금과 다른 설정으로 시도한 곡',
       unknown: {
-        one: '{count}곡은 Downtify가 설정을 저장하기 전에 시도했으므로 이 선택에 포함되지 않습니다.',
+        one: '{count}곡은 Simply Sound가 설정을 저장하기 전에 시도했으므로 이 선택에 포함되지 않습니다.',
         other:
-          '{count}곡은 Downtify가 설정을 저장하기 전에 시도했으므로 이 선택에 포함되지 않습니다.',
+          '{count}곡은 Simply Sound가 설정을 저장하기 전에 시도했으므로 이 선택에 포함되지 않습니다.',
       },
       whatCounts:
         '여기서 반영되는 것: 피할 형식과 길이 허용 오차. 이 작업은 slskd 최소 비트레이트와 관계없이 항상 256 kbps 이상이 필요합니다.',
@@ -4893,7 +4893,7 @@ export default {
       trash_off: '이 서버에서 음악 휴지통이 꺼져 있습니다.',
       library_only:
         '라이브러리 전용 모드가 켜져 있어 아무것도 다운로드할 수 없습니다.',
-      not_ready: 'Downtify가 아직 시작하는 중입니다. 잠시 후 다시 시도하세요.',
+      not_ready: 'Simply Sound가 아직 시작하는 중입니다. 잠시 후 다시 시도하세요.',
       bad_date: '먼저 날짜를 선택하세요.',
       nothing_to_recheck:
         '이 선택에 맞는 곡이 없어 아무것도 시작하지 않았습니다.',

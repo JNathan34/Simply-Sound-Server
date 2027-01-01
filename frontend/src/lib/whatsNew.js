@@ -8,7 +8,9 @@ export const SEEN_KEY = 'downtify-whats-new-seen'
 // existed: the version this browser last loaded the app with.
 export const LAST_VERSION_KEY = 'version'
 
-export const REPO_URL = 'https://github.com/henriquesebastiao/downtify'
+export const REPO_URL = 'https://github.com/JNathan34/Simply-Sound-Server'
+// Historical release notes live with the original version tags.
+const HISTORY_URL = 'https://github.com/henriquesebastiao/downtify'
 
 const VERSION_RE = /(\d+)\.(\d+)\.(\d+)/
 
@@ -36,7 +38,7 @@ export function isRelease(version) {
 }
 
 export function releaseUrl(version) {
-  return `${REPO_URL}/releases/tag/${version}`
+  return `${HISTORY_URL}/releases/tag/${version}`
 }
 
 function read(storage, key) {

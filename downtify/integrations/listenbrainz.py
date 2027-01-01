@@ -57,7 +57,7 @@ MAX_TOKEN_LENGTH = 200
 #: Longest text ListenBrainz is sent (it refuses huge fields).
 MAX_TEXT = 500
 #: The client name ListenBrainz shows next to each listen.
-CLIENT_NAME = 'Downtify'
+CLIENT_NAME = 'Simply Sound'
 
 _TOKEN_RE = re.compile(r'^[A-Za-z0-9_.:-]+$')
 

@@ -325,7 +325,7 @@ def _sign_in(request: Request, params: Params) -> Principal:
         raise SubsonicError(
             protocol.WRONG_CREDENTIALS,
             'Wrong username or password. Use a Subsonic app password from '
-            'Settings > Apps in Downtify, not your account password.',
+            'Settings > Apps in Simply Sound, not your account password.',
         )
     _limiter.reset(ip)
     return _principal(found)
@@ -1710,7 +1710,7 @@ async def get_users(call: Call) -> dict[str, Any]:
 async def not_here(call: Call) -> dict[str, Any]:
     raise SubsonicError(
         protocol.NOT_AUTHORIZED,
-        'Manage accounts and passwords in the Downtify web app',
+        'Manage accounts and passwords in the Simply Sound web app',
     )
 
 

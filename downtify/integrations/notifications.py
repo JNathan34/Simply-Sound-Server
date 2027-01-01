@@ -528,7 +528,7 @@ def discord_embed(msg: Message) -> dict[str, Any]:
     embed: dict[str, Any] = {
         'title': msg.title[:256],
         'color': _DISCORD_COLOURS.get(msg.level, _DISCORD_COLOURS['info']),
-        'footer': {'text': 'Downtify'},
+        'footer': {'text': 'Simply Sound'},
         'timestamp': datetime.now(timezone.utc).isoformat(),
     }
     if msg.text:
@@ -605,7 +605,7 @@ class DiscordWebhook(Channel):
             'POST',
             self.cfg['webhook_url'],
             params={'wait': 'true'},
-            json={'username': 'Downtify', 'embeds': [discord_embed(msg)]},
+            json={'username': 'Simply Sound', 'embeds': [discord_embed(msg)]},
         )
         return str(response.json().get('id') or '') or None
 
@@ -1071,7 +1071,7 @@ class Dispatcher:
         if not configured(name, ch):
             raise SendError('Fill in the channel first')
         msg = Message(
-            title='Downtify test notification',
+            title='Simply Sound test notification',
             text='If you can read this, the channel works.',
             level='success',
             event='test',

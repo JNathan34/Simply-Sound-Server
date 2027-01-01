@@ -54,6 +54,11 @@ const placeholders = (text) =>
   [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
 
 describe('i18n locale key consistency', () => {
+  it.each(catalogs)('uses Simply Sound in $code settings', ({ messages }) => {
+    expect(messages.settings.sourceHint).toContain('Simply Sound')
+    expect(JSON.stringify(messages)).not.toContain('Downtify')
+  })
+
   it('has a file for every listed language, and lists every file', () => {
     expect(catalogs.every(({ messages }) => messages)).toBe(true)
     expect(Object.keys(files).length).toBe(AVAILABLE_LOCALES.length)

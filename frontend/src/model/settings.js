@@ -125,7 +125,7 @@ const settings = ref({
     scan_when_idle: false,
     scan_wait_seconds: 120,
     scan_poll_seconds: 30,
-    client_name: 'Downtify',
+    client_name: 'Simply Sound',
     api_version: '1.16.1',
   },
   navidrome_ratings: {

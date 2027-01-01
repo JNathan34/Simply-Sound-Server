@@ -272,15 +272,15 @@ def _ytdlp_updater() -> YtdlpUpdater:
             running_ytdlp_version()
         )
         if state['enabled']:
-            return 'Downtify is trying to repair it now. '
+            return 'Simply Sound is trying to repair it now. '
         if newer:
             return (
-                f'Downtify is trying to repair it now. yt-dlp {latest} is '
+                f'Simply Sound is trying to repair it now. yt-dlp {latest} is '
                 'out: turn on "Update yt-dlp by itself" in Settings > '
                 'Sources so the repair can use it. '
             )
         return (
-            'Downtify is trying to repair it now. Turn on "Update yt-dlp '
+            'Simply Sound is trying to repair it now. Turn on "Update yt-dlp '
             'by itself" in Settings > Sources so the repair can also try '
             'newer yt-dlp builds. '
         )
@@ -882,7 +882,7 @@ def build_app() -> FastAPI:
 
     app = FastAPI(
         lifespan=lifespan,
-        title='Downtify',
+        title='Simply Sound',
         description=(
             'Download your Spotify playlists and songs along with album '
             'art and metadata in a self-hosted way via Docker.'

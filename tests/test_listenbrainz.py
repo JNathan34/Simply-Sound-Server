@@ -83,7 +83,7 @@ def _sent_titles(sender: FakeSender) -> list[str]:
 # What a listen looks like
 
 
-def test_a_listen_has_the_song_its_time_and_downtify():
+def test_a_listen_has_the_song_its_time_and_simply_sound():
     listen = listen_from(_play(), WHEN, '3.16.0')
 
     assert listen == {
@@ -93,8 +93,8 @@ def test_a_listen_has_the_song_its_time_and_downtify():
             'track_name': 'Teardrop',
             'release_name': 'Mezzanine',
             'additional_info': {
-                'media_player': 'Downtify',
-                'submission_client': 'Downtify',
+                'media_player': 'Simply Sound',
+                'submission_client': 'Simply Sound',
                 'submission_client_version': '3.16.0',
                 'duration_ms': 330_000,
             },

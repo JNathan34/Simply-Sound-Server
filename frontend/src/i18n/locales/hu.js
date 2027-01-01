@@ -1,14 +1,14 @@
 export default {
   radioSettings: {
     title: 'Rádió',
-    description: 'Csatlakoztassa a Downtifyt egy SUB/WAVE állomáshoz.',
+    description: 'Csatlakoztassa a Simply Soundt egy SUB/WAVE állomáshoz.',
     connection: 'SUB/WAVE API-cím',
     noEndpoint:
-      'Állítsa be a DOWNTIFY_SUBWAVE_URL értékét a Downtify szerveren.',
+      'Állítsa be a DOWNTIFY_SUBWAVE_URL értékét a Simply Sound szerveren.',
     check: 'Kapcsolat ellenőrzése',
     enable: 'Rádió engedélyezése',
     enableHint:
-      'A Downtifyban lehetővé teszi a hallgatást és a műsorválasztást.',
+      'A Simply Soundban lehetővé teszi a hallgatást és a műsorválasztást.',
     transition: 'Átmenet típusa',
     transitionHint: 'Lejátszás előtt lép életbe, ha nincs hallgató.',
     station: 'Állomásbeállítások',
@@ -277,7 +277,7 @@ export default {
     search: 'Keresés: „{query}”',
     website: 'Hivatalos weboldal',
     failed: 'Nem sikerült lekérdezni a boltokat.',
-    note: 'A Bandcamp minden eladás nagy részét az előadónak adja. Ezek egyszerű linkek: a Downtify nem árul semmit, és nem keres rajtuk.',
+    note: 'A Bandcamp minden eladás nagy részét az előadónak adja. Ezek egyszerű linkek: a Simply Sound nem árul semmit, és nem keres rajtuk.',
   },
   playlistSearch: {
     placeholder: 'Keresés ebben a listában',
@@ -292,13 +292,13 @@ export default {
     noMatchHint: 'Próbálj más szavakat vagy másik szűrőt.',
   },
   whatsNew: {
-    title: 'A Downtify {version} újdonságai',
-    intro: 'A Downtify frissült erre: {version}. Ez változott:',
+    title: 'A Simply Sound {version} újdonságai',
+    intro: 'A Simply Sound frissült erre: {version}. Ez változott:',
     noHighlights:
-      'A Downtify frissült erre: {version}. A változások teljes listája a GitHubon található.',
+      'A Simply Sound frissült erre: {version}. A változások teljes listája a GitHubon található.',
     changelog: 'Teljes változásnapló',
     gotIt: 'Értem',
-    star: 'Tetszik a Downtify? Adj neki egy csillagot a GitHubon',
+    star: 'Tetszik a Simply Sound? Adj neki egy csillagot a GitHubon',
     reopen: 'Újdonságok',
     reopenHint:
       'A verzió legfontosabb újdonságai és egy hivatkozás a teljes változásnaplóra.',
@@ -387,12 +387,12 @@ export default {
     unreadable: 'A memóriahasználat itt nem olvasható.',
     sourceContainer: 'A konténer memóriájából olvasva.',
     sourceProcess:
-      'A Downtify saját memóriájából olvasva. Konténerhatár nem található.',
+      'A Simply Sound saját memóriájából olvasva. Konténerhatár nem található.',
     measured:
       'Mért: {gb} GB, a legnagyobb látott használat alapján ({highest}).',
     usageTitle: 'Memória feladatonként',
     usageEmpty:
-      'Még nincs mérés. A Downtify feljegyzi a memóriáját tétlenül, letöltés közben és minden feladat alatt, és itt mutatja.',
+      'Még nincs mérés. A Simply Sound feljegyzi a memóriáját tétlenül, letöltés közben és minden feladat alatt, és itt mutatja.',
     usageTask: 'Feladat',
     usageAverage: 'Átlag',
     usagePeak: 'Szokásos csúcs',
@@ -401,7 +401,7 @@ export default {
     usageNow: 'fut, legfeljebb {now}',
     usageExtra: '+{gb} a tétlenhez képest',
     usageHint:
-      'A Downtify teljes memóriája az egyes feladatok alatt, az általa indított programokkal együtt, az utolsó 20 futásban. Adj a Downtifynak legalább a legnagyobbat, tartalékkal.',
+      'A Simply Sound teljes memóriája az egyes feladatok alatt, az általa indított programokkal együtt, az utolsó 20 futásban. Adj a Simply Soundnak legalább a legnagyobbat, tartalékkal.',
     usage_idle: 'Tétlen (semmi sem fut)',
     usage_downloads: 'Letöltés',
     usage_downloads_full: 'Minden letöltési hely foglalt',
@@ -411,13 +411,13 @@ export default {
     modeAuto: 'Automatikus',
     modeManual: 'Kézi beállítás',
     budgetLabel: 'Memóriakeret GB-ban',
-    autoHint: 'A Downtify a konténer határából választ keretet.',
+    autoHint: 'A Simply Sound a konténer határából választ keretet.',
     save: 'Mentés',
     saved: 'Memóriakeret mentve',
     saveFailed: 'A memóriakeretet nem sikerült menteni',
     recommended: 'Ajánlott konténerhatár: {gb} GB',
     why: 'Miért?',
-    part_base: 'Kb. {gb} GB maga a Downtify',
+    part_base: 'Kb. {gb} GB maga a Simply Sound',
     part_library: 'Kb. {gb} GB a könyvtár mérete miatt',
     part_downloads: 'Kb. {gb} GB az egyidejű letöltésekhez',
     part_headroom: 'Kb. {gb} GB tartalék egy nagy feladathoz',
@@ -429,7 +429,7 @@ export default {
     removeFailed: 'Nem sikerült eltávolítani',
     interruptedTitle: 'Újraindítás miatt leállt',
     interruptedHint:
-      'Ezek futottak vagy várakoztak, amikor a Downtify újraindult.',
+      'Ezek futottak vagy várakoztak, amikor a Simply Sound újraindult.',
     startAgain: 'Indítás újra',
     startTitle: 'Feladat indítása',
     ratingsHint:
@@ -605,7 +605,7 @@ export default {
       'Keress a YouTube Musicban, vagy illessz be egy Spotify vagy YouTube Music linket egy dalhoz, albumhoz vagy listához.',
     step2Title: 'Töltsd le',
     step2Body:
-      'A Downtify letölti a hangot, és minden fájlt ellát címmel, előadóval, albummal, borítóval és dalszöveggel.',
+      'A Simply Sound letölti a hangot, és minden fájlt ellát címmel, előadóval, albummal, borítóval és dalszöveggel.',
     step3Title: 'Hallgasd bárhol',
     step3Body:
       'Játszd le itt, tartsd szinkronban a listákat a Figyelővel, vagy irányítsd a Jellyfint, Plexet vagy Navidrome-ot a könyvtáradra.',
@@ -645,7 +645,7 @@ export default {
       'A(z) „{title}” dalnak már van videoklipje: ez a helyére kerül.',
     videoDownloadSong: 'Dal + videó letöltése',
     videoDownloadSongHint:
-      'Ez a dal még nincs a könyvtáradban: a Downtify letölti, majd mellé menti ezt a videót.',
+      'Ez a dal még nincs a könyvtáradban: a Simply Sound letölti, majd mellé menti ezt a videót.',
     videoSaved: 'Videó mentve',
     videoSavedHint: 'Ez a(z) „{title}” mellé mentett videoklip.',
     videoTaken: 'Már van videója',
@@ -661,7 +661,7 @@ export default {
     typeSingle: 'Kislemez',
     typeEp: 'EP',
     unsupportedLink:
-      'A Downtify nem tudja letölteni ezt a linket. Illessz be Spotify számot, albumot vagy listát, YouTube Music linket vagy SoundCloud számot.',
+      'A Simply Sound nem tudja letölteni ezt a linket. Illessz be Spotify számot, albumot vagy listát, YouTube Music linket vagy SoundCloud számot.',
     tipSearchTitle: 'Keresés név szerint',
     tipSearchBody:
       'Írj be előadót, albumot vagy dalt — a találatok a YouTube Musicból jönnek.',
@@ -904,7 +904,7 @@ export default {
     memoryCarefulBody:
       'A memória telik, ezért egyszerre kevesebb letöltés fut, és a figyeléseket egyenként ellenőrzi. Magától visszaáll, amint a memória csökken.',
     pausedKept:
-      'A várakozó dalok a sorban maradnak, akkor is, ha a Downtify újraindul vagy frissül.',
+      'A várakozó dalok a sorban maradnak, akkor is, ha a Simply Sound újraindul vagy frissül.',
     focusTitle: 'A Fókusz mód be van kapcsolva',
     focusBody:
       'A letöltések és a figyelések ellenőrzése addig várnak, amíg a karbantartási sor ki nem ürül. Semmi sem vész el.',
@@ -1025,7 +1025,7 @@ export default {
     noMatchesHint: 'Próbálj másik szűrőt.',
     clearFilters: 'Szűrők törlése',
     loadFailed: 'Nem sikerült betölteni a könyvtárat',
-    loadFailedHint: 'Ellenőrizd, hogy fut-e a Downtify, majd próbáld újra.',
+    loadFailedHint: 'Ellenőrizd, hogy fut-e a Simply Sound, majd próbáld újra.',
     maybeDeleted: 'Lehet, hogy törölték vagy átnevezték.',
     backToLibrary: 'Vissza a könyvtárhoz',
     selectAll: 'Összes kijelölése',
@@ -1068,7 +1068,7 @@ export default {
     replaceAudio: 'Use verified Deemix recordings',
     replaceAudioHint:
       'Match the exact artist, title and album. Keep music in the Deemix folder. Ambiguous matches leave originals untouched. This scan replaces audio instead of retagging it.',
-    deleteOriginals: 'Remove old Downtify audio after import',
+    deleteOriginals: 'Remove old Simply Sound audio after import',
     deleteOriginalsHint:
       'Only remove each verified original after playlists, likes and playback references are updated. External files and sidecars are never removed.',
     replacementProgress:
@@ -1080,7 +1080,7 @@ export default {
     subtitle:
       'Javítsd fel a már letöltött zenéket, ahelyett hogy újra letöltenéd őket.',
     intro:
-      'A Downtify végigmegy a könyvtár minden számán, és megjavítja azokat, amiket egy régebbi verzió hátrahagyott: kis borítók, hiányzó dalszövegek, hiányos címkék.',
+      'A Simply Sound végigmegy a könyvtár minden számán, és megjavítja azokat, amiket egy régebbi verzió hátrahagyott: kis borítók, hiányzó dalszövegek, hiányos címkék.',
     audioNote:
       'A hangfájlokat soha nem cseréli le: csak a borító, a dalszöveg és a címkék frissülnek. A rossz forrásból letöltött szám úgy marad — töröld, és töltsd le újra.',
     safeNote:
@@ -1112,7 +1112,7 @@ export default {
       'Megkeresi a dalszöveget azokhoz a számokhoz, amelyeknek nincs, a szolgáltatólistád alapján, és beágyazza, amit talál.',
     metadata: 'Címkék frissítése',
     metadataHint:
-      'Kitölti az albumot, az albumelőadót, a megjelenés dátumát és a sorszámot a Spotifyról. Csak azoknál a számoknál, amelyek Spotify-felvételét a Downtify még ismeri.',
+      'Kitölti az albumot, az albumelőadót, a megjelenés dátumát és a sorszámot a Spotifyról. Csak azoknál a számoknál, amelyek Spotify-felvételét a Simply Sound még ismeri.',
     tracksAffected: { one: '{count} szám', other: '{count} szám' },
     options: 'Beállítások',
     artworkMin: 'Borítók feljavítása ez alatt',
@@ -1125,7 +1125,7 @@ export default {
     preferYoutube: 'A YouTube Music előnyben',
     recheck: 'Egy szám ne kerüljön újra sorra',
     recheckHint:
-      'A nemrég ellenőrzött szám kimarad a következő átvizsgálásból. Egy újabb Downtify mindig mindent újra megnéz.',
+      'A nemrég ellenőrzött szám kimarad a következő átvizsgálásból. Egy újabb Simply Sound mindig mindent újra megnéz.',
     recheckDays: { one: '{count} napig', other: '{count} napig' },
     recheckNever: 'Mindig minden számot ellenőrizzen',
     start: 'Indítás',
@@ -1151,7 +1151,7 @@ export default {
       'Hozzáadja a felvétel ISRC-kódját a kód nélküli fájlokhoz, csak ha a Deezer kétséget kizáróan megerősíti.',
     isrcQuickTitle: 'ISRC-k régebbi dalokhoz',
     isrcQuickHint:
-      'A dalok, amelyeket azelőtt töltöttél le, hogy a Downtify ISRC-t írt volna, nem tartalmaznak ilyet. Az ISRC a felvétel saját kódja: ezzel ismeri fel a Downtify a duplikátumokat, a zenei kuka pedig a fájlt. Csak a Deezer által kétséget kizáróan megerősített kódok kerülnek be (azonos előadó és cím, legfeljebb 3 másodperc hosszeltérés); minden más fájl pontosan úgy marad, ahogy van. Előbb keresd ki őket, hogy lásd a listát.',
+      'A dalok, amelyeket azelőtt töltöttél le, hogy a Simply Sound ISRC-t írt volna, nem tartalmaznak ilyet. Az ISRC a felvétel saját kódja: ezzel ismeri fel a Simply Sound a duplikátumokat, a zenei kuka pedig a fájlt. Csak a Deezer által kétséget kizáróan megerősített kódok kerülnek be (azonos előadó és cím, legfeljebb 3 másodperc hosszeltérés); minden más fájl pontosan úgy marad, ahogy van. Előbb keresd ki őket, hogy lásd a listát.',
     isrcLookupButton: 'ISRC-k kikeresése (semmit sem ír)',
     isrcAddButton: 'ISRC-k hozzáadása',
     acoustid: 'ISRC-k hozzáadása hang alapján',
@@ -1256,7 +1256,7 @@ export default {
     loadFailed: 'Nem sikerült betölteni a statisztikádat.',
     startsNowTitle: 'A hallgatási statisztikád most kezdődik',
     startsNowBody:
-      'A Downtify eddig nem jegyezte meg, mely dalokat játszottad le, ezért a lejátszások mostantól számítanak: egy dal akkor számít, ha a fele (vagy négy perc) lejátszódott. A letöltéseid a kezdetektől számítanak.',
+      'A Simply Sound eddig nem jegyezte meg, mely dalokat játszottad le, ezért a lejátszások mostantól számítanak: egy dal akkor számít, ha a fele (vagy négy perc) lejátszódott. A letöltéseid a kezdetektől számítanak.',
     tilePlays: 'Lejátszások',
     tileTime: 'Hallgatási idő',
     tileSongs: 'Dalok',
@@ -1310,7 +1310,7 @@ export default {
     loadFailed: 'Nem sikerült betölteni a zenei évedet.',
     since: 'Kezdete: {date}',
     sinceBody:
-      'A Downtify {date} óta számolja a lejátszott dalaidat, így az éved itt kezdődik.',
+      'A Simply Sound {date} óta számolja a lejátszott dalaidat, így az éved itt kezdődik.',
     emptyTitle: 'Nincs lejátszás ({year})',
     emptyBody: 'Egy dal akkor számít, ha a fele (vagy négy perc) lejátszódott.',
     minutesListened: 'Meghallgatott percek',
@@ -1387,7 +1387,7 @@ export default {
     estimatedNote:
       '{date} előtt a méret a könyvtárban még meglévő dalok dátumából becsült, így az azóta törölt dalok kimaradnak belőle.',
     allEstimatedNote:
-      'A Downtify mostantól óránként feljegyzi a könyvtár méretét. A korábbi napok a könyvtárban még meglévő dalok dátumából becsültek.',
+      'A Simply Sound mostantól óránként feljegyzi a könyvtár méretét. A korábbi napok a könyvtárban még meglévő dalok dátumából becsültek.',
     addedPerDay: 'Naponta hozzáadva',
     addedPerWeek: 'Hetente hozzáadva',
     sourcesTitle: 'Forrás szerint',
@@ -1426,11 +1426,11 @@ export default {
     downloadedBySource: 'Letöltve forrás szerint · {size}',
     noDownloads: 'Ebben az időszakban semmi sem lett letöltve.',
     logEmptyNote:
-      'Még nincs számolt letöltés: a Downtify ettől a verziótól számolja őket.',
+      'Még nincs számolt letöltés: a Simply Sound ettől a verziótól számolja őket.',
     logSinceNote: 'A letöltések számolása {date} óta tart.',
     cleanupTitle: 'Takarítható',
     cleanupHint:
-      'Tárhely, amelyről a Downtify felismeri, hogy felesleges vagy ottmaradt. Innen semmi sem törlődik.',
+      'Tárhely, amelyről a Simply Sound felismeri, hogy felesleges vagy ottmaradt. Innen semmi sem törlődik.',
     duplicatesTitle: 'Ismétlődő dalok',
     duplicatesHint:
       '{exact} kétszer tárolva ugyanazzal a fájllal, {likely} valószínűleg ugyanaz a dal egy másik forrásból. A méret azt mutatja, mennyi szabadulna fel, ha csak a legnagyobb példány maradna.',
@@ -1440,7 +1440,7 @@ export default {
     },
     workingTitle: 'slskd munkapéldányok',
     workingHint:
-      'Soulseek-átvitelek, amelyek az slskd mappában maradtak, miután a Downtify a könyvtárba másolta őket.',
+      'Soulseek-átvitelek, amelyek az slskd mappában maradtak, miután a Simply Sound a könyvtárba másolta őket.',
     workingInPlace:
       'Az slskd fájlok a helyükön maradnak, így az slskd mappa a könyvtár része.',
     leftoversTitle: 'Ottmaradt ideiglenes fájlok',
@@ -1450,7 +1450,7 @@ export default {
       'Dalszövegfájlok és albumborítók, amelyek dalai már nincsenek meg.',
     foldersTitle: 'Mappák',
     foldersHint:
-      'Minden, ami a Downtify által írt mappákban van, típus szerint.',
+      'Minden, ami a Simply Sound által írt mappákban van, típus szerint.',
     rescan: 'Újbóli átvizsgálás',
     scanFailed: 'Nem sikerült átvizsgálni a mappákat.',
     scanning: 'Mappák átvizsgálása…',
@@ -1546,7 +1546,7 @@ export default {
       one: '{count} szám letöltése',
       other: '{count} szám letöltése',
     },
-    notFound: 'A Downtify nem találta ezt az albumot',
+    notFound: 'A Simply Sound nem találta ezt az albumot',
     notFoundBody:
       'Sem a Deezer, sem a YouTube Music nem ismeri {artist} {album} című albumát. A számait azért megkeresheted a YouTube Musicban.',
     failed: 'Nem sikerült megkeresni ezt az albumot',
@@ -1625,7 +1625,7 @@ export default {
       unavailable: 'A diagnosztika nem érhető el ehhez a lejátszási listához.',
       items: {
         spotify_tracks: 'Spotify-számok',
-        downloaded: 'Downtify által letöltve',
+        downloaded: 'Simply Sound által letöltve',
         physical_files: 'Megtalált fájlok',
         track_index: 'TrackIndex-hozzárendelések',
         monitor_history: 'Monitor-előzmények',
@@ -1814,7 +1814,7 @@ export default {
       'Koppints egy eszközre, hogy csak ott szóljon. A hangszóró hozzáadja vagy eltávolítja.',
     ownPlayback: 'Önállóan játszanak',
     alone:
-      'Nyisd meg a Downtifyt egy másik eszközön a szinkronizált lejátszáshoz.',
+      'Nyisd meg a Simply Soundt egy másik eszközön a szinkronizált lejátszáshoz.',
   },
   player: {
     unlockLayout: 'Lejátszó elrendezésének feloldása',
@@ -1835,8 +1835,8 @@ export default {
     karaoke: 'Karaoke',
     karaokeWindow: 'Megnyitás új ablakban',
     karaokeWindowBlocked:
-      'A böngésző letiltotta az új ablakot. Engedélyezd a felugró ablakokat a Downtify számára, majd próbáld újra.',
-    karaokeWaiting: 'Várakozás egy dalra a Downtify fő ablakából',
+      'A böngésző letiltotta az új ablakot. Engedélyezd a felugró ablakokat a Simply Sound számára, majd próbáld újra.',
+    karaokeWaiting: 'Várakozás egy dalra a Simply Sound fő ablakából',
     fullscreen: 'Teljes képernyő',
     details: 'Részletek',
     playing: 'Lejátszás',
@@ -2029,7 +2029,7 @@ export default {
     watched: 'Figyelve',
     personalMixTitle: 'Egyetlen hallgatónak készült Spotify-mix',
     personalMixBody:
-      'A Daily Mixek, a Heti felfedezések, a Friss Radar és a Spotify többi „neked készült” lejátszási listája csak neked mutatja a dalaidat, bejelentkezve. A Downtify fiók nélkül olvassa a Spotifyt, így azt a változatot kapja, amelyet a Spotify a be nem jelentkezett felhasználóknak mutat, gyakran teljesen más dalokkal. Ha a saját változatodat szeretnéd megtartani, másold a dalokat egy saját lejátszási listába a Spotifyon, és azt használd.',
+      'A Daily Mixek, a Heti felfedezések, a Friss Radar és a Spotify többi „neked készült” lejátszási listája csak neked mutatja a dalaidat, bejelentkezve. A Simply Sound fiók nélkül olvassa a Spotifyt, így azt a változatot kapja, amelyet a Spotify a be nem jelentkezett felhasználóknak mutat, gyakran teljesen más dalokkal. Ha a saját változatodat szeretnéd megtartani, másold a dalokat egy saját lejátszási listába a Spotifyon, és azt használd.',
     personalMixWatch: 'Figyelés mégis',
     personalMixBadge: 'Személyes mix',
     companionQueued:
@@ -2051,7 +2051,7 @@ export default {
       'Nézd meg a fotót, és ha bizonytalan vagy, nyisd meg a profilt, aztán kövesd a megfelelőt.',
     userLinkTitle: 'Ez egy Spotify felhasználói link, nem előadói',
     userLinkBody:
-      'Az open.spotify.com/user/… egy hallgató fiókja: valaki által készített lejátszási listák, nem egy előadó zenéje. A Downtify nem tudja figyelni. Az előadó kiadásai az előadói oldalán vannak (open.spotify.com/artist/…), ami minden Spotify-on zenét kiadó előadónak van.',
+      'Az open.spotify.com/user/… egy hallgató fiókja: valaki által készített lejátszási listák, nem egy előadó zenéje. A Simply Sound nem tudja figyelni. Az előadó kiadásai az előadói oldalán vannak (open.spotify.com/artist/…), ami minden Spotify-on zenét kiadó előadónak van.',
     userLinkYours: 'A linked',
     userLinkArtist: 'Előadói link',
     userLinkHint:
@@ -2193,17 +2193,17 @@ export default {
   reconcile: {
     heldTitle: '{count} letöltött dal hiányzik a könyvtár mappáiból',
     heldBody:
-      'Ez nagy része annak a(z) {checked} dalnak, amelyet a figyelések letöltöttek, ezért a Downtify nem felejtette el őket: lehet, hogy egy zenei mappa nincs csatolva vagy nem érhető el. Semmi sem töltődik le újra, amíg nem döntesz. Ha a mappa visszatér, ez a következő óránkénti ellenőrzéskor eltűnik.',
+      'Ez nagy része annak a(z) {checked} dalnak, amelyet a figyelések letöltöttek, ezért a Simply Sound nem felejtette el őket: lehet, hogy egy zenei mappa nincs csatolva vagy nem érhető el. Semmi sem töltődik le újra, amíg nem döntesz. Ha a mappa visszatér, ez a következő óránkénti ellenőrzéskor eltűnik.',
     heldSample: 'Az első {count} megjelenítése',
     forget: 'Elfelejtés',
     forgetTitle: 'Elfelejted a(z) {count} hiányzó dalt?',
     forgetBody:
       'A figyeléseik a következő ellenőrzéskor újra letöltik őket. Csak akkor tedd, ha a fájlok tényleg eltűntek, nem pedig ha egy mappa csak offline.',
     forgotten: 'Elfelejtve: {count}. A figyeléseik újra letöltik őket.',
-    failed: 'Nem sikerült. Elérhető még a Downtify?',
+    failed: 'Nem sikerült. Elérhető még a Simply Sound?',
     removedTitle: 'Elfelejtett dalok, mert hiányzik a fájljuk ({count})',
     removedBody:
-      'Óránként egyszer a Downtify ellenőrzi a figyelések által letöltött dalokat. Az a dal, amelynek fájlja egyik könyvtármappában sincs meg, elfelejtődik, és a figyelése a következő ellenőrzéskor újra letölti.',
+      'Óránként egyszer a Simply Sound ellenőrzi a figyelések által letöltött dalokat. Az a dal, amelynek fájlja egyik könyvtármappában sincs meg, elfelejtődik, és a figyelése a következő ellenőrzéskor újra letölti.',
     clear: 'Lista ürítése',
   },
   watchProgress: {
@@ -2270,9 +2270,9 @@ export default {
     tileSharedHint: '{size}, más figyelésekben is, egyszer tárolva',
     tileFailing: 'Sikertelen',
     unknownNote: {
-      one: '{count} szám még azelőtt került be, hogy a Downtify rögzítette volna, hogyan kerülnek számok egy figyelésbe.',
+      one: '{count} szám még azelőtt került be, hogy a Simply Sound rögzítette volna, hogyan kerülnek számok egy figyelésbe.',
       other:
-        '{count} szám még azelőtt került be, hogy a Downtify rögzítette volna, hogyan kerülnek számok egy figyelésbe.',
+        '{count} szám még azelőtt került be, hogy a Simply Sound rögzítette volna, hogyan kerülnek számok egy figyelésbe.',
     },
     missingNote: {
       one: '{count} szám, amelyet ez a figyelés rögzített, már nincs a lemezen.',
@@ -2304,9 +2304,9 @@ export default {
       other: '{count} az első ellenőrzéssel jött',
     },
     periodUnknown: {
-      one: 'ebből {count} még azelőtt lett rögzítve, hogy a Downtify rögzítette volna, hogyan',
+      one: 'ebből {count} még azelőtt lett rögzítve, hogy a Simply Sound rögzítette volna, hogyan',
       other:
-        'ebből {count} még azelőtt lett rögzítve, hogy a Downtify rögzítette volna, hogyan',
+        'ebből {count} még azelőtt lett rögzítve, hogy a Simply Sound rögzítette volna, hogyan',
     },
     barsPerDay: 'Új számok naponta',
     barsPerWeek: 'Új számok hetente',
@@ -2339,8 +2339,8 @@ export default {
   songDetails: {
     menu: 'Dal részletei',
     title: 'Dal részletei',
-    body: 'Mit mentett a Downtify erről a fájlról, és hogyan párosul a Navidrome-ban.',
-    failed: 'Nem sikerült betölteni a részleteket. Elérhető még a Downtify?',
+    body: 'Mit mentett a Simply Sound erről a fájlról, és hogyan párosul a Navidrome-ban.',
+    failed: 'Nem sikerült betölteni a részleteket. Elérhető még a Simply Sound?',
     fileTitle: 'Fájl',
     stored: 'Mentve mint',
     onDisk: 'A szerveren',
@@ -2358,7 +2358,7 @@ export default {
       duration: 'Hossz',
       isrc: 'ISRC',
     },
-    savedTitle: 'A Downtify mentette',
+    savedTitle: 'A Simply Sound mentette',
     spotify: 'Spotify-dal',
     provider: 'Letöltve innen',
     watches: 'Figyelések',
@@ -2402,7 +2402,7 @@ export default {
       title: 'cím és hossz alapján párosítva',
       any: 'párosítva',
     },
-    searches: 'A Downtify keresései',
+    searches: 'A Simply Sound keresései',
     found: { one: '{count} találat', other: '{count} találat' },
     fallback: 'tartalék',
     offered: 'A Navidrome által kínált dalok',
@@ -2419,7 +2419,7 @@ export default {
     body: 'A lejátszásilista-figyelések, amelyek a könyvtáradba hozták.',
     failed: 'Nem sikerült betölteni, honnan jött ez a szám.',
     firstTitle: 'Először letöltötte',
-    none: 'Egyik figyelés sem töltötte le: kézzel töltötték le, vagy mielőtt a Downtify ezt rögzítette volna.',
+    none: 'Egyik figyelés sem töltötte le: kézzel töltötték le, vagy mielőtt a Simply Sound ezt rögzítette volna.',
     otherAccount: 'Egy másik fiók figyelése',
     backfill: 'Első ellenőrzés',
     estimated: 'Valószínűleg',
@@ -2470,7 +2470,7 @@ export default {
     detach: 'Leválasztás a forrásról',
     detachTitle: 'Leválasztod a(z) „{name}” listát a forrásáról?',
     detachBody:
-      'Ezután számokat adhatsz hozzá és vehetsz el. A számok maradnak, de a Downtify már nem tartja szinkronban a listát a Spotify-jal vagy a YouTube Musickal, és törli a figyelését, ha volt.',
+      'Ezután számokat adhatsz hozzá és vehetsz el. A számok maradnak, de a Simply Sound már nem tartja szinkronban a listát a Spotify-jal vagy a YouTube Musickal, és törli a figyelését, ha volt.',
     detached: 'A(z) „{name}” mostantól szerkeszthető',
     by: '{owner} listája',
     sharedWithCount: {
@@ -2489,7 +2489,7 @@ export default {
   settings: {
     apps: 'Alkalmazások',
     title: 'Beállítások',
-    subtitle: 'Hogyan keresi, tölti le és címkézi a Downtify a zenéidet.',
+    subtitle: 'Hogyan keresi, tölti le és címkézi a Simply Sound a zenéidet.',
     sections: 'Szakaszok',
     general: 'Általános',
     sources: 'Hangforrások',
@@ -2565,7 +2565,7 @@ export default {
       'A felhasználók megoszthatják listáikat másokkal, vagy nyilvánossá tehetik azokat. Kikapcsolva minden megosztott lista rejtve marad, amíg vissza nem kapcsolod.',
     perUserLibrary: 'Minden felhasználónak saját könyvtára van',
     perUserLibraryHint:
-      'A felhasználók csak az általuk letöltött dalokat látják, valamint azokét a lejátszási listákét, amelyeket megnyithatnak. Az adminisztrátorok továbbra is mindent látnak. Azokat a dalokat, amelyeket senki sem a Downtifyjal töltött le (kézzel kerültek a mappába), ekkor csak az adminisztrátorok látják.',
+      'A felhasználók csak az általuk letöltött dalokat látják, valamint azokét a lejátszási listákét, amelyeket megnyithatnak. Az adminisztrátorok továbbra is mindent látnak. Azokat a dalokat, amelyeket senki sem a Simply Soundjal töltött le (kézzel kerültek a mappába), ekkor csak az adminisztrátorok látják.',
     userFolders: 'Külön mappa minden felhasználónak',
     userFoldersHint:
       'Minden felhasználó új letöltései a zenemappán belül egy saját, a nevét viselő mappába kerülnek, így más alkalmazások (például személyenként egy Navidrome-könyvtár) külön olvashatják mindenki zenéjét. Egy dalt, amely már megvan valaki másnak, a mappába linkel ahelyett, hogy újra letöltené. A könyvtárban már meglévő dalok a helyükön maradnak.',
@@ -2595,13 +2595,13 @@ export default {
     sourceNeedsSlskd:
       'slskd: saját slskd szerver, az ingyenes Soulseek hálózathoz kapcsolva. Nincs előfizetés; a minőség az, amit mások megosztanak, gyakran FLAC vagy MP3 320.',
     sourceNeedsDeemix:
-      'Deemix: saját Deemix szerver és saját Deezer-fiók. Ingyenes fiókkal csak MP3 128 kbps jár; az MP3 320 és a FLAC fizetős Deezer-csomagot igényel. A Downtify nem ad ilyet, és nem is kerüli meg.',
+      'Deemix: saját Deemix szerver és saját Deezer-fiók. Ingyenes fiókkal csak MP3 128 kbps jár; az MP3 320 és a FLAC fizetős Deezer-csomagot igényel. A Simply Sound nem ad ilyet, és nem is kerüli meg.',
     sourceNeedsYoutube:
       'YouTube Music és YouTube: nincs mit beállítani. A hang veszteséges (kb. 128–160 kbps).',
     sourceNeedsSoundcloud:
       'SoundCloud: nincs mit beállítani, fiók sem kell. A streamek általában 128–160 kbps-osak.',
     sourceNeedsCover:
-      'Bármelyik forrás is, a beágyazott borító az, amelyet a Downtify a dalhoz letölt (Beállítások → Letöltések → Borítóméret).',
+      'Bármelyik forrás is, a beágyazott borító az, amelyet a Simply Sound a dalhoz letölt (Beállítások → Letöltések → Borítóméret).',
     deemixTitle: 'Deemix',
     deemixHint:
       'Download from your own Deemix server. Requested quality requires the matching Deezer entitlement.',
@@ -2610,7 +2610,7 @@ export default {
       'Keep audio, artwork and lyrics in the shared Deemix folder, without rewriting its tags. Configure a private ARL file on the server; do not paste it here.',
     deemixUrl: 'Deemix server URL',
     deemixRemote: 'Download folder inside Deemix',
-    deemixLocal: 'Same folder inside Downtify (read-only is supported)',
+    deemixLocal: 'Same folder inside Simply Sound (read-only is supported)',
     deemixQuality: 'Audio quality',
     slskdTitle: 'slskd',
     slskdAttempts: 'Jelöltek próbálkozásai',
@@ -2624,7 +2624,7 @@ export default {
     slskdKey: 'API-kulcs',
     slskdFolder: 'slskd letöltési mappa',
     slskdFolderHint:
-      'Az útvonal a Downtify konténeren belül, nem a gazdagépen.',
+      'Az útvonal a Simply Sound konténeren belül, nem a gazdagépen.',
     slskdQueuedTimeout: 'Sorban állási időkorlát',
     slskdQueuedTimeoutHint:
       'Mennyit várjon egy másik felhasználó feltöltési sorában, mielőtt továbblép.',
@@ -2636,7 +2636,7 @@ export default {
       'Bekapcsolva: címkézés a helyükön, a fájlok megtartásával. Kikapcsolva: másolás és címkézés a Letöltések mappába; a forrás csak sikeres import után törlődik. Hiba esetén megmarad.',
     slskdKeepCover: 'A fájl saját borítója marad, ha nagyobb',
     slskdKeepCoverHint:
-      'A megosztott fájlokban gyakran benne van az album teljes méretű borítója. Be: az slskd-fájl megtartja a saját borítóját, ha nagyobb annál, amit a Downtify letölt (Spotify, YouTube Music). Ki: a letöltött borító mindig lecseréli.',
+      'A megosztott fájlokban gyakran benne van az album teljes méretű borítója. Be: az slskd-fájl megtartja a saját borítóját, ha nagyobb annál, amit a Simply Sound letölt (Spotify, YouTube Music). Ki: a letöltött borító mindig lecseréli.',
     slskdLadderGroup: 'slskd minőség',
     slskdLadderGroupHint:
       'Mely Soulseek-fájlokat választhatja az slskd, a legjobbat előre. Minden szám azt jelenti: „úgy szól, mint egy ilyen bitrátájú MP3”; a többi formátumot egy beépített táblázat számolja át.',
@@ -2741,7 +2741,7 @@ export default {
     cookiesSignedOutHint:
       'A YouTube már nem fogadja el ezeket a sütiket. Jelentkezz be a YouTube-ra egy privát ablakban, exportálj új cookies.txt fájlt, zárd be az ablakot, és töltsd fel ide a fájlt.',
     cookiesKeepAliveHint:
-      'A Downtify néhány percenként frissíti ezeket a sütiket, így bejelentkezve maradnak. Privát ablakból exportáld őket, majd zárd be: egy nyitva hagyott böngészőlap lecseréli őket, és kijelentkezteti ezt a másolatot.',
+      'A Simply Sound néhány percenként frissíti ezeket a sütiket, így bejelentkezve maradnak. Privát ablakból exportáld őket, majd zárd be: egy nyitva hagyott böngészőlap lecseréli őket, és kijelentkezteti ezt a másolatot.',
     audioGroup: 'Hang',
     format: 'Formátum',
     formatHint:
@@ -2755,7 +2755,7 @@ export default {
     youtubeInfoWhatLabel: 'Mit tölt le a YouTube',
     youtubeInfoWhat:
       'Ingyenes fiókkal (sütikkel vagy anélkül) nagyjából 130–160 kbps-es Opust vagy 128 kbps-es AAC-t. A YouTube soha nem szolgál ki MP3-at. A Premium hozzáadja az AAC 256-ot.',
-    youtubeInfoAfterLabel: 'Miután a Downtify „MP3 320”-ra alakította',
+    youtubeInfoAfterLabel: 'Miután a Simply Sound „MP3 320”-ra alakította',
     youtubeInfoAfter:
       'A fájl azt mondja, 320, de úgy szól, mint az Opus, amiből készült (nagyjából Mid vagy Low a slskd sávjain), vagy egy hajszállal rosszabbul, mert az egyik veszteséges formátum másikra alakítása még egy kicsit többet veszít. A fájl nagyjából 2,5-szer nagyobb az eredetinél (egy 4 perces dal: kb. 3,9 MB Opusként, kb. 9,6 MB MP3 320-ként).',
     youtubeInfoSoLabel: 'Tehát',
@@ -2960,7 +2960,7 @@ export default {
     ratingsFirstRows: 'Az első {count} dal látható.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
-      'Tükrözi a letöltött listákat a Navidrome-ba. A zenemappájának tartalmaznia kell a Downtify letöltéseit.',
+      'Tükrözi a letöltött listákat a Navidrome-ba. A zenemappájának tartalmaznia kell a Simply Sound letöltéseit.',
     navidromeEnabled: 'Navidrome használata',
     navidromeEnabledHint: 'Szükséges a szerver URL, felhasználónév és jelszó.',
     navidromeUrl: 'Szerver URL',
@@ -2969,7 +2969,7 @@ export default {
     navidromeAdminUser: 'Adminisztrátor felhasználónév',
     navidromeAdminPassword: 'Adminisztrátor jelszó',
     navidromeAdminHint:
-      'Nem kötelező — a Downtify könyvtárvizsgálatot indíthat, hogy az új dalok hamarabb megjelenjenek.',
+      'Nem kötelező — a Simply Sound könyvtárvizsgálatot indíthat, hogy az új dalok hamarabb megjelenjenek.',
     test: {
       connection_not_deemix: 'The server is not a compatible Deemix instance.',
       quality_unavailable:
@@ -2978,12 +2978,12 @@ export default {
       button: 'Kapcsolat tesztelése',
       testing: 'Tesztelés…',
       needFields: 'Előbb töltsd ki a fenti mezőket.',
-      requestFailed: 'A teszt nem futhatott le. Elérhető még a Downtify?',
+      requestFailed: 'A teszt nem futhatott le. Elérhető még a Simply Sound?',
       connected: 'Kapcsolódva ehhez: {server}.',
       unknown: 'Váratlan válasz a teszttől ({code}).',
       config_missing: 'Előbb töltsd ki a kötelező mezőket.',
       connection_unreachable:
-        'A(z) {url} nem érhető el. Ellenőrizd a címet, és hogy a szerver fut és elérhető a Downtify felől.',
+        'A(z) {url} nem érhető el. Ellenőrizd a címet, és hogy a szerver fut és elérhető a Simply Sound felől.',
       connection_timeout: 'A(z) {url} nem válaszolt időben.',
       connection_bad_url:
         'Ez a cím érvénytelen. http://-vel vagy https://-sel kezdődjön.',
@@ -3001,16 +3001,16 @@ export default {
       soulseek_ok: 'A slskd be van jelentkezve a Soulseekbe.',
       soulseek_offline:
         'A slskd nincs bejelentkezve a Soulseekbe. Addig nem talál semmit.',
-      folder_ok: 'A Downtify olvasni tudja ezt: {detail}.',
+      folder_ok: 'A Simply Sound olvasni tudja ezt: {detail}.',
       folder_missing:
-        'A Downtify nem tudja olvasni ezt: {detail}. Ennek kell lennie annak a mappának, ahová a slskd letölt, és be kell csatolni ebbe a konténerbe.',
+        'A Simply Sound nem tudja olvasni ezt: {detail}. Ennek kell lennie annak a mappának, ahová a slskd letölt, és be kell csatolni ebbe a konténerbe.',
       scan_ok: 'Ez a fiók indíthat könyvtárvizsgálatot.',
       scan_not_admin:
         'Ez a fiók nem indíthat könyvtárvizsgálatot — a Navidrome ezt csak adminisztrátoroknak engedi. Add meg az admin felhasználónevet és jelszót, hogy az új számok előbb megjelenjenek.',
       scan_not_admin_separate:
         'A megadott admin fiók nem adminisztrátor, ezért nem indíthat könyvtárvizsgálatot.',
       paths_real:
-        'A Navidrome megmondja a Downtifynak, hol vannak a fájljai, így a dalok fájl alapján párosulnak.',
+        'A Navidrome megmondja a Simply Soundnak, hol vannak a fájljai, így a dalok fájl alapján párosulnak.',
       paths_generated:
         'A Navidrome elrejti, hol vannak a fájljai, ezért néhány dal kimaradhat a lejátszási listákból. A Navidrome-ban nyisd meg a Players oldalt, szerkeszd a(z) „{detail}” lejátszót, és kapcsold be a Report Real Path beállítást.',
       scan_bad_admin:
@@ -3021,13 +3021,13 @@ export default {
       'Listaletöltések és figyelő-ellenőrzések után azonos nevű listát tart fenn a Navidrome-ban.',
     navidromeM3uImport: 'A Navidrome importálja az M3U lejátszási listákat',
     navidromeM3uImportHint:
-      'A Navidrome minden M3U-ból, amit a Downtify ír, borítóval ellátott listát készít. Bekapcsolva a Downtify nem hoz létre másodikat az API-n keresztül.',
+      'A Navidrome minden M3U-ból, amit a Simply Sound ír, borítóval ellátott listát készít. Bekapcsolva a Simply Sound nem hoz létre másodikat az API-n keresztül.',
     discoverNavidromePlays: 'Navidrome-lejátszások használata a Felfedezésben',
     discoverNavidromePlaysHint:
       'Amit ez a Navidrome-fiók lejátszik és csillaggal jelöl, beleszámít a Felfedezés javaslataiba az adminisztrátoroknál (a Navidrome csak a saját fiók lejátszásait adja meg).',
     navidromeScanWhenIdle: 'Olvasás csak akkor, ha senki sem hallgat',
     navidromeScanWhenIdleHint:
-      'Amíg egy Navidrome-alkalmazás lejátszik, a Downtify letöltések utáni beolvasása vár (percenként ellenőrizve), hogy ne szakítsa meg a lejátszást. Az új dalok a lejátszás végén jelennek meg a Navidrome-ban.',
+      'Amíg egy Navidrome-alkalmazás lejátszik, a Simply Sound letöltések utáni beolvasása vár (percenként ellenőrizve), hogy ne szakítsa meg a lejátszást. Az új dalok a lejátszás végén jelennek meg a Navidrome-ban.',
     navidromePublic: 'Navidrome listák nyilvánossá tétele',
     primaryLibrary: 'Primary library folder',
     primaryLibraryHint:
@@ -3038,7 +3038,7 @@ export default {
       'A kinyert borítókat lemezen tartja a gyorsabb betöltésért. Extra helyet foglal.',
     reconcile: 'Könyvtárútvonalak javítása',
     reconcileHint:
-      'Áthelyeztél vagy átneveztél fájlokat a Downtifyon kívül? Ez frissíti a tárolt útvonalakat, és újraírja az M3U és Navidrome listákat, ha be vannak kapcsolva.',
+      'Áthelyeztél vagy átneveztél fájlokat a Simply Soundon kívül? Ez frissíti a tárolt útvonalakat, és újraírja az M3U és Navidrome listákat, ha be vannak kapcsolva.',
     reconcileButton: 'Útvonalak javítása',
     reconcilePaths: {
       one: '{count} útvonal frissítve.',
@@ -3057,10 +3057,10 @@ export default {
     reconcileError: 'Nem sikerült javítani a könyvtárútvonalakat.',
     externalLibraryTitle: 'Meglévő zenei mappák',
     externalLibraryHint:
-      'Mappák a már megvan zenéiddel. A fájlok a helyükön maradnak; a Downtify olvassa a címkéiket, és a megfelelő előadókhoz sorolja őket. Dockerben a konténeren belüli útvonalat add meg, és csatold a gazdagép mappáját.',
+      'Mappák a már megvan zenéiddel. A fájlok a helyükön maradnak; a Simply Sound olvassa a címkéiket, és a megfelelő előadókhoz sorolja őket. Dockerben a konténeren belüli útvonalat add meg, és csatold a gazdagép mappáját.',
     externalLibraryFolder: 'Mappa',
     externalLibraryFolderHint:
-      'A Downtify konténeren belüli útvonal, nem a gazdagépen.',
+      'A Simply Sound konténeren belüli útvonal, nem a gazdagépen.',
     externalLibraryPlaceholder: '/music/collection',
     externalLibraryAdd: 'Mappa hozzáadása',
     externalLibraryRemove: 'Mappa eltávolítása',
@@ -3107,13 +3107,13 @@ export default {
     version: 'Verzió: {version}',
     upToDate: 'Naprakész',
     source: 'Forráskód',
-    sourceHint: 'A Downtify nyílt forráskódú.',
+    sourceHint: 'A Simply Sound nyílt forráskódú.',
     docs: 'Dokumentáció',
     docsHint: 'Telepítés, beállítások és API-referencia.',
     openDocs: 'Dokumentáció megnyitása',
-    supportTitle: 'Támogasd a Downtify-t',
+    supportTitle: 'Támogasd a Simply Sound-t',
     supportHint:
-      'A Downtify ingyenes, reklámok és fizetős csomag nélkül, és szabadidőben, a közösség segítségével készül. Ha kiérdemelte a helyét a szervereden, így viszonozhatod.',
+      'A Simply Sound ingyenes, reklámok és fizetős csomag nélkül, és szabadidőben, a közösség segítségével készül. Ha kiérdemelte a helyét a szervereden, így viszonozhatod.',
     supportSponsor: 'GitHub Sponsors',
     supportSponsorHint:
       'Támogasd a fejlesztést havonta vagy egyszer. Ez segít megfizetni az egyes kiadásokba fektetett időt.',
@@ -3122,7 +3122,7 @@ export default {
     supportCoffeeHint: 'Egyszeri köszönet, GitHub-fiók nélkül.',
     supportCoffeeButton: 'Meghívás egy kávéra',
     supportStar: 'Adj csillagot a tárolónak',
-    supportStarHint: 'Ingyenes, és segít másoknak megtalálni a Downtify-t.',
+    supportStarHint: 'Ingyenes, és segít másoknak megtalálni a Simply Sound-t.',
     supportStarButton: 'Csillag a GitHubon',
     supportFeedback: 'Jelents hibát vagy javasolj ötletet',
     supportFeedbackHint:
@@ -3130,7 +3130,7 @@ export default {
     supportFeedbackButton: 'Issue nyitása',
     supportTranslate: 'Segíts a fordításban',
     supportTranslateHint:
-      'Hozd el a Downtify-t a saját nyelvedre, vagy javíts egy meglévő fordítást.',
+      'Hozd el a Simply Sound-t a saját nyelvedre, vagy javíts egy meglévő fordítást.',
     supportTranslateButton: 'Hogyan fordíts',
     diagnostics: 'Diagnosztika exportálása',
     diagnosticsHint:
@@ -3146,7 +3146,7 @@ export default {
     networkHint: 'Hogyan érhető el ez a szerver. Ezt csak az adminok látják.',
     experimental: 'Kísérleti',
     experimentalHint:
-      'A mobilalkalmazások még készülnek. Az Android-alkalmazásnak még nincs kiadott verziója, és a párosítás és a lejátszás módja még változhat a Downtify verziói között.',
+      'A mobilalkalmazások még készülnek. Az Android-alkalmazásnak még nincs kiadott verziója, és a párosítás és a lejátszás módja még változhat a Simply Sound verziói között.',
     slskdOutagePause: 'Letöltések szüneteltetése, ha az slskd nem működik',
     slskdOutagePauseHint:
       'Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (offline, vagy le van vágva a Soulseek hálózatról), a sor szünetel ahelyett, hogy a YouTube-ról töltené le őket, és az értesítési csatornák értesülnek róla. Magától folytatódik, amint az slskd visszatér. A 0 kikapcsolja.',
@@ -3160,16 +3160,16 @@ export default {
     ytdlpChecked: 'ellenőrizve {when}',
     ytdlpAuto: 'yt-dlp automatikus frissítése',
     ytdlpAutoHint:
-      'Naponta egyszer a Downtify újabb yt-dlp-t keres, letölti a PyPI-ról, ellenőrzi a közzétett ellenőrzőösszeggel, és kipróbálja egy YouTube-videón. Csak a sikeresen tesztelt verzió kerül használatba; az előző megmarad.',
+      'Naponta egyszer a Simply Sound újabb yt-dlp-t keres, letölti a PyPI-ról, ellenőrzi a közzétett ellenőrzőösszeggel, és kipróbálja egy YouTube-videón. Csak a sikeresen tesztelt verzió kerül használatba; az előző megmarad.',
     ytdlpAutoRestart: 'Újraindítás, ha nincs tennivaló',
     ytdlpAutoRestartHint:
-      'Az új yt-dlp a Downtify indulásakor töltődik be. Ezzel bekapcsolva a Downtify magától újraindul, amint semmi sem töltődik le és nem fut.',
+      'Az új yt-dlp a Simply Sound indulásakor töltődik be. Ezzel bekapcsolva a Simply Sound magától újraindul, amint semmi sem töltődik le és nem fut.',
     ytdlpCheck: 'Ellenőrzés most',
     ytdlpChecking: 'Ellenőrzés…',
     ytdlpDownloading: 'Letöltés…',
     ytdlpTesting: 'Tesztelés…',
     ytdlpRestart: 'Újraindítás most',
-    ytdlpRestarting: 'A Downtify újraindul…',
+    ytdlpRestarting: 'A Simply Sound újraindul…',
     ytdlpPending:
       'A yt-dlp {version} készen áll, és a következő újraindításkor töltődik be.',
     ytdlpPendingImage:
@@ -3177,9 +3177,9 @@ export default {
     ytdlpUsePrevious: 'Vissza a(z) {version} verzióhoz',
     ytdlpUseImage: 'A beépített verzió használata',
     ytdlpUseImageConfirm:
-      'Visszatérsz a Downtifyjal érkezett yt-dlp-hez? Az automatikus frissítés is kikapcsol.',
+      'Visszatérsz a Simply Soundjal érkezett yt-dlp-hez? Az automatikus frissítés is kikapcsol.',
     ytdlpUpdateOut:
-      'Megjelent a yt-dlp {version}. Kapcsold be az automatikus frissítést, hogy a következő Downtify-kiadás előtt használhasd.',
+      'Megjelent a yt-dlp {version}. Kapcsold be az automatikus frissítést, hogy a következő Simply Sound-kiadás előtt használhasd.',
     ytdlpFailing:
       'A YouTube-letöltések folyamatosan hibáznak ({count} egymás után). Utolsó hiba: {error}',
     ytdlpBootError: 'A frissített yt-dlp nem töltődött be: {error}',
@@ -3188,14 +3188,14 @@ export default {
     ytdlpRepairing: 'Javítás…',
     ytdlpInstallingDeno: 'Deno telepítése…',
     ytdlpRepairHint:
-      'Ha a YouTube-letöltések folyamatosan hibára futnak, a Downtify magától javítja őket: üríti a yt-dlp gyorsítótárát, és kipróbálja a yt-dlp saját lejátszókliensait; bekapcsolt frissítésnél a legújabb yt-dlp kiadást, majd az éjszakai kiadását és egy újabb Denót is. A „Javítás most” ugyanezt azonnal elvégzi.',
+      'Ha a YouTube-letöltések folyamatosan hibára futnak, a Simply Sound magától javítja őket: üríti a yt-dlp gyorsítótárát, és kipróbálja a yt-dlp saját lejátszókliensait; bekapcsolt frissítésnél a legújabb yt-dlp kiadást, majd az éjszakai kiadását és egy újabb Denót is. A „Javítás most” ugyanezt azonnal elvégzi.',
     ytdlpRepaired: 'Utolsó javítás {when}: {text}',
     ytdlpNotRepaired: 'Az utolsó javítás ({when}) nem segített: {text}',
     ytdlpDeno: 'Deno {version}',
     ytdlpDenoMissing: 'Deno nem található',
     ytdlpClientsYtdlp:
-      'A letöltések a yt-dlp saját lejátszókliensait használják, mert a Downtify listája nem működött tovább.',
-    ytdlpUseOwnClients: 'A Downtify klienseinek használata',
+      'A letöltések a yt-dlp saját lejátszókliensait használják, mert a Simply Sound listája nem működött tovább.',
+    ytdlpUseOwnClients: 'A Simply Sound klienseinek használata',
     ytdlpNotify:
       'A Beállítások > Értesítések szólhat, ha a YouTube-letöltések folyamatosan hibáznak, ha a yt-dlp frissül, és ha a sütik kijelentkeztek.',
     diskSpaceGroup: 'Lemezterület',
@@ -3228,7 +3228,7 @@ export default {
     help: 'Billentyűparancsok',
   },
   auth: {
-    signInTitle: 'Bejelentkezés a Downtify-ba',
+    signInTitle: 'Bejelentkezés a Simply Sound-ba',
     signInBody: 'Jelentkezz be a felhasználóneveddel és a jelszavaddal.',
     signInBodyOidcOnly: 'Jelentkezz be az identitásszolgáltatóddal.',
     username: 'Felhasználónév',
@@ -3242,7 +3242,7 @@ export default {
     tooMany: 'Túl sok próbálkozás. Várj néhány percet, és próbáld újra.',
     forgotHint:
       'Elfelejtetted az admin jelszavát? Futtasd a „python main.py auth-reset” parancsot a szerveren.',
-    noticeTitle: 'A Downtify-ban mostantól felhasználói fiókok vannak',
+    noticeTitle: 'A Simply Sound-ban mostantól felhasználói fiókok vannak',
     noticeBody:
       'Mostantól mindenki felhasználónévvel és jelszóval jelentkezik be, és egy admin a Beállítások → Felhasználók alatt fiókot hozhat létre másoknak. Jelentkezz be ezzel:',
     noticeKeptPassword: 'a korábban beállított jelszó',
@@ -3252,7 +3252,7 @@ export default {
   },
   companion: {
     title: 'Spotify-kísérő',
-    hint: 'A figyelések a Spotify személyes mixeinek (Daily Mix, Discover Weekly, hangulatmixek…) a saját változatodat követik, nem azt az általánosat, amit a Downtify bejelentkezés nélkül lát. A kísérő egy böngészőbővítmény, amely olyan böngészőben olvassa őket, ahol be vagy jelentkezve a Spotifyba: a gépeden vagy egy böngészőkonténerben a szervereden. A Spotify-bejelentkezésed abban a böngészőben marad.',
+    hint: 'A figyelések a Spotify személyes mixeinek (Daily Mix, Discover Weekly, hangulatmixek…) a saját változatodat követik, nem azt az általánosat, amit a Simply Sound bejelentkezés nélkül lát. A kísérő egy böngészőbővítmény, amely olyan böngészőben olvassa őket, ahol be vagy jelentkezve a Spotifyba: a gépeden vagy egy böngészőkonténerben a szervereden. A Spotify-bejelentkezésed abban a böngészőben marad.',
     enable: 'Személyes mixek olvasása a kísérővel',
     enableHint:
       'Amíg be van kapcsolva, a személyes mixeket sosem olvassa bejelentkezés nélkül: ha a kísérő nem tudja olvasni őket, várnak.',
@@ -3322,13 +3322,13 @@ export default {
   },
   aurral: {
     title: 'Aurral',
-    hint: 'Engedd, hogy az Aurral a Downtifyon keresztül töltsön le zenét. Nem kötelező: semmi sem változik, amíg be nem kapcsolod.',
-    enable: 'Az Aurral tölthessen le a Downtifyon keresztül',
+    hint: 'Engedd, hogy az Aurral a Simply Soundon keresztül töltsön le zenét. Nem kötelező: semmi sem változik, amíg be nem kapcsolod.',
+    enable: 'Az Aurral tölthessen le a Simply Soundon keresztül',
     enableHint:
-      'Az Aurral Downtify bővítménye ekkor itt kereshet, és dalokat meg albumokat kérhet. A letöltései külön mappába kerülnek, nem a könyvtáradba, és törlődnek, amint az Aurral megkapta őket.',
+      'Az Aurral Simply Sound bővítménye ekkor itt kereshet, és dalokat meg albumokat kérhet. A letöltései külön mappába kerülnek, nem a könyvtáradba, és törlődnek, amint az Aurral megkapta őket.',
     key: 'Kulcs az Aurralhoz',
     keyHint:
-      'Másold be az Aurralban a Downtify bővítmény beállításaiba, a szerver címével együtt. A Párosított alkalmazások között látszik, ahol vissza is vonhatod.',
+      'Másold be az Aurralban a Simply Sound bővítmény beállításaiba, a szerver címével együtt. A Párosított alkalmazások között látszik, ahol vissza is vonhatod.',
     makeKey: 'Kulcs készítése',
     plugin: 'Az Aurral bővítmény',
     keyOnce: 'Másold ki most: többé nem jelenik meg.',
@@ -3355,7 +3355,7 @@ export default {
     make: 'Alkalmazásjelszó létrehozása',
     password: 'Alkalmazásjelszó',
     passwordOnce:
-      'Másold ki most: többé nem jelenik meg. A Downtify-jelszavad nem működik a Subsonic-alkalmazásokban.',
+      'Másold ki most: többé nem jelenik meg. A Simply Sound-jelszavad nem működik a Subsonic-alkalmazásokban.',
     copy: 'Másolás',
     copied: 'Kimásolva',
     listed:
@@ -3363,12 +3363,12 @@ export default {
   },
   listenbrainz: {
     title: 'ListenBrainz',
-    hint: 'Küldd el a hallgatott dalokat a ListenBrainz-profilodba: a Downtifyban, az alkalmazásaiban és a Downtifyhoz kapcsolt Subsonic-alkalmazásokban. Csak a saját lejátszásaidat, a saját tokeneddel.',
+    hint: 'Küldd el a hallgatott dalokat a ListenBrainz-profilodba: a Simply Soundban, az alkalmazásaiban és a Simply Soundhoz kapcsolt Subsonic-alkalmazásokban. Csak a saját lejátszásaidat, a saját tokeneddel.',
     navidrome: 'A Navidrome már küldi a lejátszásaidat a ListenBrainznek?',
     navidromeHint:
-      'Kapcsold be, ha a Navidrome-ban bekapcsoltad a ListenBrainz-scrobblingot. Ekkor a Downtify semmit sem küld, és a Navidrome-ra hagyja.',
+      'Kapcsold be, ha a Navidrome-ban bekapcsoltad a ListenBrainz-scrobblingot. Ekkor a Simply Sound semmit sem küld, és a Navidrome-ra hagyja.',
     navidromeOn:
-      'A Downtify nem küldi el a lejátszásaidat. A Navidrome csak azt küldi, amit a Navidrome-hoz kapcsolt alkalmazásokban hallgatsz: a Downtifyban, a Downtify-alkalmazásokban vagy a Downtifyhoz kapcsolt Subsonic-alkalmazásokban lejátszott dalok nem mennek át a Navidrome-on, így nem jutnak el a ListenBrainzhez. Kapcsold ki, hogy a Downtify ezeket is elküldje; semmi sem számít kétszer.',
+      'A Simply Sound nem küldi el a lejátszásaidat. A Navidrome csak azt küldi, amit a Navidrome-hoz kapcsolt alkalmazásokban hallgatsz: a Simply Soundban, a Simply Sound-alkalmazásokban vagy a Simply Soundhoz kapcsolt Subsonic-alkalmazásokban lejátszott dalok nem mennek át a Navidrome-on, így nem jutnak el a ListenBrainzhez. Kapcsold ki, hogy a Simply Sound ezeket is elküldje; semmi sem számít kétszer.',
     enable: 'Lejátszásaim küldése a ListenBrainznek',
     enableHint:
       'Egy dal akkor számít, ha a fele (vagy négy perc) lement, mint a Statisztika oldalon.',
@@ -3407,9 +3407,9 @@ export default {
       'A ListenBrainz nem volt elérhető a token ellenőrzéséhez. Próbáld újra később.',
     discovery: {
       title: 'Heti lejátszási listák',
-      hint: 'A ListenBrainz abból készít neked listákat, amit hallgatsz. Kövess egyet, és a Downtify letölti a dalait, majd követi az új listát, amint megjelenik.',
+      hint: 'A ListenBrainz abból készít neked listákat, amit hallgatsz. Kövess egyet, és a Simply Sound letölti a dalait, majd követi az új listát, amint megjelenik.',
       needToken:
-        'Előbb mentsd el fent a ListenBrainz felhasználói tokenedet: a Downtify a ListenBrainz-nevedből találja meg a listáidat.',
+        'Előbb mentsd el fent a ListenBrainz felhasználói tokenedet: a Simply Sound a ListenBrainz-nevedből találja meg a listáidat.',
       watch: 'Követés',
       open: 'Követés megnyitása',
       oldSongs: 'A listából kikerülő dalok',
@@ -3445,13 +3445,13 @@ export default {
         notAdmin:
           'Csak egy adminisztrátor követései takarítanak, így ebből semmi sem törlődik.',
         noNavidrome:
-          'A Navidrome nincs beállítva a Beállításokban, így csak a Downtifyban történt lejátszások számítanak. Ha a Navidrome-on keresztül hallgatsz (például a Symfoniumban), állítsd be a Beállítások → Navidrome részt ugyanazzal a Navidrome-fiókkal, hogy azok a lejátszások, csillagok és értékelések is számítsanak.',
+          'A Navidrome nincs beállítva a Beállításokban, így csak a Simply Soundban történt lejátszások számítanak. Ha a Navidrome-on keresztül hallgatsz (például a Symfoniumban), állítsd be a Beállítások → Navidrome részt ugyanazzal a Navidrome-fiókkal, hogy azok a lejátszások, csillagok és értékelések is számítsanak.',
       },
     },
   },
   apps: {
     serverGroup: 'Ez a szerver',
-    serverGroupHint: 'Hogyan látják ezt a szervert a Downtify alkalmazások.',
+    serverGroupHint: 'Hogyan látják ezt a szervert a Simply Sound alkalmazások.',
     serverName: 'Szerver neve',
     serverNameHint:
       'Megjelenik az alkalmazásokban és amikor szervereket keresnek a hálózaton.',
@@ -3475,7 +3475,7 @@ export default {
     signOutEverywhereTitle: 'Kijelentkezés mindenhol?',
     pairTitle: 'Telefon párosítása',
     pairBody:
-      'A Downtify alkalmazásban válassza a „Kód beolvasása” lehetőséget, és irányítsa ide a kamerát.',
+      'A Simply Sound alkalmazásban válassza a „Kód beolvasása” lehetőséget, és irányítsa ide a kamerát.',
     qrLabel: 'QR-kód a párosításhoz',
     orTypeCode: 'vagy írja be ezt a kódot',
     expiresIn: 'Lejár: {time}',
@@ -3490,7 +3490,7 @@ export default {
       'Megszünteti az összes alkalmazásod párosítását, és minden böngészőből kijelentkeztet, ebből is.',
     signOutEverywhereBody:
       'Az alkalmazásaidat újra párosítanod kell, és minden böngészőben újra be kell jelentkezned.',
-    androidGroup: 'Downtify Androidra',
+    androidGroup: 'Simply Sound Androidra',
     androidHint:
       'Alkalmazás, amely közvetlenül erről a szerverről böngészi és játssza a könyvtáradat.',
     androidBody:
@@ -3498,7 +3498,7 @@ export default {
     androidUnreleased:
       'Még nem jelent meg egyetlen verzió sem: az alkalmazás még fejlesztés alatt áll, így egyelőre nincs mit telepíteni.',
     androidRepo: 'Tárhely megtekintése',
-    iosGroup: 'Downtify iOS-re',
+    iosGroup: 'Simply Sound iOS-re',
     iosHint:
       'iPhone- és iPad-alkalmazás a kiszolgálón lévő könyvtár böngészéséhez és lejátszásához.',
     iosBody:
@@ -3560,7 +3560,7 @@ export default {
     restore: 'Visszaállítás',
     fromFile: 'Visszaállítás fájlból',
     fromFileHint:
-      'Töltsön be egy mentést ebből vagy egy másik Downtifyból, például egy új telepítésbe. Az itt már meglévő figyelések nem változnak.',
+      'Töltsön be egy mentést ebből vagy egy másik Simply Soundból, például egy új telepítésbe. Az itt már meglévő figyelések nem változnak.',
     part_settings: 'Beállítások',
     part_watches: 'Figyelések',
     part_songs: 'A könyvtárból hiányzó számok újbóli letöltése',
@@ -3595,7 +3595,7 @@ export default {
     channel_webhookHint:
       'JSON POST bármilyen címre. Egy Apprise API /notify cím így ahogy van működik.',
     channelOn: 'Csatorna használata',
-    discordMode: 'Hogyan kapcsolódik a Downtify',
+    discordMode: 'Hogyan kapcsolódik a Simply Sound',
     discordModeHint:
       'Webhook: csak küldés. Bot: küldés és parancsok megválaszolása; kell hozzá egy bot a Discord Developer Portalról, meghívva a szerveredre.',
     modeWebhook: 'Webhook (csak küldés)',
@@ -3611,7 +3611,7 @@ export default {
       'Ahol a bot posztol és válaszol. Discordban kapcsold be a fejlesztői módot, majd jobb klikk a csatornán → Csatorna ID másolása.',
     commands: 'Parancsok megválaszolása',
     commandsHint:
-      'A parancsok csak olvasnak: Discordból senki nem tud semmit elindítani, leállítani vagy módosítani a Downtifyban.',
+      'A parancsok csak olvasnak: Discordból senki nem tud semmit elindítani, leállítani vagy módosítani a Simply Soundban.',
     allowedUsers: 'Engedélyezett felhasználók',
     allowedUsersHint:
       'Discord felhasználó ID-k, akik használhatják a parancsokat, szóközzel elválasztva. Üres: a csatornában mindenki.',
@@ -3689,7 +3689,7 @@ export default {
   },
   port: {
     label: 'Port',
-    hint: 'A port, amelyen a Downtify figyel. A szerver indulásakor lép életbe, vagy azonnal a „Mentés és újraindítás” gombbal.',
+    hint: 'A port, amelyen a Simply Sound figyel. A szerver indulásakor lép életbe, vagy azonnal a „Mentés és újraindítás” gombbal.',
     locked:
       'A szerveren a(z) {source} állítja be. Távolítsd el, hogy itt választhass portot.',
     save: 'Mentés',
@@ -3699,18 +3699,18 @@ export default {
     saved: 'A(z) {port} port mentve a következő indításhoz',
     invalid: '{min} és {max} közötti portot adj meg',
     dockerWarning:
-      'A Downtify Dockerben fut: állítsd a porttovábbítást ugyanarra a portra (ports: ÚJ:ÚJ), és hozd létre újra a konténert, vagy használd a network_mode: host beállítást - különben a Downtify elérhetetlen lesz. A DOWNTIFY_PORT beállítása visszaállítja a régi portot.',
+      'A Simply Sound Dockerben fut: állítsd a porttovábbítást ugyanarra a portra (ports: ÚJ:ÚJ), és hozd létre újra a konténert, vagy használd a network_mode: host beállítást - különben a Simply Sound elérhetetlen lesz. A DOWNTIFY_PORT beállítása visszaállítja a régi portot.',
     proxyWarning:
-      'A Downtify-t más címen éred el (fordított proxy vagy porttovábbítás): azt is irányítsd az új portra.',
+      'A Simply Sound-t más címen éred el (fordított proxy vagy porttovábbítás): azt is irányítsd az új portra.',
     confirmTitle: 'Újraindítod a(z) {port} porton?',
     confirmBody:
       'A folyamatban lévő letöltések leállnak, és minden oldal és alkalmazás újracsatlakozik az új porton.',
     restartingTitle: 'Újraindítás a(z) {port} porton',
     restartingBody:
-      'Várakozás a Downtify-ra… Ez az oldal magától megnyitja az új címet.',
+      'Várakozás a Simply Sound-ra… Ez az oldal magától megnyitja az új címet.',
     unreachable:
-      'A Downtify még nem válaszol az új porton. Próbáld az új címet, vagy nézd meg a szerver naplóit.',
-    openNew: 'A Downtify újraindul. Nyisd meg az új címén:',
+      'A Simply Sound még nem válaszol az új porton. Próbáld az új címet, vagy nézd meg a szerver naplóit.',
+    openNew: 'A Simply Sound újraindul. Nyisd meg az új címén:',
   },
   account: {
     title: 'Fiók',
@@ -3734,7 +3734,7 @@ export default {
     needsAdmin: 'Ezt csak admin teheti meg',
     defaultPasswordTitle: 'Változtasd meg az alapértelmezett jelszót',
     defaultPasswordBody:
-      '{name} az alapértelmezett jelszóval jelentkezett be, amelyet bárki ismer, aki ismeri a Downtify-t. Változtasd meg a Beállítások → Általános alatt.',
+      '{name} az alapértelmezett jelszóval jelentkezett be, amelyet bárki ismer, aki ismeri a Simply Sound-t. Változtasd meg a Beállítások → Általános alatt.',
     later: 'Később',
     changePassword: 'Jelszó módosítása',
   },
@@ -3954,7 +3954,7 @@ export default {
     notFound: 'Már nem vagy feliratkozva erre a műsorra',
     noEpisodesTitle: 'Még nincs epizód',
     noEpisodesBody:
-      'A Downtify a saját ütemezése szerint ellenőrzi ezt a hírcsatornát.',
+      'A Simply Sound a saját ütemezése szerint ellenőrzi ezt a hírcsatornát.',
     download: 'Epizód letöltése',
     downloadFailed: 'Az epizódot nem sikerült letölteni',
     played: 'Meghallgatva',
@@ -4117,7 +4117,7 @@ export default {
       none: 'Nincs hibás dal.',
       found: 'Hibás dalok: {count}.',
       unknownNote:
-        'A Downtify nem tudja, melyik dalok ezek (nincs bejegyzés, címke vagy „Előadó - Cím” név), ezért nem tölthetők le újra: {count}.',
+        'A Simply Sound nem tudja, melyik dalok ezek (nincs bejegyzés, címke vagy „Előadó - Cím” név), ezért nem tölthetők le újra: {count}.',
       reasonEmpty: 'üres fájl',
       reasonUnreadable: 'hangként nem olvasható',
       reasonDamaged: 'sérülten szól',
@@ -4146,7 +4146,7 @@ export default {
       error: {
         missing: 'a fájl eltűnt',
         broken_plays: 'már lejátszható',
-        broken_unknown: 'a Downtify nem tudja, melyik dal ez',
+        broken_unknown: 'a Simply Sound nem tudja, melyik dal ez',
         broken_download_failed: 'egyik forrásod sem találta',
       },
     },
@@ -4240,7 +4240,7 @@ export default {
     },
     title: 'Doktor',
     intro:
-      'A Downtify újabb verziói onnantól javítják a hibákat, de a régebbi verzió által írt fájlok és listák változatlanok maradnak. A Doktor megkeresi ezeket a maradványokat, és megjavítja, amiről igazolni tudja, hogy biztonságos.',
+      'A Simply Sound újabb verziói onnantól javítják a hibákat, de a régebbi verzió által írt fájlok és listák változatlanok maradnak. A Doktor megkeresi ezeket a maradványokat, és megjavítja, amiről igazolni tudja, hogy biztonságos.',
     checkup: 'Állapotfelmérés',
     checkupHint:
       'Átnézi az slskd-maradványokat, a duplikált dalokat és listákat, és hogy mit mutat a Navidrome. Semmit nem módosít.',
@@ -4329,7 +4329,7 @@ export default {
       hint: 'Engedd, hogy egy MI-asszisztens, például Claude vagy ChatGPT veled együtt gondozza a könyvtáradat: a Doctor találatait, a letöltéseket, a figyeléseket, az átalakításokat és a fejlesztéseket. Mondd el egyszerűen, mit szeretnél: elmagyarázza, javasolja, mit tegyetek, és te döntesz.',
       status: 'Állapot',
       offHint:
-        'Kikapcsolva. Indítsd el, ha segítség kell. Magától leáll 2 óra használaton kívüli idő után, és amikor a Downtify újraindul.',
+        'Kikapcsolva. Indítsd el, ha segítség kell. Magától leáll 2 óra használaton kívüli idő után, és amikor a Simply Sound újraindul.',
       connected:
         'Bekapcsolva · {client} csatlakozott · {minutes} perc használaton kívüli idő után leáll',
       waitingForAi:
@@ -4367,7 +4367,7 @@ export default {
       firstHint:
         'Kezdésnek illeszd be ezt, aztán mondd el a saját szavaiddal, mit szeretnél.',
       firstMessage:
-        'Használd a downtify eszközöket, hogy segíts gondozni a Downtify-könyvtáramat. Kezdd a get_overview és a get_tasks hívással (futtass ellenőrzést, ha régi), aztán mondd el egyszerűen, mit talált a Doctor, és mi igényel még figyelmet: sikertelen letöltések, átalakítandó dalok, hibás dalok, hiányos albumok. Egyszerre egy dolgot nézz át: magyarázd el, mit találtál, és mit javasolsz. Ne alkalmazz semmit: tegyél javaslatokat, hogy átnézhessem őket a Downtifyban.',
+        'Használd a downtify eszközöket, hogy segíts gondozni a Simply Sound-könyvtáramat. Kezdd a get_overview és a get_tasks hívással (futtass ellenőrzést, ha régi), aztán mondd el egyszerűen, mit talált a Doctor, és mi igényel még figyelmet: sikertelen letöltések, átalakítandó dalok, hibás dalok, hiányos albumok. Egyszerre egy dolgot nézz át: magyarázd el, mit találtál, és mit javasolsz. Ne alkalmazz semmit: tegyél javaslatokat, hogy átnézhessem őket a Simply Soundban.',
       canApply:
         'Az asszisztens elvégezheti a csevegésben jóváhagyott változtatásokat',
       canApplyHint:
@@ -4401,7 +4401,7 @@ export default {
       andMore: 'és még {count}',
       ndRemoved: 'Törlődik',
       ndImport:
-        'Bekapcsolja a „Navidrome importálja az M3U-listákat” beállítást is, hogy a Downtify ne hozzon létre második példányt.',
+        'Bekapcsolja a „Navidrome importálja az M3U-listákat” beállítást is, hogy a Simply Sound ne hozzon létre második példányt.',
       lockedHint:
         'Egy javítás megváltoztatta ezt a részt. Futtasd újra az ellenőrzést, mielőtt ezeket alkalmazod.',
       section: {
@@ -4432,7 +4432,7 @@ export default {
       },
       ndKind: {
         import: 'M3U-ból importálva',
-        downtify: 'A Downtify példánya',
+        downtify: 'A Simply Sound példánya',
         other: 'Egyéb',
       },
     },
@@ -4467,14 +4467,14 @@ export default {
       leftover: 'Maradványok',
       leftoverHint:
         'Másolatok, amelyeket a fenti slskd-ellenőrzés a könyvtárral vet össze.',
-      unlisted_audio: 'Hang, amit a Downtify nem ismer',
+      unlisted_audio: 'Hang, amit a Simply Sound nem ismer',
       unlisted_audioHint:
         'Soha nem lett importálva, vagy egy sikertelen importálás után megmaradt. Nincs a könyvtárban, és máshol sem számolódik.',
       other: 'Egyéb fájlok',
       otherHint: 'Borítók, dalszövegek és minden, ami nem dal.',
       otherKinds: 'Egyéb fájlok típus szerint:',
       unlisted_audioList:
-        'A legnagyobb hangfájlok, amelyeket a Downtify nem ismer',
+        'A legnagyobb hangfájlok, amelyeket a Simply Sound nem ismer',
       otherList: 'A legnagyobb egyéb fájlok',
       units:
         'A méretek 1 GB-ot 1024³ bájtnak számolnak; egyes fájlböngészők 1000³-nal számolnak, ezért ott ugyanaz a mappa nagyobbnak tűnhet.',
@@ -4524,11 +4524,11 @@ export default {
     navidromeFixBody:
       'A „törlésre kerül” jelölésű listák törlődnek ({count}), majd a Navidrome újraolvas.',
     navidromeFixImport:
-      'A Downtify azt is abbahagyja, hogy saját másolatot készítsen a Navidrome által importált listákról.',
+      'A Simply Sound azt is abbahagyja, hogy saját másolatot készítsen a Navidrome által importált listákról.',
     navidromeSuggestImport:
-      'A Navidrome importálja a Downtify M3U-fájljait (borítóval), és a Downtify ugyanezeket a listákat az API-n is létrehozza, így mindegyik kétszer jelenik meg.',
+      'A Navidrome importálja a Simply Sound M3U-fájljait (borítóval), és a Simply Sound ugyanezeket a listákat az API-n is létrehozza, így mindegyik kétszer jelenik meg.',
     reason: {
-      m3u_and_api: 'Importált M3U és a Downtify másolata',
+      m3u_and_api: 'Importált M3U és a Simply Sound másolata',
       imports: 'Kétszer importálva',
       api: 'Kétszer létrehozva',
       name: 'Azonos név',
@@ -4536,7 +4536,7 @@ export default {
     },
     kind: {
       import: 'M3U-ból importálva',
-      downtify: 'A Downtify hozta létre',
+      downtify: 'A Simply Sound hozta létre',
       other: 'Egyéb',
     },
     willRemove: 'törlésre kerül',
@@ -4642,7 +4642,7 @@ export default {
       dedupe_remove:
         'A többi példányt nem sikerült törölni, így mind megmarad. A listáik, kedveléseik és figyeléseik már a megtartottat használják.',
       doctor_not_ready:
-        'A Downtify még indul. Próbáld újra egy pillanat múlva.',
+        'A Simply Sound még indul. Próbáld újra egy pillanat múlva.',
       navidrome_off: 'A Navidrome nincs beállítva.',
     },
   },
@@ -4799,15 +4799,15 @@ export default {
     adminOnly: 'Ezt csak adminok láthatják',
     trueQualityTitle: 'Amit a YouTube valójában ad',
     trueQuality:
-      'A YouTube és a YouTube Music nagyjából 128–160 kbps-os hangot ad. A Downtify a választott formátumban menti, például MP3 320-ként, de a címke nem tudja visszaadni, ami a forrásban nem volt meg. Valódi 320 kbps-os másolatok a Soulseekről jönnek.',
+      'A YouTube és a YouTube Music nagyjából 128–160 kbps-os hangot ad. A Simply Sound a választott formátumban menti, például MP3 320-ként, de a címke nem tudja visszaadni, ami a forrásban nem volt meg. Valódi 320 kbps-os másolatok a Soulseekről jönnek.',
     howItWorks:
-      'A Downtify megkeresi a YouTube-ról jött dalokat, és ismert forrás nélküli régebbi dalok hangját is ellenőrzi. Mindegyikhez keres a Soulseeken (slskd). Ha egy másolat minden ellenőrzésen átmegy, magától lecseréli a dalt, a régi fájl pedig a zenei kukába kerül, ahonnan visszaállíthatod. Ha a Soulseeken nincs biztos másolat, a dal YouTube-másolat marad. Egyszerre egy dalon dolgozik, megvárja, amíg a saját letöltéseid befejeződnek, és szünetet tart a dalok között, hogy ne terhelje túl az slskd-t.',
+      'A Simply Sound megkeresi a YouTube-ról jött dalokat, és ismert forrás nélküli régebbi dalok hangját is ellenőrzi. Mindegyikhez keres a Soulseeken (slskd). Ha egy másolat minden ellenőrzésen átmegy, magától lecseréli a dalt, a régi fájl pedig a zenei kukába kerül, ahonnan visszaállíthatod. Ha a Soulseeken nincs biztos másolat, a dal YouTube-másolat marad. Egyszerre egy dalon dolgozik, megvárja, amíg a saját letöltéseid befejeződnek, és szünetet tart a dalok között, hogy ne terhelje túl az slskd-t.',
     slskdOff:
       'A Soulseek (slskd) nincs beállítva, így semmi sem javítható fel. Kapcsold be a Beállítások → Hangforrások alatt.',
     trashOff:
       'A zenei kuka ki van kapcsolva ezen a szerveren. A feljavításhoz szükség van rá, hogy minden csere visszavonható legyen.',
     analysisOff:
-      'Ez a szerver nem tudja ellenőrizni a fájlok hangját (hiányzik az ffmpeg), ezért csak azok a dalok javulnak fel, amelyekről a Downtify tudja, hogy a YouTube-ról jöttek.',
+      'Ez a szerver nem tudja ellenőrizni a fájlok hangját (hiányzik az ffmpeg), ezért csak azok a dalok javulnak fel, amelyekről a Simply Sound tudja, hogy a YouTube-ról jöttek.',
     start: 'Indítás',
     stop: 'Leállítás',
     stopping: 'Leáll. A még töltődő dal a következő futásra vár.',
@@ -4834,10 +4834,10 @@ export default {
     },
     empty: 'Még semmi sincs találva',
     emptyHint:
-      'Nyomd meg az Indítást: a Downtify először átnézi a könyvtárat, aztán nekiáll a feljavításnak.',
+      'Nyomd meg az Indítást: a Simply Sound először átnézi a könyvtárat, aztán nekiáll a feljavításnak.',
     stopped: {
       unreachable:
-        'Leállt: a Downtify nem érte el az slskd-t. Ellenőrizd, hogy fut-e, majd nyomd meg az Indítást.',
+        'Leállt: a Simply Sound nem érte el az slskd-t. Ellenőrizd, hogy fut-e, majd nyomd meg az Indítást.',
       offline:
         'Leállt: az slskd nem kapcsolódik a Soulseek-hálózathoz. Magától újrakapcsolódik; később nyomd meg újra az Indítást.',
       not_configured:
@@ -4955,9 +4955,9 @@ export default {
       before: 'Egy dátum előtt kipróbáltak',
       different: 'A mostanitól eltérő beállításokkal kipróbáltak',
       unknown: {
-        one: '{count} dalt azelőtt próbált ki a Downtify, hogy a beállításokat mentette volna, ezért nem része ennek a választásnak.',
+        one: '{count} dalt azelőtt próbált ki a Simply Sound, hogy a beállításokat mentette volna, ezért nem része ennek a választásnak.',
         other:
-          '{count} dalt azelőtt próbált ki a Downtify, hogy a beállításokat mentette volna, ezért nem részei ennek a választásnak.',
+          '{count} dalt azelőtt próbált ki a Simply Sound, hogy a beállításokat mentette volna, ezért nem részei ennek a választásnak.',
       },
       whatCounts:
         'Itt ennyi számít: a Kerülendő formátumok és a hossz-tűrések. Ez a feladat mindig legalább 256 kbps-t kíván, bármit mond az slskd minimális bitrátája.',
@@ -4975,7 +4975,7 @@ export default {
       trash_off: 'A zenei kuka ki van kapcsolva ezen a szerveren.',
       library_only:
         'A csak könyvtár mód be van kapcsolva, így semmit sem lehet letölteni.',
-      not_ready: 'A Downtify még indul. Próbáld újra egy pillanat múlva.',
+      not_ready: 'A Simply Sound még indul. Próbáld újra egy pillanat múlva.',
       bad_date: 'Előbb válassz egy dátumot.',
       nothing_to_recheck:
         'Egy dal sem felel meg ennek a választásnak, ezért semmi nem indult el.',

@@ -162,7 +162,7 @@ async def resolve_podcast(request: Request) -> dict[str, Any]:
                 status_code=404,
                 detail=(
                     f'"{exc.show_name}" has no public RSS feed — likely a '
-                    'Spotify-exclusive show, which Downtify cannot download'
+                    'Spotify-exclusive show, which Simply Sound cannot download'
                 ),
             ) from exc
         except ValueError as exc:

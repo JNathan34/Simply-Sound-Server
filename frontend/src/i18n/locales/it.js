@@ -1,13 +1,13 @@
 export default {
   radioSettings: {
     title: 'Radio',
-    description: 'Collega Downtify a una stazione SUB/WAVE.',
+    description: 'Collega Simply Sound a una stazione SUB/WAVE.',
     connection: 'Indirizzo API SUB/WAVE',
-    noEndpoint: 'Imposta DOWNTIFY_SUBWAVE_URL sul server Downtify.',
+    noEndpoint: 'Imposta DOWNTIFY_SUBWAVE_URL sul server Simply Sound.',
     check: 'Verifica connessione',
     enable: 'Abilita la radio',
     enableHint:
-      'Consenti di ascoltare la radio e scegliere il programma in Downtify.',
+      'Consenti di ascoltare la radio e scegliere il programma in Simply Sound.',
     transition: 'Profilo di transizione',
     transitionHint:
       'Si applica prima della riproduzione quando non ci sono ascoltatori.',
@@ -285,7 +285,7 @@ export default {
     search: 'Cerca “{query}”',
     website: 'Sito ufficiale',
     failed: 'Impossibile cercarlo nei negozi.',
-    note: 'Bandcamp gira all’artista la maggior parte di ogni vendita. Sono semplici link: Downtify non vende nulla e non ci guadagna.',
+    note: 'Bandcamp gira all’artista la maggior parte di ogni vendita. Sono semplici link: Simply Sound non vende nulla e non ci guadagna.',
   },
   playlistSearch: {
     placeholder: 'Cerca in questa playlist',
@@ -300,14 +300,14 @@ export default {
     noMatchHint: 'Prova con altre parole o con un altro filtro.',
   },
   whatsNew: {
-    title: 'Novità di Downtify {version}',
+    title: 'Novità di Simply Sound {version}',
     intro:
-      'Downtify è stato aggiornato alla versione {version}. Ecco cosa è cambiato:',
+      'Simply Sound è stato aggiornato alla versione {version}. Ecco cosa è cambiato:',
     noHighlights:
-      'Downtify è stato aggiornato alla versione {version}. L’elenco completo delle modifiche è su GitHub.',
+      'Simply Sound è stato aggiornato alla versione {version}. L’elenco completo delle modifiche è su GitHub.',
     changelog: 'Tutte le modifiche',
     gotIt: 'Ho capito',
-    star: 'Ti piace Downtify? Lascia una stella su GitHub',
+    star: 'Ti piace Simply Sound? Lascia una stella su GitHub',
     reopen: 'Novità',
     reopenHint:
       'I punti salienti di questa versione e un link all’elenco completo delle modifiche.',
@@ -395,11 +395,11 @@ export default {
     unreadable: 'Qui non si può leggere l’uso della memoria.',
     sourceContainer: 'Letta dalla memoria del container.',
     sourceProcess:
-      'Letta dalla memoria di Downtify. Nessun limite del container trovato.',
+      'Letta dalla memoria di Simply Sound. Nessun limite del container trovato.',
     measured: "Misurato: {gb} GB, dall'uso più alto visto ({highest}).",
     usageTitle: 'Memoria per attività',
     usageEmpty:
-      'Ancora niente di misurato. Downtify annota la sua memoria a riposo, durante i download e durante ogni attività, e la mostra qui.',
+      'Ancora niente di misurato. Simply Sound annota la sua memoria a riposo, durante i download e durante ogni attività, e la mostra qui.',
     usageTask: 'Attività',
     usageAverage: 'Media',
     usagePeak: 'Picco abituale',
@@ -408,7 +408,7 @@ export default {
     usageNow: 'in corso, fino a {now}',
     usageExtra: '+{gb} sopra il riposo',
     usageHint:
-      'Tutta la memoria di Downtify durante ogni attività, programmi che avvia compresi, nelle ultime 20 volte. Dai a Downtify almeno il massimo, con margine.',
+      'Tutta la memoria di Simply Sound durante ogni attività, programmi che avvia compresi, nelle ultime 20 volte. Dai a Simply Sound almeno il massimo, con margine.',
     usage_idle: 'A riposo (niente in corso)',
     usage_downloads: 'Download',
     usage_downloads_full: 'Tutti i posti di download occupati',
@@ -419,13 +419,13 @@ export default {
     modeAuto: 'Automatico',
     modeManual: 'Imposta a mano',
     budgetLabel: 'Budget di memoria in GB',
-    autoHint: 'Downtify sceglie il budget in base al limite del container.',
+    autoHint: 'Simply Sound sceglie il budget in base al limite del container.',
     save: 'Salva',
     saved: 'Budget di memoria salvato',
     saveFailed: 'Impossibile salvare il budget di memoria',
     recommended: 'Limite del container consigliato: {gb} GB',
     why: 'Perché?',
-    part_base: 'Circa {gb} GB per Downtify stesso',
+    part_base: 'Circa {gb} GB per Simply Sound stesso',
     part_library: 'Circa {gb} GB per le dimensioni della tua libreria',
     part_downloads: 'Circa {gb} GB per i download in contemporanea',
     part_headroom: 'Circa {gb} GB di margine per un lavoro pesante',
@@ -437,7 +437,7 @@ export default {
     removeFailed: 'Impossibile rimuoverlo',
     interruptedTitle: 'Fermati da un riavvio',
     interruptedHint:
-      'Erano in corso o in attesa quando Downtify si è riavviato.',
+      'Erano in corso o in attesa quando Simply Sound si è riavviato.',
     startAgain: 'Riavvia',
     startTitle: 'Avvia un lavoro',
     ratingsHint:
@@ -615,7 +615,7 @@ export default {
       'Cerca su YouTube Music o incolla un link di Spotify o YouTube Music a un brano, un album o una playlist.',
     step2Title: 'Scaricala',
     step2Body:
-      'Downtify recupera l’audio e aggiunge a ogni file titolo, artista, album, copertina e testo.',
+      'Simply Sound recupera l’audio e aggiunge a ogni file titolo, artista, album, copertina e testo.',
     step3Title: 'Ascoltala ovunque',
     step3Body:
       'Riproducila qui, tieni le playlist sincronizzate con Monitoraggio playlist o collega Jellyfin, Plex o Navidrome alla tua libreria.',
@@ -655,7 +655,7 @@ export default {
       '«{title}» ha già un videoclip: questo prende il suo posto.',
     videoDownloadSong: 'Scarica brano + video',
     videoDownloadSongHint:
-      'Questo brano non è ancora nella tua libreria: Downtify lo scarica e poi salva questo video accanto.',
+      'Questo brano non è ancora nella tua libreria: Simply Sound lo scarica e poi salva questo video accanto.',
     videoSaved: 'Video salvato',
     videoSavedHint: 'Questo è il videoclip salvato con «{title}».',
     videoTaken: 'Ha già un video',
@@ -671,7 +671,7 @@ export default {
     typeSingle: 'Singolo',
     typeEp: 'EP',
     unsupportedLink:
-      'Downtify non può scaricare questo link. Incolla un brano, un album o una playlist di Spotify, un link di YouTube Music o un brano di SoundCloud.',
+      'Simply Sound non può scaricare questo link. Incolla un brano, un album o una playlist di Spotify, un link di YouTube Music o un brano di SoundCloud.',
     tipSearchTitle: 'Cerca per nome',
     tipSearchBody:
       'Scrivi un artista, un album o un brano: i risultati arrivano da YouTube Music.',
@@ -916,7 +916,7 @@ export default {
     memoryCarefulBody:
       'La memoria si sta riempiendo, quindi meno download vanno insieme e i monitoraggi vengono controllati uno alla volta. Torna normale da solo appena la memoria scende.',
     pausedKept:
-      'I brani in attesa restano in coda, anche se Downtify viene riavviato o aggiornato.',
+      'I brani in attesa restano in coda, anche se Simply Sound viene riavviato o aggiornato.',
     focusTitle: 'La modalità Focus è attiva',
     focusBody:
       'I download e i controlli dei monitoraggi aspettano che la coda di manutenzione sia vuota. Non si perde nulla.',
@@ -1036,7 +1036,7 @@ export default {
     noMatchesHint: 'Prova un altro filtro.',
     clearFilters: 'Cancella i filtri',
     loadFailed: 'Impossibile caricare la libreria',
-    loadFailedHint: 'Controlla che Downtify sia in esecuzione, poi riprova.',
+    loadFailedHint: 'Controlla che Simply Sound sia in esecuzione, poi riprova.',
     maybeDeleted: 'Potrebbe essere stato eliminato o rinominato.',
     backToLibrary: 'Torna alla libreria',
     selectAll: 'Seleziona tutto',
@@ -1081,7 +1081,7 @@ export default {
     replaceAudio: 'Usa registrazioni Deemix verificate',
     replaceAudioHint:
       'Fa corrispondere esattamente artista, titolo e album. Tieni la musica nella cartella di Deemix. Con corrispondenze ambigue gli originali restano intatti. Questa scansione sostituisce l’audio invece di riscriverne i tag.',
-    deleteOriginals: 'Rimuovi il vecchio audio di Downtify dopo l’importazione',
+    deleteOriginals: 'Rimuovi il vecchio audio di Simply Sound dopo l’importazione',
     deleteOriginalsHint:
       'Rimuove ogni originale verificato solo dopo aver aggiornato playlist, Mi piace e riferimenti di riproduzione. I file esterni e i file associati non vengono mai rimossi.',
     replacementProgress:
@@ -1093,7 +1093,7 @@ export default {
     subtitle:
       'Migliora la musica che hai già scaricato, invece di scaricarla di nuovo.',
     intro:
-      'Downtify esamina ogni brano della tua libreria e sistema quelli rimasti incompleti con una versione precedente: copertine piccole, testi mancanti, tag incompleti.',
+      'Simply Sound esamina ogni brano della tua libreria e sistema quelli rimasti incompleti con una versione precedente: copertine piccole, testi mancanti, tag incompleti.',
     audioNote:
       'I file audio non vengono mai sostituiti: si aggiornano solo copertine, testi e tag. Un brano scaricato dalla fonte sbagliata resta com’è: eliminalo e scaricalo di nuovo.',
     safeNote:
@@ -1125,7 +1125,7 @@ export default {
       'Cerca i brani senza testo tramite il tuo elenco di fonti dei testi e incorpora quello che trova.',
     metadata: 'Aggiorna i tag',
     metadataHint:
-      'Compila album, artista dell’album, data di uscita e numero di traccia da Spotify. Solo per i brani di cui Downtify conosce ancora il brano Spotify corrispondente.',
+      'Compila album, artista dell’album, data di uscita e numero di traccia da Spotify. Solo per i brani di cui Simply Sound conosce ancora il brano Spotify corrispondente.',
     tracksAffected: { one: '{count} brano', other: '{count} brani' },
     options: 'Opzioni',
     artworkMin: 'Migliora le copertine sotto',
@@ -1138,7 +1138,7 @@ export default {
     preferYoutube: 'Preferisci YouTube Music',
     recheck: 'Non ricontrollare un brano per',
     recheckHint:
-      'Un brano appena esaminato viene saltato alla scansione successiva. Una versione più recente di Downtify ricontrolla sempre tutto.',
+      'Un brano appena esaminato viene saltato alla scansione successiva. Una versione più recente di Simply Sound ricontrolla sempre tutto.',
     recheckDays: { one: '{count} giorno', other: '{count} giorni' },
     recheckNever: 'Controlla sempre ogni brano',
     start: 'Avvia il miglioramento',
@@ -1164,7 +1164,7 @@ export default {
       'Aggiunge l’ISRC della registrazione ai file che non ce l’hanno, solo quando Deezer lo conferma senza alcun dubbio.',
     isrcQuickTitle: 'ISRC per i brani più vecchi',
     isrcQuickHint:
-      'I brani scaricati prima che Downtify scrivesse gli ISRC non ne hanno. L’ISRC è il codice proprio della registrazione: permette a Downtify di individuare i duplicati e al cestino di riconoscere un file. Vengono aggiunti solo i codici che Deezer conferma senza alcun dubbio (stesso artista e titolo, durata entro 3 secondi); ogni altro file resta esattamente com’è. Prima cercali per vedere l’elenco.',
+      'I brani scaricati prima che Simply Sound scrivesse gli ISRC non ne hanno. L’ISRC è il codice proprio della registrazione: permette a Simply Sound di individuare i duplicati e al cestino di riconoscere un file. Vengono aggiunti solo i codici che Deezer conferma senza alcun dubbio (stesso artista e titolo, durata entro 3 secondi); ogni altro file resta esattamente com’è. Prima cercali per vedere l’elenco.',
     isrcLookupButton: 'Cerca gli ISRC (non scrive nulla)',
     isrcAddButton: 'Aggiungi gli ISRC',
     acoustid: 'Aggiungi gli ISRC dal suono',
@@ -1268,7 +1268,7 @@ export default {
     loadFailed: 'Impossibile caricare le tue statistiche.',
     startsNowTitle: 'Le tue statistiche di ascolto iniziano adesso',
     startsNowBody:
-      'Downtify non ha tenuto traccia dei brani che hai ascoltato prima, quindi gli ascolti si contano da adesso: un brano conta quando ne è stata riprodotta metà (o quattro minuti). I tuoi download vengono contati dall’inizio.',
+      'Simply Sound non ha tenuto traccia dei brani che hai ascoltato prima, quindi gli ascolti si contano da adesso: un brano conta quando ne è stata riprodotta metà (o quattro minuti). I tuoi download vengono contati dall’inizio.',
     tilePlays: 'Ascolti',
     tileTime: 'Tempo di ascolto',
     tileSongs: 'Brani',
@@ -1322,7 +1322,7 @@ export default {
     loadFailed: 'Impossibile caricare il tuo anno in musica.',
     since: 'Dal {date}',
     sinceBody:
-      'Downtify ha iniziato a contare i brani che ascolti il {date}, quindi il tuo anno parte da lì.',
+      'Simply Sound ha iniziato a contare i brani che ascolti il {date}, quindi il tuo anno parte da lì.',
     emptyTitle: 'Nessun ascolto nel {year}',
     emptyBody:
       'Un brano conta quando ne è stata riprodotta metà (o quattro minuti).',
@@ -1451,7 +1451,7 @@ export default {
     estimatedNote:
       'Prima del {date}, la dimensione è stimata dalle date dei brani ancora nella libreria, quindi i brani eliminati nel frattempo non sono inclusi.',
     allEstimatedNote:
-      'Da ora in poi Downtify registra la dimensione della libreria ogni ora. I giorni precedenti sono stimati dalle date dei brani ancora nella libreria.',
+      'Da ora in poi Simply Sound registra la dimensione della libreria ogni ora. I giorni precedenti sono stimati dalle date dei brani ancora nella libreria.',
     addedPerDay: 'Aggiunti al giorno',
     addedPerWeek: 'Aggiunti a settimana',
     sourcesTitle: 'Per fonte',
@@ -1490,11 +1490,11 @@ export default {
     downloadedBySource: 'Scaricati per fonte · {size}',
     noDownloads: 'In questo periodo non è stato scaricato nulla.',
     logEmptyNote:
-      'Nessun download è stato ancora contato: Downtify li conta a partire da questa versione.',
+      'Nessun download è stato ancora contato: Simply Sound li conta a partire da questa versione.',
     logSinceNote: 'I download vengono contati dal {date}.',
     cleanupTitle: 'Si potrebbe fare pulizia',
     cleanupHint:
-      'Spazio che Downtify riconosce come superfluo o residuo. Da qui non viene eliminato nulla.',
+      'Spazio che Simply Sound riconosce come superfluo o residuo. Da qui non viene eliminato nulla.',
     duplicatesTitle: 'Brani duplicati',
     duplicatesHint:
       '{exact} salvati due volte come lo stesso file, {likely} probabilmente lo stesso brano da un’altra fonte. La dimensione indica quanto si libererebbe tenendo solo la copia più grande.',
@@ -1504,7 +1504,7 @@ export default {
     },
     workingTitle: 'Copie di lavoro di slskd',
     workingHint:
-      'Trasferimenti Soulseek rimasti nella cartella di slskd dopo che Downtify li ha copiati nella libreria.',
+      'Trasferimenti Soulseek rimasti nella cartella di slskd dopo che Simply Sound li ha copiati nella libreria.',
     workingInPlace:
       'I file di slskd restano dove sono, quindi la cartella di slskd fa parte della libreria.',
     leftoversTitle: 'File temporanei residui',
@@ -1514,7 +1514,7 @@ export default {
       'File dei testi e copertine di album i cui brani non ci sono più.',
     foldersTitle: 'Cartelle',
     foldersHint:
-      'Tutto ciò che si trova nelle cartelle in cui scrive Downtify, per tipo.',
+      'Tutto ciò che si trova nelle cartelle in cui scrive Simply Sound, per tipo.',
     rescan: 'Scansiona di nuovo',
     scanFailed: 'Impossibile scansionare le cartelle.',
     scanning: 'Scansione delle cartelle…',
@@ -1561,7 +1561,7 @@ export default {
       'Non è stato possibile leggere alcune edizioni. Riprova più tardi per vederle tutte.',
     inLibrary: 'Nella tua libreria',
     download: { one: 'Scarica {count} brano', other: 'Scarica {count} brani' },
-    notFound: 'Downtify non ha trovato questo album',
+    notFound: 'Simply Sound non ha trovato questo album',
     notFoundBody:
       'Né Deezer né YouTube Music hanno {album} di {artist}. Puoi comunque cercarne i brani su YouTube Music.',
     failed: 'Impossibile cercare questo album',
@@ -1640,7 +1640,7 @@ export default {
       unavailable: 'La diagnostica non è disponibile per questa playlist.',
       items: {
         spotify_tracks: 'Brani su Spotify',
-        downloaded: 'Scaricati da Downtify',
+        downloaded: 'Scaricati da Simply Sound',
         physical_files: 'File fisici trovati',
         track_index: 'Mappature TrackIndex',
         monitor_history: 'Cronologia del monitoraggio',
@@ -1827,7 +1827,7 @@ export default {
     outputHint:
       'Tocca un dispositivo per riprodurre solo lì. L’altoparlante lo aggiunge o lo toglie.',
     ownPlayback: 'Riproduzione indipendente',
-    alone: 'Apri Downtify su un altro dispositivo per riprodurre in sincronia.',
+    alone: 'Apri Simply Sound su un altro dispositivo per riprodurre in sincronia.',
   },
   player: {
     unlockLayout: 'Sblocca il layout del lettore',
@@ -1849,9 +1849,9 @@ export default {
     karaoke: 'Karaoke',
     karaokeWindow: 'Apri in una nuova finestra',
     karaokeWindowBlocked:
-      'Il browser ha bloccato la nuova finestra. Consenti i pop-up per Downtify e riprova.',
+      'Il browser ha bloccato la nuova finestra. Consenti i pop-up per Simply Sound e riprova.',
     karaokeWaiting:
-      'In attesa di un brano dalla finestra principale di Downtify',
+      'In attesa di un brano dalla finestra principale di Simply Sound',
     fullscreen: 'Schermo intero',
     details: 'Dettagli',
     playing: 'In riproduzione',
@@ -2050,7 +2050,7 @@ export default {
     watched: 'In monitoraggio',
     personalMixTitle: 'Un mix di Spotify creato per un solo ascoltatore',
     personalMixBody:
-      'Daily Mix, Discover Weekly, Release Radar e le altre playlist “create per te” di Spotify mostrano i tuoi brani solo a te, quando hai effettuato l’accesso. Downtify legge Spotify senza un account, quindi riceve la versione che Spotify mostra a chi non ha effettuato l’accesso, spesso con brani completamente diversi. Per tenere la tua versione, copia i suoi brani in una tua playlist su Spotify e usa quella.',
+      'Daily Mix, Discover Weekly, Release Radar e le altre playlist “create per te” di Spotify mostrano i tuoi brani solo a te, quando hai effettuato l’accesso. Simply Sound legge Spotify senza un account, quindi riceve la versione che Spotify mostra a chi non ha effettuato l’accesso, spesso con brani completamente diversi. Per tenere la tua versione, copia i suoi brani in una tua playlist su Spotify e usa quella.',
     personalMixWatch: 'Monitora comunque',
     personalMixBadge: 'Mix personale',
     companionQueued:
@@ -2072,7 +2072,7 @@ export default {
       'Controlla la foto e apri il profilo se hai dubbi, poi segui quello giusto.',
     userLinkTitle: 'Questo è il link di un utente Spotify, non di un artista',
     userLinkBody:
-      'open.spotify.com/user/… è l’account di un ascoltatore: le playlist create da qualcuno, non la musica di un artista. Downtify non può monitorarlo. Le uscite di un artista sono nella sua pagina artista, open.spotify.com/artist/…, che ogni artista con musica su Spotify possiede.',
+      'open.spotify.com/user/… è l’account di un ascoltatore: le playlist create da qualcuno, non la musica di un artista. Simply Sound non può monitorarlo. Le uscite di un artista sono nella sua pagina artista, open.spotify.com/artist/…, che ogni artista con musica su Spotify possiede.',
     userLinkYours: 'Il tuo link',
     userLinkArtist: 'Link dell’artista',
     userLinkHint: 'Cerca invece il nome dell’artista e sceglilo dalla foto.',
@@ -2206,17 +2206,17 @@ export default {
   reconcile: {
     heldTitle: '{count} brani scaricati mancano dalle cartelle della libreria',
     heldBody:
-      'È una buona parte dei {checked} brani scaricati dai monitoraggi, quindi Downtify non li ha dimenticati: una cartella musicale potrebbe non essere montata o raggiungibile. Non viene riscaricato nulla finché non decidi. Se la cartella torna, questo avviso sparisce al prossimo controllo orario.',
+      'È una buona parte dei {checked} brani scaricati dai monitoraggi, quindi Simply Sound non li ha dimenticati: una cartella musicale potrebbe non essere montata o raggiungibile. Non viene riscaricato nulla finché non decidi. Se la cartella torna, questo avviso sparisce al prossimo controllo orario.',
     heldSample: 'Mostra i primi {count}',
     forget: 'Dimenticali',
     forgetTitle: 'Dimenticare {count} brani mancanti?',
     forgetBody:
       'I loro monitoraggi li riscaricheranno al prossimo controllo. Fallo solo se i file sono davvero spariti, non se una cartella è solo offline.',
     forgotten: 'Dimenticati: {count}. I loro monitoraggi li riscaricheranno.',
-    failed: 'Non ha funzionato. Downtify è ancora raggiungibile?',
+    failed: 'Non ha funzionato. Simply Sound è ancora raggiungibile?',
     removedTitle: "Brani dimenticati perché il file non c'è più ({count})",
     removedBody:
-      "Una volta all'ora Downtify controlla i brani scaricati dai monitoraggi. Un brano il cui file non è più in nessuna cartella della libreria viene dimenticato e il suo monitoraggio lo riscarica al prossimo controllo.",
+      "Una volta all'ora Simply Sound controlla i brani scaricati dai monitoraggi. Un brano il cui file non è più in nessuna cartella della libreria viene dimenticato e il suo monitoraggio lo riscarica al prossimo controllo.",
     clear: 'Svuota elenco',
   },
   watchProgress: {
@@ -2288,9 +2288,9 @@ export default {
       '{size}, presenti anche in altri monitoraggi, salvati una volta sola',
     tileFailing: 'In errore',
     unknownNote: {
-      one: '{count} brano è stato aggiunto prima che Downtify registrasse come i brani entrano in un monitoraggio.',
+      one: '{count} brano è stato aggiunto prima che Simply Sound registrasse come i brani entrano in un monitoraggio.',
       other:
-        '{count} brani sono stati aggiunti prima che Downtify registrasse come i brani entrano in un monitoraggio.',
+        '{count} brani sono stati aggiunti prima che Simply Sound registrasse come i brani entrano in un monitoraggio.',
     },
     missingNote: {
       one: '{count} brano registrato da questo monitoraggio non è più su disco.',
@@ -2322,9 +2322,9 @@ export default {
       other: '{count} sono arrivati con il primo controllo',
     },
     periodUnknown: {
-      one: '{count} di questi è stato registrato prima che Downtify tenesse traccia di come',
+      one: '{count} di questi è stato registrato prima che Simply Sound tenesse traccia di come',
       other:
-        '{count} di questi sono stati registrati prima che Downtify tenesse traccia di come',
+        '{count} di questi sono stati registrati prima che Simply Sound tenesse traccia di come',
     },
     barsPerDay: 'Nuovi brani al giorno',
     barsPerWeek: 'Nuovi brani a settimana',
@@ -2357,8 +2357,8 @@ export default {
   songDetails: {
     menu: 'Dettagli del brano',
     title: 'Dettagli del brano',
-    body: 'Cosa ha salvato Downtify su questo file e come corrisponde in Navidrome.',
-    failed: 'Impossibile caricare i dettagli. Downtify è ancora raggiungibile?',
+    body: 'Cosa ha salvato Simply Sound su questo file e come corrisponde in Navidrome.',
+    failed: 'Impossibile caricare i dettagli. Simply Sound è ancora raggiungibile?',
     fileTitle: 'File',
     stored: 'Salvato come',
     onDisk: 'Sul server',
@@ -2376,7 +2376,7 @@ export default {
       duration: 'Durata',
       isrc: 'ISRC',
     },
-    savedTitle: 'Salvato da Downtify',
+    savedTitle: 'Salvato da Simply Sound',
     spotify: 'Brano Spotify',
     provider: 'Scaricato da',
     watches: 'Monitoraggi',
@@ -2421,7 +2421,7 @@ export default {
       title: 'corrisponde per titolo e durata',
       any: 'corrisponde',
     },
-    searches: 'Ricerche fatte da Downtify',
+    searches: 'Ricerche fatte da Simply Sound',
     found: { one: '{count} trovato', other: '{count} trovati' },
     fallback: 'riserva',
     offered: 'Brani proposti da Navidrome',
@@ -2438,7 +2438,7 @@ export default {
     body: 'I monitoraggi di Monitoraggio playlist che l’hanno portato nella tua libreria.',
     failed: 'Impossibile caricare la provenienza di questo brano.',
     firstTitle: 'Scaricato per la prima volta da',
-    none: 'Nessun monitoraggio l’ha scaricato: è stato scaricato a mano, o prima che Downtify ne tenesse traccia.',
+    none: 'Nessun monitoraggio l’ha scaricato: è stato scaricato a mano, o prima che Simply Sound ne tenesse traccia.',
     otherAccount: 'Un monitoraggio di un altro account',
     backfill: 'Primo controllo',
     estimated: 'Probabilmente',
@@ -2489,7 +2489,7 @@ export default {
     detach: 'Scollega dalla fonte',
     detachTitle: 'Scollegare “{name}” dalla sua fonte?',
     detachBody:
-      'Potrai aggiungere e rimuovere brani. I suoi brani restano come sono, ma Downtify smette di tenerla allineata con Spotify o YouTube Music e rimuove il suo monitoraggio, se ne ha uno.',
+      'Potrai aggiungere e rimuovere brani. I suoi brani restano come sono, ma Simply Sound smette di tenerla allineata con Spotify o YouTube Music e rimuove il suo monitoraggio, se ne ha uno.',
     detached: '“{name}” ora si può modificare',
     by: 'di {owner}',
     sharedWithCount: {
@@ -2508,7 +2508,7 @@ export default {
   settings: {
     apps: 'App',
     title: 'Impostazioni',
-    subtitle: 'Come Downtify trova, scarica e tagga la tua musica.',
+    subtitle: 'Come Simply Sound trova, scarica e tagga la tua musica.',
     sections: 'Sezioni',
     general: 'Generali',
     sources: 'Fonti audio',
@@ -2586,7 +2586,7 @@ export default {
       'Gli utenti possono condividere le loro playlist con altri utenti o renderle pubbliche. Se è disattivato, tutte le playlist condivise restano nascoste finché non lo riattivi.',
     perUserLibrary: 'Ogni utente ha la propria libreria',
     perUserLibraryHint:
-      'Gli utenti vedono solo i brani che hanno scaricato, più quelli delle playlist che possono aprire. Gli amministratori continuano a vedere tutto. I brani che nessuno ha scaricato tramite Downtify (aggiunti a mano alla cartella) vengono quindi mostrati solo agli amministratori.',
+      'Gli utenti vedono solo i brani che hanno scaricato, più quelli delle playlist che possono aprire. Gli amministratori continuano a vedere tutto. I brani che nessuno ha scaricato tramite Simply Sound (aggiunti a mano alla cartella) vengono quindi mostrati solo agli amministratori.',
     userFolders: 'Una cartella per ogni utente',
     userFoldersHint:
       'I nuovi download di ogni utente vengono salvati in una cartella tutta sua, con il suo nome, dentro la cartella della musica, così altre app (una libreria Navidrome per persona, per esempio) leggono la musica di ciascuno separatamente. Un brano che qualcun altro ha già viene collegato nella cartella invece di essere scaricato di nuovo. I brani già nella libreria restano dove sono.',
@@ -2616,13 +2616,13 @@ export default {
     sourceNeedsSlskd:
       'slskd: il tuo server slskd, collegato alla rete gratuita Soulseek. Nessun abbonamento; la qualità è quella che la gente condivide, spesso FLAC o MP3 320.',
     sourceNeedsDeemix:
-      'Deemix: il tuo server Deemix e il tuo account Deezer. Un account gratuito ottiene solo MP3 a 128 kbps; MP3 320 e FLAC richiedono un abbonamento Deezer a pagamento. Downtify non ne fornisce né ne aggira uno.',
+      'Deemix: il tuo server Deemix e il tuo account Deezer. Un account gratuito ottiene solo MP3 a 128 kbps; MP3 320 e FLAC richiedono un abbonamento Deezer a pagamento. Simply Sound non ne fornisce né ne aggira uno.',
     sourceNeedsYoutube:
       'YouTube Music e YouTube: niente da configurare. L’audio è compresso con perdita (circa 128–160 kbps).',
     sourceNeedsSoundcloud:
       'SoundCloud: niente da configurare, nessun account. Gli stream sono di solito a 128–160 kbps.',
     sourceNeedsCover:
-      'Qualunque sia la fonte, la copertina incorporata è quella che Downtify recupera per il brano (Impostazioni → Download e file → Dimensione della copertina).',
+      'Qualunque sia la fonte, la copertina incorporata è quella che Simply Sound recupera per il brano (Impostazioni → Download e file → Dimensione della copertina).',
     deemixTitle: 'Deemix',
     deemixHint:
       'Scarica dal tuo server Deemix. La qualità richiesta necessita dell’abbonamento Deezer corrispondente.',
@@ -2631,7 +2631,7 @@ export default {
       'Tieni audio, copertine e testi nella cartella condivisa di Deemix, senza riscriverne i tag. Configura un file ARL privato sul server; non incollarlo qui.',
     deemixUrl: 'URL del server Deemix',
     deemixRemote: 'Cartella di download in Deemix',
-    deemixLocal: 'Stessa cartella in Downtify (supporta la sola lettura)',
+    deemixLocal: 'Stessa cartella in Simply Sound (supporta la sola lettura)',
     deemixQuality: 'Qualità audio',
     slskdTitle: 'slskd',
     slskdAttempts: 'Tentativi sui candidati',
@@ -2645,7 +2645,7 @@ export default {
     slskdKey: 'Chiave API',
     slskdFolder: 'Cartella di download di slskd',
     slskdFolderHint:
-      'Il percorso all’interno del container di Downtify, non sull’host.',
+      'Il percorso all’interno del container di Simply Sound, non sull’host.',
     slskdQueuedTimeout: 'Timeout in coda',
     slskdOutagePause: 'Sospendi i download quando slskd non funziona',
     slskdOutagePauseHint:
@@ -2660,7 +2660,7 @@ export default {
       'Attivo: tagga i file dove sono e li mantiene. Disattivo: li copia e li tagga nella cartella dei download, poi rimuove l’originale dopo un’importazione riuscita. Se la copia, il tagging o la verifica non riescono, l’originale viene mantenuto.',
     slskdKeepCover: 'Mantieni la copertina del file quando è più grande',
     slskdKeepCoverHint:
-      'I file condivisi spesso contengono la copertina dell’album a grandezza piena. Attivo: un file di slskd mantiene la propria copertina quando è più grande di quella che Downtify recupera (Spotify, YouTube Music). Disattivo: la copertina recuperata la sostituisce sempre.',
+      'I file condivisi spesso contengono la copertina dell’album a grandezza piena. Attivo: un file di slskd mantiene la propria copertina quando è più grande di quella che Simply Sound recupera (Spotify, YouTube Music). Disattivo: la copertina recuperata la sostituisce sempre.',
     slskdLadderGroup: 'Qualità slskd',
     slskdLadderGroupHint:
       'Quali file di Soulseek può scegliere slskd, il migliore per primo. Ogni numero significa «suona come un MP3 a questo bitrate»; gli altri formati vengono convertiti con una tabella integrata.',
@@ -2765,7 +2765,7 @@ export default {
     cookiesSignedOutHint:
       'YouTube non accetta più questi cookie. Accedi a YouTube in una finestra privata, esporta un nuovo cookies.txt, chiudi la finestra e carica qui il file.',
     cookiesKeepAliveHint:
-      'Downtify mantiene attivi questi cookie aggiornandoli ogni pochi minuti. Esportali da una finestra privata e poi chiudila: una scheda del browser lasciata aperta li rinnova e disconnette questa copia.',
+      'Simply Sound mantiene attivi questi cookie aggiornandoli ogni pochi minuti. Esportali da una finestra privata e poi chiudila: una scheda del browser lasciata aperta li rinnova e disconnette questa copia.',
     ytdlpTitle: 'yt-dlp',
     ytdlpHint:
       'Il programma che scarica da YouTube. YouTube cambia spesso, e una versione vecchia di yt-dlp fa fallire ogni download finché non viene aggiornata.',
@@ -2776,16 +2776,16 @@ export default {
     ytdlpChecked: 'controllato {when}',
     ytdlpAuto: 'Aggiorna yt-dlp automaticamente',
     ytdlpAutoHint:
-      'Una volta al giorno Downtify cerca una versione più recente di yt-dlp, la scarica da PyPI, la verifica con il checksum pubblicato e la prova su un video di YouTube. Viene usata solo una versione che supera i controlli; quella precedente viene conservata.',
+      'Una volta al giorno Simply Sound cerca una versione più recente di yt-dlp, la scarica da PyPI, la verifica con il checksum pubblicato e la prova su un video di YouTube. Viene usata solo una versione che supera i controlli; quella precedente viene conservata.',
     ytdlpAutoRestart: 'Riavvia quando è inattivo',
     ytdlpAutoRestartHint:
-      'Una nuova versione di yt-dlp viene caricata all’avvio di Downtify. Con questa opzione attiva, Downtify si riavvia da solo quando non c’è niente in download o in esecuzione.',
+      'Una nuova versione di yt-dlp viene caricata all’avvio di Simply Sound. Con questa opzione attiva, Simply Sound si riavvia da solo quando non c’è niente in download o in esecuzione.',
     ytdlpCheck: 'Controlla ora',
     ytdlpChecking: 'Controllo…',
     ytdlpDownloading: 'Download…',
     ytdlpTesting: 'Test…',
     ytdlpRestart: 'Riavvia ora',
-    ytdlpRestarting: 'Riavvio di Downtify…',
+    ytdlpRestarting: 'Riavvio di Simply Sound…',
     ytdlpPending:
       'yt-dlp {version} è pronto e verrà caricato al prossimo riavvio.',
     ytdlpPendingImage:
@@ -2793,9 +2793,9 @@ export default {
     ytdlpUsePrevious: 'Torna alla {version}',
     ytdlpUseImage: 'Usa la versione integrata',
     ytdlpUseImageConfirm:
-      'Tornare alla versione di yt-dlp fornita con Downtify? Anche l’aggiornamento automatico verrà disattivato.',
+      'Tornare alla versione di yt-dlp fornita con Simply Sound? Anche l’aggiornamento automatico verrà disattivato.',
     ytdlpUpdateOut:
-      'È uscito yt-dlp {version}. Attiva l’aggiornamento automatico per usarlo prima della prossima versione di Downtify.',
+      'È uscito yt-dlp {version}. Attiva l’aggiornamento automatico per usarlo prima della prossima versione di Simply Sound.',
     ytdlpFailing:
       'I download da YouTube continuano a non riuscire ({count} di fila). Ultimo errore: {error}',
     ytdlpBootError:
@@ -2805,14 +2805,14 @@ export default {
     ytdlpRepairing: 'Riparazione…',
     ytdlpInstallingDeno: 'Installazione di Deno…',
     ytdlpRepairHint:
-      'Quando i download da YouTube continuano a fallire, Downtify li ripara da solo: svuota la cache di yt-dlp e prova i client del lettore propri di yt-dlp; con l’aggiornamento attivo, anche l’ultima versione di yt-dlp, poi la sua build nightly e un Deno più recente. «Ripara ora» fa lo stesso subito.',
+      'Quando i download da YouTube continuano a fallire, Simply Sound li ripara da solo: svuota la cache di yt-dlp e prova i client del lettore propri di yt-dlp; con l’aggiornamento attivo, anche l’ultima versione di yt-dlp, poi la sua build nightly e un Deno più recente. «Ripara ora» fa lo stesso subito.',
     ytdlpRepaired: 'Ultima riparazione {when}: {text}',
     ytdlpNotRepaired: 'L’ultima riparazione {when} non è servita: {text}',
     ytdlpDeno: 'Deno {version}',
     ytdlpDenoMissing: 'Deno non trovato',
     ytdlpClientsYtdlp:
-      'I download usano i client del lettore propri di yt-dlp, perché l’elenco di Downtify ha smesso di funzionare.',
-    ytdlpUseOwnClients: 'Usa i client di Downtify',
+      'I download usano i client del lettore propri di yt-dlp, perché l’elenco di Simply Sound ha smesso di funzionare.',
+    ytdlpUseOwnClients: 'Usa i client di Simply Sound',
     ytdlpNotify:
       'Impostazioni > Notifiche può avvisarti quando i download da YouTube continuano a non riuscire, quando yt-dlp viene aggiornato e quando i cookie risultano disconnessi.',
     diskSpaceGroup: 'Spazio su disco',
@@ -2832,7 +2832,7 @@ export default {
     youtubeInfoWhatLabel: 'Cosa scarica YouTube',
     youtubeInfoWhat:
       'Con un account gratuito (con o senza cookie), Opus a circa 130–160 kbps oppure AAC a 128 kbps. YouTube non serve mai MP3. Premium aggiunge AAC 256.',
-    youtubeInfoAfterLabel: 'Dopo che Downtify lo converte in «MP3 320»',
+    youtubeInfoAfterLabel: 'Dopo che Simply Sound lo converte in «MP3 320»',
     youtubeInfoAfter:
       'Il file dice 320, ma suona ancora come l’Opus da cui viene (circa Mid o Low sulle fasce di slskd) o appena peggio, perché convertire un formato con perdita in un altro perde ancora un po’. Il file è circa 2,5 volte più grande dell’originale (un brano di 4 minuti: circa 3,9 MB in Opus contro circa 9,6 MB in MP3 320).',
     youtubeInfoSoLabel: 'Quindi',
@@ -3041,7 +3041,7 @@ export default {
     ratingsFirstRows: 'Vengono mostrati i primi {count} brani.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
-      'Replica le playlist scaricate in Navidrome. La sua cartella musicale deve includere i download di Downtify.',
+      'Replica le playlist scaricate in Navidrome. La sua cartella musicale deve includere i download di Simply Sound.',
     navidromeEnabled: 'Usa Navidrome',
     navidromeEnabledHint:
       'Richiede l’URL del server, un nome utente e una password.',
@@ -3051,7 +3051,7 @@ export default {
     navidromeAdminUser: 'Nome utente amministratore',
     navidromeAdminPassword: 'Password amministratore',
     navidromeAdminHint:
-      'Facoltativo: permette a Downtify di avviare una scansione della libreria, così i nuovi brani compaiono prima.',
+      'Facoltativo: permette a Simply Sound di avviare una scansione della libreria, così i nuovi brani compaiono prima.',
     test: {
       connection_not_deemix: 'Il server non è un’istanza Deemix compatibile.',
       quality_unavailable:
@@ -3060,12 +3060,12 @@ export default {
       testing: 'Prova in corso…',
       needFields: 'Prima compila i campi qui sopra.',
       requestFailed:
-        'Impossibile eseguire la prova. Downtify è ancora raggiungibile?',
+        'Impossibile eseguire la prova. Simply Sound è ancora raggiungibile?',
       connected: 'Connesso a {server}.',
       unknown: 'Risposta inattesa dalla prova ({code}).',
       config_missing: 'Prima compila i campi obbligatori.',
       connection_unreachable:
-        'Impossibile raggiungere {url}. Controlla l’indirizzo e che il server sia in esecuzione e raggiungibile da Downtify.',
+        'Impossibile raggiungere {url}. Controlla l’indirizzo e che il server sia in esecuzione e raggiungibile da Simply Sound.',
       connection_timeout: '{url} non ha risposto in tempo.',
       connection_bad_url:
         'L’indirizzo non è valido. Deve iniziare con http:// o https://.',
@@ -3083,16 +3083,16 @@ export default {
       soulseek_ok: 'slskd è connesso a Soulseek.',
       soulseek_offline:
         'slskd non è connesso a Soulseek. Non troverà nulla finché non lo sarà.',
-      folder_ok: 'Downtify può leggere {detail}.',
+      folder_ok: 'Simply Sound può leggere {detail}.',
       folder_missing:
-        'Downtify non può leggere {detail}. Deve essere la cartella in cui scarica slskd, montata in questo container.',
+        'Simply Sound non può leggere {detail}. Deve essere la cartella in cui scarica slskd, montata in questo container.',
       scan_ok: 'Questo account può avviare scansioni della libreria.',
       scan_not_admin:
         'Questo account non può avviare scansioni della libreria: Navidrome lo consente solo agli amministratori. Inserisci nome utente e password dell’amministratore così i nuovi brani compaiono prima.',
       scan_not_admin_separate:
         'L’account amministratore non è un amministratore, quindi non può avviare scansioni della libreria.',
       paths_real:
-        'Navidrome dice a Downtify dove si trovano i suoi file, quindi i brani vengono abbinati per file.',
+        'Navidrome dice a Simply Sound dove si trovano i suoi file, quindi i brani vengono abbinati per file.',
       paths_generated:
         'Navidrome nasconde dove si trovano i suoi file, quindi alcuni brani potrebbero mancare dalle playlist. In Navidrome apri Players, modifica «{detail}» e attiva Report Real Path.',
       scan_bad_admin:
@@ -3103,13 +3103,13 @@ export default {
       'Dopo i download delle playlist e i controlli del monitoraggio, mantiene una playlist di Navidrome con lo stesso nome.',
     navidromeM3uImport: 'Lascia che Navidrome importi le playlist M3U',
     navidromeM3uImportHint:
-      'Navidrome trasforma ogni M3U scritto da Downtify in una playlist con la sua copertina. Con questa opzione attiva, Downtify non ne crea una seconda tramite l’API.',
+      'Navidrome trasforma ogni M3U scritto da Simply Sound in una playlist con la sua copertina. Con questa opzione attiva, Simply Sound non ne crea una seconda tramite l’API.',
     discoverNavidromePlays: 'Usa gli ascolti di Navidrome in Scopri',
     discoverNavidromePlaysHint:
       'Ciò che questo account Navidrome ascolta e aggiunge ai preferiti conta nei suggerimenti di Scopri, per gli amministratori (Navidrome indica solo gli ascolti dell’account stesso).',
     navidromeScanWhenIdle: 'Rimanda le scansioni finché nessuno ascolta',
     navidromeScanWhenIdleHint:
-      'Mentre un’app di Navidrome sta riproducendo, la scansione che Downtify avvia dopo i download attende, con un controllo ogni minuto, così la riproduzione non viene interrotta. I nuovi brani compaiono in Navidrome quando la riproduzione si ferma.',
+      'Mentre un’app di Navidrome sta riproducendo, la scansione che Simply Sound avvia dopo i download attende, con un controllo ogni minuto, così la riproduzione non viene interrotta. I nuovi brani compaiono in Navidrome quando la riproduzione si ferma.',
     navidromePublic: 'Rendi pubbliche le playlist di Navidrome',
     primaryLibrary: 'Cartella principale della libreria',
     primaryLibraryHint:
@@ -3120,7 +3120,7 @@ export default {
       'Conserva su disco le copertine estratte così la libreria si carica più velocemente. Occupa spazio aggiuntivo.',
     reconcile: 'Correggi i percorsi della libreria',
     reconcileHint:
-      'Hai spostato o rinominato file fuori da Downtify? Questa funzione aggiorna i percorsi salvati e riscrive le playlist M3U e Navidrome quando sono attive.',
+      'Hai spostato o rinominato file fuori da Simply Sound? Questa funzione aggiorna i percorsi salvati e riscrive le playlist M3U e Navidrome quando sono attive.',
     reconcileButton: 'Correggi i percorsi',
     reconcilePaths: {
       one: 'Aggiornato {count} percorso.',
@@ -3142,7 +3142,7 @@ export default {
       'Cartelle di audio che hai già. I file restano dove sono. La sincronizzazione legge i tag, recupera testi e copertina quando mancano (gli stessi extra di un download) e li archivia sotto gli artisti corrispondenti. In Docker, usa il percorso all’interno del container e monta la cartella dell’host.',
     externalLibraryFolder: 'Cartella',
     externalLibraryFolderHint:
-      'Il percorso all’interno del container di Downtify, non sull’host.',
+      'Il percorso all’interno del container di Simply Sound, non sull’host.',
     externalLibraryPlaceholder: '/music/collection',
     externalLibraryAdd: 'Aggiungi cartella',
     externalLibraryRemove: 'Rimuovi cartella',
@@ -3189,13 +3189,13 @@ export default {
     version: 'Versione {version}',
     upToDate: 'Aggiornato',
     source: 'Codice sorgente',
-    sourceHint: 'Downtify è open source.',
+    sourceHint: 'Simply Sound è open source.',
     docs: 'Documentazione',
     docsHint: 'Installazione, impostazioni e riferimento dell’API.',
     openDocs: 'Apri la documentazione',
-    supportTitle: 'Sostieni Downtify',
+    supportTitle: 'Sostieni Simply Sound',
     supportHint:
-      'Downtify è gratuito, senza pubblicità né piani a pagamento, ed è mantenuto nel tempo libero con l’aiuto della community. Se si è guadagnato un posto sul tuo server, ecco alcuni modi per ricambiare.',
+      'Simply Sound è gratuito, senza pubblicità né piani a pagamento, ed è mantenuto nel tempo libero con l’aiuto della community. Se si è guadagnato un posto sul tuo server, ecco alcuni modi per ricambiare.',
     supportSponsor: 'GitHub Sponsors',
     supportSponsorHint:
       'Sostieni lo sviluppo ogni mese o una tantum. Aiuta a pagare il tempo dedicato a ogni versione.',
@@ -3204,7 +3204,7 @@ export default {
     supportCoffeeHint: 'Un ringraziamento una tantum, senza account GitHub.',
     supportCoffeeButton: 'Offri un caffè',
     supportStar: 'Metti una stella al repository',
-    supportStarHint: 'È gratis e aiuta altre persone a trovare Downtify.',
+    supportStarHint: 'È gratis e aiuta altre persone a trovare Simply Sound.',
     supportStarButton: 'Stella su GitHub',
     supportFeedback: 'Segnala un problema o suggerisci un’idea',
     supportFeedbackHint:
@@ -3212,7 +3212,7 @@ export default {
     supportFeedbackButton: 'Apri una issue',
     supportTranslate: 'Aiuta a tradurre',
     supportTranslateHint:
-      'Porta Downtify nella tua lingua o migliora una traduzione esistente.',
+      'Porta Simply Sound nella tua lingua o migliora una traduzione esistente.',
     supportTranslateButton: 'Come tradurre',
     diagnostics: 'Esporta diagnostica',
     diagnosticsHint:
@@ -3229,7 +3229,7 @@ export default {
       'Come si può raggiungere questo server. Solo gli amministratori lo vedono.',
     experimental: 'Sperimentale',
     experimentalHint:
-      'Le app mobili sono ancora in sviluppo. L’app Android non ha ancora una versione pubblicata, e il funzionamento di abbinamento e streaming potrebbe cambiare tra una versione di Downtify e l’altra.',
+      'Le app mobili sono ancora in sviluppo. L’app Android non ha ancora una versione pubblicata, e il funzionamento di abbinamento e streaming potrebbe cambiare tra una versione di Simply Sound e l’altra.',
   },
   shortcuts: {
     title: 'Scorciatoie da tastiera',
@@ -3252,7 +3252,7 @@ export default {
     help: 'Mostra le scorciatoie',
   },
   auth: {
-    signInTitle: 'Accedi a Downtify',
+    signInTitle: 'Accedi a Simply Sound',
     signInBody: 'Accedi con nome utente e password.',
     signInBodyOidcOnly: 'Accedi con il tuo provider di identità.',
     username: 'Nome utente',
@@ -3265,7 +3265,7 @@ export default {
     tooMany: 'Troppi tentativi. Attendi qualche minuto e riprova.',
     forgotHint:
       'Hai dimenticato la password dell’amministratore? Esegui “python main.py auth-reset” sul server.',
-    noticeTitle: 'Ora Downtify ha gli account utente',
+    noticeTitle: 'Ora Simply Sound ha gli account utente',
     noticeBody:
       'Ora tutti accedono con nome utente e password, e un amministratore può aggiungere account per altre persone in Impostazioni → Utenti. Accedi con:',
     noticeKeptPassword: 'la password che avevi impostato prima',
@@ -3274,7 +3274,7 @@ export default {
   },
   companion: {
     title: 'Companion di Spotify',
-    hint: 'Permette ai monitoraggi di seguire la tua versione dei mix personali di Spotify (Daily Mix, Discover Weekly, mix per umore…), non quella generica che Downtify vede senza accesso. Il companion è un’estensione del browser che li legge in un browser in cui hai effettuato l’accesso a Spotify, sul tuo computer o in un container browser sul tuo server. Il tuo accesso a Spotify resta in quel browser.',
+    hint: 'Permette ai monitoraggi di seguire la tua versione dei mix personali di Spotify (Daily Mix, Discover Weekly, mix per umore…), non quella generica che Simply Sound vede senza accesso. Il companion è un’estensione del browser che li legge in un browser in cui hai effettuato l’accesso a Spotify, sul tuo computer o in un container browser sul tuo server. Il tuo accesso a Spotify resta in quel browser.',
     enable: 'Leggi i mix personali con il companion',
     enableHint:
       'Quando è attivo, i mix personali non vengono mai letti senza accesso: se il companion non riesce a leggerli, restano in attesa.',
@@ -3344,13 +3344,13 @@ export default {
   },
   aurral: {
     title: 'Aurral',
-    hint: 'Permetti ad Aurral di scaricare musica tramite Downtify. Facoltativo: non cambia nulla finché non lo attivi.',
-    enable: 'Permetti ad Aurral di scaricare tramite Downtify',
+    hint: 'Permetti ad Aurral di scaricare musica tramite Simply Sound. Facoltativo: non cambia nulla finché non lo attivi.',
+    enable: 'Permetti ad Aurral di scaricare tramite Simply Sound',
     enableHint:
-      'Il plugin Downtify di Aurral potrà allora cercare qui e ottenere brani e album. I suoi download vanno in una cartella separata, non nella tua libreria, e vengono eliminati appena Aurral li ha ricevuti.',
+      'Il plugin Simply Sound di Aurral potrà allora cercare qui e ottenere brani e album. I suoi download vanno in una cartella separata, non nella tua libreria, e vengono eliminati appena Aurral li ha ricevuti.',
     key: 'Chiave per Aurral',
     keyHint:
-      'Incollala nelle impostazioni del plugin Downtify in Aurral, insieme all’indirizzo di questo server. È elencata in App abbinate, dove puoi revocarla.',
+      'Incollala nelle impostazioni del plugin Simply Sound in Aurral, insieme all’indirizzo di questo server. È elencata in App abbinate, dove puoi revocarla.',
     makeKey: 'Crea una chiave',
     plugin: 'Il plugin di Aurral',
     keyOnce: 'Copiala ora: non verrà più mostrata.',
@@ -3377,7 +3377,7 @@ export default {
     make: 'Crea password per app',
     password: 'Password per app',
     passwordOnce:
-      'Copiala ora: non viene più mostrata. La tua password di Downtify non funziona nelle app Subsonic.',
+      'Copiala ora: non viene più mostrata. La tua password di Simply Sound non funziona nelle app Subsonic.',
     copy: 'Copia',
     copied: 'Copiata',
     listed:
@@ -3385,12 +3385,12 @@ export default {
   },
   listenbrainz: {
     title: 'ListenBrainz',
-    hint: 'Invia i brani che ascolti al tuo profilo ListenBrainz: in Downtify, nelle sue app e nelle app Subsonic collegate a Downtify. Solo i tuoi ascolti, con il tuo token.',
+    hint: 'Invia i brani che ascolti al tuo profilo ListenBrainz: in Simply Sound, nelle sue app e nelle app Subsonic collegate a Simply Sound. Solo i tuoi ascolti, con il tuo token.',
     navidrome: 'Navidrome invia già i tuoi ascolti a ListenBrainz?',
     navidromeHint:
-      'Attivalo se hai attivato lo scrobbling su ListenBrainz in Navidrome. Downtify allora non invia nulla e lascia fare a Navidrome.',
+      'Attivalo se hai attivato lo scrobbling su ListenBrainz in Navidrome. Simply Sound allora non invia nulla e lascia fare a Navidrome.',
     navidromeOn:
-      'Downtify non invierà i tuoi ascolti. Navidrome invia solo ciò che ascolti nelle app collegate a Navidrome: i brani riprodotti in Downtify, nelle app Downtify o nelle app Subsonic collegate a Downtify non passano da Navidrome, quindi non arriveranno su ListenBrainz. Disattivalo perché Downtify invii anche quelli; niente viene contato due volte.',
+      'Simply Sound non invierà i tuoi ascolti. Navidrome invia solo ciò che ascolti nelle app collegate a Navidrome: i brani riprodotti in Simply Sound, nelle app Simply Sound o nelle app Subsonic collegate a Simply Sound non passano da Navidrome, quindi non arriveranno su ListenBrainz. Disattivalo perché Simply Sound invii anche quelli; niente viene contato due volte.',
     enable: 'Invia i miei ascolti a ListenBrainz',
     enableHint:
       'Un brano conta quando ne è stata riprodotta metà (o quattro minuti), come nella pagina Statistiche.',
@@ -3427,9 +3427,9 @@ export default {
       'Impossibile raggiungere ListenBrainz per verificare il token. Riprova più tardi.',
     discovery: {
       title: 'Playlist settimanali',
-      hint: 'ListenBrainz crea playlist per te in base a ciò che ascolti. Seguine una e Downtify ne scarica i brani, poi segue ogni nuova playlist appena esce.',
+      hint: 'ListenBrainz crea playlist per te in base a ciò che ascolti. Seguine una e Simply Sound ne scarica i brani, poi segue ogni nuova playlist appena esce.',
       needToken:
-        'Prima salva qui sopra il tuo token utente di ListenBrainz: Downtify trova le tue playlist tramite il tuo nome su ListenBrainz.',
+        'Prima salva qui sopra il tuo token utente di ListenBrainz: Simply Sound trova le tue playlist tramite il tuo nome su ListenBrainz.',
       watch: 'Segui',
       open: 'Apri il monitoraggio',
       oldSongs: 'Brani che escono dalla playlist',
@@ -3465,13 +3465,13 @@ export default {
         notAdmin:
           'Solo i monitoraggi di un amministratore fanno pulizia, quindi da questo non viene rimosso nulla.',
         noNavidrome:
-          'Navidrome non è configurato nelle Impostazioni, quindi contano solo gli ascolti in Downtify. Se ascolti tramite Navidrome (ad esempio in Symfonium), configura Impostazioni → Navidrome con lo stesso account Navidrome, così contano anche quegli ascolti, stelle e voti.',
+          'Navidrome non è configurato nelle Impostazioni, quindi contano solo gli ascolti in Simply Sound. Se ascolti tramite Navidrome (ad esempio in Symfonium), configura Impostazioni → Navidrome con lo stesso account Navidrome, così contano anche quegli ascolti, stelle e voti.',
       },
     },
   },
   apps: {
     serverGroup: 'Questo server',
-    serverGroupHint: 'Come le app di Downtify vedono questo server.',
+    serverGroupHint: 'Come le app di Simply Sound vedono questo server.',
     serverName: 'Nome del server',
     serverNameHint:
       'Mostrato nelle app e quando cercano server sulla tua rete.',
@@ -3493,7 +3493,7 @@ export default {
     signOutEverywhereTitle: 'Uscire ovunque?',
     pairTitle: 'Abbina un telefono',
     pairBody:
-      'Nell’app Downtify, scegli “Scansiona il codice” e inquadra questo schermo.',
+      'Nell’app Simply Sound, scegli “Scansiona il codice” e inquadra questo schermo.',
     qrLabel: 'Codice QR per l’abbinamento',
     orTypeCode: 'oppure digita questo codice',
     expiresIn: 'Scade tra {time}',
@@ -3508,7 +3508,7 @@ export default {
       'Scollega tutte le tue app ed esce da tutti i browser in cui hai effettuato l’accesso, compreso questo.',
     signOutEverywhereBody:
       'Dovrai abbinare di nuovo le tue app e accedere di nuovo in ogni browser.',
-    androidGroup: 'Downtify per Android',
+    androidGroup: 'Simply Sound per Android',
     androidHint:
       'Un’app che sfoglia e riproduce la tua libreria direttamente da questo server.',
     androidBody:
@@ -3516,7 +3516,7 @@ export default {
     androidUnreleased:
       'Non è stata ancora pubblicata nessuna versione: l’app è ancora in sviluppo, quindi per ora non c’è nulla da installare.',
     androidRepo: 'Vedi il repository',
-    iosGroup: 'Downtify per iOS',
+    iosGroup: 'Simply Sound per iOS',
     iosHint:
       'Un’app per iPhone e iPad che sfoglia e riproduce la tua libreria direttamente da questo server.',
     iosBody:
@@ -3578,7 +3578,7 @@ export default {
     restore: 'Ripristina',
     fromFile: 'Ripristina un file di backup',
     fromFileHint:
-      'Carica un backup da questo o da un altro Downtify, per esempio in una nuova installazione. I monitoraggi che questa installazione ha già non vengono toccati.',
+      'Carica un backup da questo o da un altro Simply Sound, per esempio in una nuova installazione. I monitoraggi che questa installazione ha già non vengono toccati.',
     part_settings: 'Impostazioni',
     part_watches: 'Monitoraggi',
     part_songs: 'Scarica di nuovo i brani che mancano dalla libreria',
@@ -3613,7 +3613,7 @@ export default {
     channel_webhookHint:
       'Un POST JSON a qualsiasi indirizzo. Un indirizzo /notify di Apprise API funziona così com’è.',
     channelOn: 'Usa questo canale',
-    discordMode: 'Come si collega Downtify',
+    discordMode: 'Come si collega Simply Sound',
     discordModeHint:
       'Webhook: solo invio. Bot: invia e risponde ai comandi; serve un bot del Discord Developer Portal invitato nel tuo server.',
     modeWebhook: 'Webhook (solo invio)',
@@ -3629,7 +3629,7 @@ export default {
       'Dove il bot pubblica e risponde. In Discord, attiva la Modalità sviluppatore, poi fai clic destro sul canale → Copia ID canale.',
     commands: 'Rispondi ai comandi',
     commandsHint:
-      'I comandi si limitano a leggere: nessuno su Discord può avviare, fermare o cambiare nulla in Downtify.',
+      'I comandi si limitano a leggere: nessuno su Discord può avviare, fermare o cambiare nulla in Simply Sound.',
     allowedUsers: 'Utenti consentiti',
     allowedUsersHint:
       'ID utente di Discord che possono usare i comandi, separati da spazi. Vuoto: tutti nel canale.',
@@ -3701,7 +3701,7 @@ export default {
   },
   port: {
     label: 'Porta',
-    hint: 'La porta su cui Downtify è in ascolto. Si applica all’avvio del server, o subito con “Salva e riavvia”.',
+    hint: 'La porta su cui Simply Sound è in ascolto. Si applica all’avvio del server, o subito con “Salva e riavvia”.',
     locked:
       'Impostata da {source} sul server. Rimuovila per scegliere la porta qui.',
     save: 'Salva',
@@ -3711,18 +3711,18 @@ export default {
     saved: 'Porta {port} salvata per il prossimo avvio',
     invalid: 'Usa una porta da {min} a {max}',
     dockerWarning:
-      'Downtify è in esecuzione in Docker: imposta la mappatura delle porte sulla stessa porta (ports: NEW:NEW) e ricrea il container, oppure usa network_mode: host, altrimenti Downtify diventa irraggiungibile. Impostando DOWNTIFY_PORT si torna alla vecchia porta.',
+      'Simply Sound è in esecuzione in Docker: imposta la mappatura delle porte sulla stessa porta (ports: NEW:NEW) e ricrea il container, oppure usa network_mode: host, altrimenti Simply Sound diventa irraggiungibile. Impostando DOWNTIFY_PORT si torna alla vecchia porta.',
     proxyWarning:
-      'Raggiungi Downtify tramite un altro indirizzo (un reverse proxy o una mappatura delle porte): fallo puntare anche alla nuova porta.',
+      'Raggiungi Simply Sound tramite un altro indirizzo (un reverse proxy o una mappatura delle porte): fallo puntare anche alla nuova porta.',
     confirmTitle: 'Riavviare sulla porta {port}?',
     confirmBody:
       'I download in corso vengono interrotti, e ogni pagina e app si ricollega sulla nuova porta.',
     restartingTitle: 'Riavvio sulla porta {port}',
     restartingBody:
-      'In attesa che Downtify torni attivo… Questa pagina apre da sola il nuovo indirizzo.',
+      'In attesa che Simply Sound torni attivo… Questa pagina apre da sola il nuovo indirizzo.',
     unreachable:
-      'Downtify non ha ancora risposto sulla nuova porta. Prova il nuovo indirizzo o controlla i log del server.',
-    openNew: 'Downtify si sta riavviando. Aprilo al nuovo indirizzo:',
+      'Simply Sound non ha ancora risposto sulla nuova porta. Prova il nuovo indirizzo o controlla i log del server.',
+    openNew: 'Simply Sound si sta riavviando. Aprilo al nuovo indirizzo:',
   },
   account: {
     title: 'Account',
@@ -3746,7 +3746,7 @@ export default {
     needsAdmin: 'Solo un amministratore può farlo',
     defaultPasswordTitle: 'Cambia la password predefinita',
     defaultPasswordBody:
-      '{name} ha effettuato l’accesso con la password predefinita, nota a chiunque conosca Downtify. Cambiala in Impostazioni → Generali.',
+      '{name} ha effettuato l’accesso con la password predefinita, nota a chiunque conosca Simply Sound. Cambiala in Impostazioni → Generali.',
     later: 'Più tardi',
     changePassword: 'Cambia password',
   },
@@ -3962,7 +3962,7 @@ export default {
     notFound: 'L’iscrizione a questo podcast non è più attiva',
     noEpisodesTitle: 'Ancora nessun episodio',
     noEpisodesBody:
-      'Downtify controlla questo feed secondo una sua programmazione.',
+      'Simply Sound controlla questo feed secondo una sua programmazione.',
     download: 'Scarica l’episodio',
     downloadFailed: 'Impossibile scaricare l’episodio',
     played: 'Ascoltato',
@@ -4127,7 +4127,7 @@ export default {
       none: 'Nessun brano danneggiato.',
       found: 'Brani danneggiati: {count}.',
       unknownNote:
-        'Downtify non sa quali brani siano (nessun registro, tag o nome “Artista - Titolo”), quindi non si possono scaricare di nuovo: {count}.',
+        'Simply Sound non sa quali brani siano (nessun registro, tag o nome “Artista - Titolo”), quindi non si possono scaricare di nuovo: {count}.',
       reasonEmpty: 'file vuoto',
       reasonUnreadable: 'non leggibile come audio',
       reasonDamaged: 'suona danneggiato',
@@ -4156,7 +4156,7 @@ export default {
       error: {
         missing: 'il file non c’è più',
         broken_plays: 'ora si riproduce',
-        broken_unknown: 'Downtify non sa quale brano sia',
+        broken_unknown: 'Simply Sound non sa quale brano sia',
         broken_download_failed: 'nessuna delle tue fonti l’aveva',
       },
     },
@@ -4250,7 +4250,7 @@ export default {
     },
     title: 'Diagnostica',
     intro:
-      'Le versioni più recenti di Downtify correggono i problemi da quel momento in poi, ma i file e le playlist scritti da una versione precedente mantengono la vecchia forma. La Diagnostica trova questi residui e ripara ciò che può verificare come sicuro.',
+      'Le versioni più recenti di Simply Sound correggono i problemi da quel momento in poi, ma i file e le playlist scritti da una versione precedente mantengono la vecchia forma. La Diagnostica trova questi residui e ripara ciò che può verificare come sicuro.',
     checkup: 'Controllo generale',
     checkupHint:
       'Esamina i residui di slskd, i brani e le playlist duplicati e quello che mostra Navidrome. Non modifica nulla.',
@@ -4339,7 +4339,7 @@ export default {
       hint: 'Lascia che un assistente IA come Claude o ChatGPT si occupi della tua libreria insieme a te: i risultati della Diagnostica (Doctor), download, monitoraggi, conversioni e miglioramenti. Digli a parole semplici cosa vuoi: spiega, suggerisce cosa fare e decidi tu.',
       status: 'Stato',
       offHint:
-        'Disattivato. Avvialo quando vuoi aiuto. Si ferma da solo dopo 2 ore di inattività e quando Downtify si riavvia.',
+        'Disattivato. Avvialo quando vuoi aiuto. Si ferma da solo dopo 2 ore di inattività e quando Simply Sound si riavvia.',
       connected:
         'Attivo · {client} è connesso · si ferma dopo {minutes} min di inattività',
       waitingForAi:
@@ -4375,7 +4375,7 @@ export default {
       firstTitle: 'Primo messaggio per il tuo assistente',
       firstHint: 'Incollalo per iniziare, poi di’ cosa vuoi con parole tue.',
       firstMessage:
-        'Usa gli strumenti downtify per aiutarmi a prendermi cura della mia libreria di Downtify. Inizia con get_overview e get_tasks (esegui un controllo generale se è vecchio), poi spiegami a parole semplici cosa ha trovato la Diagnostica (Doctor) e cos’altro richiede attenzione: download non riusciti, brani da convertire, brani danneggiati, album incompleti. Procedi una cosa alla volta: spiega cosa hai trovato e cosa consigli. Non applicare nulla: crea dei suggerimenti così posso esaminarli in Downtify.',
+        'Usa gli strumenti downtify per aiutarmi a prendermi cura della mia libreria di Simply Sound. Inizia con get_overview e get_tasks (esegui un controllo generale se è vecchio), poi spiegami a parole semplici cosa ha trovato la Diagnostica (Doctor) e cos’altro richiede attenzione: download non riusciti, brani da convertire, brani danneggiati, album incompleti. Procedi una cosa alla volta: spiega cosa hai trovato e cosa consigli. Non applicare nulla: crea dei suggerimenti così posso esaminarli in Simply Sound.',
       canApply:
         'Lascia che l’assistente faccia le modifiche che approvi nella chat',
       canApplyHint:
@@ -4409,7 +4409,7 @@ export default {
       andMore: 'e altri {count}',
       ndRemoved: 'Rimossa',
       ndImport:
-        'Attiva anche “Lascia che Navidrome importi le playlist M3U”, così Downtify smette di crearne una seconda copia.',
+        'Attiva anche “Lascia che Navidrome importi le playlist M3U”, così Simply Sound smette di crearne una seconda copia.',
       lockedHint:
         'Una riparazione ha modificato questa sezione. Esegui di nuovo il controllo prima di applicarli.',
       section: {
@@ -4440,7 +4440,7 @@ export default {
       },
       ndKind: {
         import: 'Importata da un M3U',
-        downtify: 'Copia di Downtify',
+        downtify: 'Copia di Simply Sound',
         other: 'Altro',
       },
     },
@@ -4474,13 +4474,13 @@ export default {
       leftover: 'Residui',
       leftoverHint:
         'Copie che il controllo di slskd qui sopra confronta con la libreria.',
-      unlisted_audio: 'Audio che Downtify non conosce',
+      unlisted_audio: 'Audio che Simply Sound non conosce',
       unlisted_audioHint:
         'Mai importato, o conservato dopo un’importazione non riuscita. Non è nella libreria e non viene contato da nessun’altra parte.',
       other: 'Altri file',
       otherHint: 'Copertine, testi e tutto ciò che non è un brano.',
       otherKinds: 'Altri file per tipo:',
-      unlisted_audioList: 'File audio più grandi che Downtify non conosce',
+      unlisted_audioList: 'File audio più grandi che Simply Sound non conosce',
       otherList: 'Altri file più grandi',
       units:
         'Le dimensioni contano 1 GB come 1024³ byte; alcuni file manager contano 1000³, quindi lì la stessa cartella può mostrare un numero più grande.',
@@ -4529,11 +4529,11 @@ export default {
     navidromeFixBody:
       'Le playlist segnate con “verrà rimossa” vengono eliminate ({count}), poi Navidrome esegue una nuova scansione.',
     navidromeFixImport:
-      'Downtify smette anche di creare una propria copia delle playlist che Navidrome importa.',
+      'Simply Sound smette anche di creare una propria copia delle playlist che Navidrome importa.',
     navidromeSuggestImport:
-      'Navidrome importa i file M3U di Downtify (con le loro copertine) e Downtify crea anche le stesse playlist tramite l’API, quindi ognuna compare due volte.',
+      'Navidrome importa i file M3U di Simply Sound (con le loro copertine) e Simply Sound crea anche le stesse playlist tramite l’API, quindi ognuna compare due volte.',
     reason: {
-      m3u_and_api: 'M3U importato e copia di Downtify',
+      m3u_and_api: 'M3U importato e copia di Simply Sound',
       imports: 'Importata due volte',
       api: 'Creata due volte',
       name: 'Stesso nome',
@@ -4541,7 +4541,7 @@ export default {
     },
     kind: {
       import: 'Importata da M3U',
-      downtify: 'Creata da Downtify',
+      downtify: 'Creata da Simply Sound',
       other: 'Altro',
     },
     willRemove: 'verrà rimossa',
@@ -4650,7 +4650,7 @@ export default {
       dedupe_remove:
         'Non è stato possibile rimuovere le altre copie, quindi restano tutte. Le loro playlist, i Mi piace e i monitoraggi usano già la copia tenuta.',
       doctor_not_ready:
-        'Downtify si sta ancora avviando. Riprova tra un momento.',
+        'Simply Sound si sta ancora avviando. Riprova tra un momento.',
       navidrome_off: 'Navidrome non è configurato.',
     },
   },
@@ -4807,15 +4807,15 @@ export default {
     adminOnly: 'Solo gli amministratori possono vederlo',
     trueQualityTitle: 'Cosa dà davvero YouTube',
     trueQuality:
-      'YouTube e YouTube Music danno audio a circa 128–160 kbps. Downtify lo salva nel formato scelto, per esempio MP3 320, ma l’etichetta non può ridare ciò che la fonte non aveva. Le vere copie a 320 kbps arrivano da Soulseek.',
+      'YouTube e YouTube Music danno audio a circa 128–160 kbps. Simply Sound lo salva nel formato scelto, per esempio MP3 320, ma l’etichetta non può ridare ciò che la fonte non aveva. Le vere copie a 320 kbps arrivano da Soulseek.',
     howItWorks:
-      'Downtify trova i brani arrivati da YouTube e controlla il suono dei brani più vecchi senza fonte nota. Per ognuno cerca su Soulseek (slskd). Quando una copia supera ogni controllo, sostituisce il brano da solo e il vecchio file va nel cestino della musica, da cui puoi ripristinarlo. Se su Soulseek non c’è una copia sicura, il brano resta la copia di YouTube. Procede un brano alla volta, aspetta che finiscano i tuoi download e fa una pausa tra un brano e l’altro per non sovraccaricare slskd.',
+      'Simply Sound trova i brani arrivati da YouTube e controlla il suono dei brani più vecchi senza fonte nota. Per ognuno cerca su Soulseek (slskd). Quando una copia supera ogni controllo, sostituisce il brano da solo e il vecchio file va nel cestino della musica, da cui puoi ripristinarlo. Se su Soulseek non c’è una copia sicura, il brano resta la copia di YouTube. Procede un brano alla volta, aspetta che finiscano i tuoi download e fa una pausa tra un brano e l’altro per non sovraccaricare slskd.',
     slskdOff:
       'Soulseek (slskd) non è configurato, quindi non si può migliorare nulla. Attivalo in Impostazioni → Fonti audio.',
     trashOff:
       'Su questo server il cestino è disattivato. Il miglioramento ne ha bisogno, così ogni sostituzione si può annullare.',
     analysisOff:
-      'Questo server non può controllare il suono dei file (manca ffmpeg), quindi vengono migliorati solo i brani che Downtify sa essere arrivati da YouTube.',
+      'Questo server non può controllare il suono dei file (manca ffmpeg), quindi vengono migliorati solo i brani che Simply Sound sa essere arrivati da YouTube.',
     start: 'Avvia',
     stop: 'Ferma',
     stopping:
@@ -4843,10 +4843,10 @@ export default {
     },
     empty: 'Ancora niente trovato',
     emptyHint:
-      'Premi Avvia: Downtify prima scorre la libreria, poi inizia a migliorare.',
+      'Premi Avvia: Simply Sound prima scorre la libreria, poi inizia a migliorare.',
     stopped: {
       unreachable:
-        'Fermato: Downtify non è riuscito a raggiungere slskd. Controlla che sia in funzione, poi premi Avvia.',
+        'Fermato: Simply Sound non è riuscito a raggiungere slskd. Controlla che sia in funzione, poi premi Avvia.',
       offline:
         'Fermato: slskd non è connesso alla rete Soulseek. Si riconnette da solo; premi di nuovo Avvia più tardi.',
       not_configured:
@@ -4964,9 +4964,9 @@ export default {
       before: 'Provati prima di una data',
       different: 'Provati con impostazioni diverse da quelle attuali',
       unknown: {
-        one: '{count} brano è stato provato prima che Downtify salvasse le impostazioni, quindi non rientra in questa scelta.',
+        one: '{count} brano è stato provato prima che Simply Sound salvasse le impostazioni, quindi non rientra in questa scelta.',
         other:
-          '{count} brani sono stati provati prima che Downtify salvasse le impostazioni, quindi non rientrano in questa scelta.',
+          '{count} brani sono stati provati prima che Simply Sound salvasse le impostazioni, quindi non rientrano in questa scelta.',
       },
       whatCounts:
         'Cosa conta qui: i formati da evitare e le tolleranze di durata. Questa attività richiede sempre almeno 256 kbps, qualunque sia il bitrate minimo del tuo slskd.',
@@ -4984,7 +4984,7 @@ export default {
       trash_off: 'Su questo server il cestino della musica è disattivato.',
       library_only:
         'La modalità solo libreria è attiva, quindi non si può scaricare nulla.',
-      not_ready: 'Downtify si sta ancora avviando. Riprova tra un momento.',
+      not_ready: 'Simply Sound si sta ancora avviando. Riprova tra un momento.',
       bad_date: 'Scegli prima una data.',
       nothing_to_recheck:
         'Nessun brano corrisponde a questa scelta, quindi non è stato avviato nulla.',

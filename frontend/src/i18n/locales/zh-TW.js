@@ -1,12 +1,12 @@
 export default {
   radioSettings: {
     title: '電台',
-    description: '將 Downtify 連線至 SUB/WAVE 電台。',
+    description: '將 Simply Sound 連線至 SUB/WAVE 電台。',
     connection: 'SUB/WAVE API 位址',
-    noEndpoint: '在 Downtify 伺服器上設定 DOWNTIFY_SUBWAVE_URL。',
+    noEndpoint: '在 Simply Sound 伺服器上設定 DOWNTIFY_SUBWAVE_URL。',
     check: '檢查連線',
     enable: '啟用電台',
-    enableHint: '允許在 Downtify 收聽並選擇節目。',
+    enableHint: '允許在 Simply Sound 收聽並選擇節目。',
     transition: '轉場風格',
     transitionHint: '無聽眾時，在播放前套用。',
     station: '電台設定',
@@ -253,7 +253,7 @@ export default {
     search: '搜尋「{query}」',
     website: '官方網站',
     failed: '無法在商店中查詢。',
-    note: 'Bandcamp 會將每筆銷售的大部分收入交給藝人。這些只是一般連結：Downtify 不販售任何東西，也不會從中獲利。',
+    note: 'Bandcamp 會將每筆銷售的大部分收入交給藝人。這些只是一般連結：Simply Sound 不販售任何東西，也不會從中獲利。',
   },
   playlistSearch: {
     placeholder: '搜尋這份播放清單',
@@ -268,12 +268,12 @@ export default {
     noMatchHint: '試試其他關鍵字或篩選條件。',
   },
   whatsNew: {
-    title: 'Downtify {version} 新功能',
-    intro: 'Downtify 已更新至 {version}。以下是變更內容：',
-    noHighlights: 'Downtify 已更新至 {version}。完整的變更清單在 GitHub 上。',
+    title: 'Simply Sound {version} 新功能',
+    intro: 'Simply Sound 已更新至 {version}。以下是變更內容：',
+    noHighlights: 'Simply Sound 已更新至 {version}。完整的變更清單在 GitHub 上。',
     changelog: '完整更新日誌',
     gotIt: '知道了',
-    star: '喜歡 Downtify 嗎？在 GitHub 上給它一顆星',
+    star: '喜歡 Simply Sound 嗎？在 GitHub 上給它一顆星',
     reopen: '新功能',
     reopenHint: '此版本的重點及其完整更新日誌的連結。',
   },
@@ -359,11 +359,11 @@ export default {
     limitOf: '上限 {limit}',
     unreadable: '此處無法讀取記憶體使用量。',
     sourceContainer: '讀取自容器的記憶體。',
-    sourceProcess: '讀取自 Downtify 本身的記憶體，找不到容器上限。',
+    sourceProcess: '讀取自 Simply Sound 本身的記憶體，找不到容器上限。',
     measured: '實測：{gb} GB，依據看過的最高用量（{highest}）。',
     usageTitle: '各工作的記憶體',
     usageEmpty:
-      '還沒有測量結果。Downtify 會記錄閒置時、下載時和每個工作期間的記憶體用量，並顯示在這裡。',
+      '還沒有測量結果。Simply Sound 會記錄閒置時、下載時和每個工作期間的記憶體用量，並顯示在這裡。',
     usageTask: '工作',
     usageAverage: '平均',
     usagePeak: '通常峰值',
@@ -372,7 +372,7 @@ export default {
     usageNow: '進行中，最高 {now}',
     usageExtra: '比閒置多 {gb}',
     usageHint:
-      '每個工作執行期間 Downtify 的全部記憶體（包括它啟動的程式），取最近 20 次。給 Downtify 至少最高值，並留出餘裕。',
+      '每個工作執行期間 Simply Sound 的全部記憶體（包括它啟動的程式），取最近 20 次。給 Simply Sound 至少最高值，並留出餘裕。',
     usage_idle: '閒置（沒有工作在執行）',
     usage_downloads: '下載中',
     usage_downloads_full: '所有下載位都在使用',
@@ -382,13 +382,13 @@ export default {
     modeAuto: '自動',
     modeManual: '手動設定',
     budgetLabel: '記憶體預算（GB）',
-    autoHint: 'Downtify 會依容器上限選擇預算。',
+    autoHint: 'Simply Sound 會依容器上限選擇預算。',
     save: '儲存',
     saved: '記憶體預算已儲存',
     saveFailed: '無法儲存記憶體預算',
     recommended: '建議的容器上限：{gb} GB',
     why: '為什麼？',
-    part_base: 'Downtify 本身約 {gb} GB',
+    part_base: 'Simply Sound 本身約 {gb} GB',
     part_library: '資料庫的大小約 {gb} GB',
     part_downloads: '同時下載約 {gb} GB',
     part_headroom: '為一個大型工作預留約 {gb} GB',
@@ -399,7 +399,7 @@ export default {
     remove: '移除',
     removeFailed: '無法移除',
     interruptedTitle: '因重新啟動而中斷',
-    interruptedHint: '這些工作在 Downtify 重新啟動時正在執行或排隊等候。',
+    interruptedHint: '這些工作在 Simply Sound 重新啟動時正在執行或排隊等候。',
     startAgain: '重新開始',
     startTitle: '開始工作',
     ratingsHint:
@@ -568,7 +568,7 @@ export default {
       '搜尋 YouTube Music，或貼上歌曲、專輯或播放清單的 Spotify 或 YouTube Music 連結。',
     step2Title: '下載音樂',
     step2Body:
-      'Downtify 會取得音訊，並為每個檔案寫入標題、藝人、專輯、封面和歌詞。',
+      'Simply Sound 會取得音訊，並為每個檔案寫入標題、藝人、專輯、封面和歌詞。',
     step3Title: '隨處聆聽',
     step3Body:
       '可以直接在這裡播放、用播放清單監控保持同步，或讓 Jellyfin、Plex、Navidrome 讀取你的媒體庫。',
@@ -606,7 +606,7 @@ export default {
     videoReplaceHint: '「{title}」已有音樂影片：將由這部影片取代。',
     videoDownloadSong: '下載歌曲 + 影片',
     videoDownloadSongHint:
-      '這首歌還不在你的媒體庫中：Downtify 會先下載歌曲，再把這部影片儲存在它旁邊。',
+      '這首歌還不在你的媒體庫中：Simply Sound 會先下載歌曲，再把這部影片儲存在它旁邊。',
     videoSaved: '影片已儲存',
     videoSavedHint: '這是與「{title}」一起儲存的音樂影片。',
     videoTaken: '已有影片',
@@ -621,7 +621,7 @@ export default {
     typeSingle: '單曲',
     typeEp: 'EP',
     unsupportedLink:
-      'Downtify 無法下載這個連結。請貼上 Spotify 歌曲、專輯或播放清單、YouTube Music 連結，或 SoundCloud 歌曲。',
+      'Simply Sound 無法下載這個連結。請貼上 Spotify 歌曲、專輯或播放清單、YouTube Music 連結，或 SoundCloud 歌曲。',
     tipSearchTitle: '依名稱搜尋',
     tipSearchBody: '輸入藝人、專輯或歌曲，結果來自 YouTube Music。',
     tipSpotifyTitle: '貼上 Spotify 連結',
@@ -852,7 +852,7 @@ export default {
     memoryCarefulTitle: '下載放慢',
     memoryCarefulBody:
       '記憶體快滿了，所以同時進行的下載減少，監看逐一檢查。記憶體降下來後會自動恢復正常。',
-    pausedKept: '等待中的歌曲會留在佇列裡，Downtify 重新啟動或更新後也一樣。',
+    pausedKept: '等待中的歌曲會留在佇列裡，Simply Sound 重新啟動或更新後也一樣。',
     focusTitle: '專注模式已開啟',
     focusBody: '下載和監看檢查會等到維護佇列清空。不會遺失任何內容。',
     focusResume: '關閉專注模式並繼續',
@@ -964,7 +964,7 @@ export default {
     noMatchesHint: '試試其他篩選條件。',
     clearFilters: '清除篩選條件',
     loadFailed: '無法載入媒體庫',
-    loadFailedHint: '請確認 Downtify 正在執行，然後再試一次。',
+    loadFailedHint: '請確認 Simply Sound 正在執行，然後再試一次。',
     maybeDeleted: '可能已被刪除或重新命名。',
     backToLibrary: '返回媒體庫',
     selectAll: '全選',
@@ -1006,7 +1006,7 @@ export default {
     replaceAudio: '使用已驗證的 Deemix 錄音版本',
     replaceAudioHint:
       '藝人、標題和專輯必須完全相符。音樂會保留在 Deemix 資料夾中。比對結果不明確時不會更動原始檔案。這次掃描會取代音訊，而不是重新寫入標籤。',
-    deleteOriginals: '匯入後移除 Downtify 的舊音訊',
+    deleteOriginals: '匯入後移除 Simply Sound 的舊音訊',
     deleteOriginalsHint:
       '只有在播放清單、喜歡記錄和播放參照都更新後，才會移除每個已驗證的原始檔案。外部檔案和附屬檔案不會被移除。',
     replacementProgress:
@@ -1017,7 +1017,7 @@ export default {
     title: '升級媒體庫',
     subtitle: '改善已下載的音樂，不必重新下載。',
     intro:
-      'Downtify 會檢查媒體庫中的每首歌曲，修復舊版本留下的問題，例如封面太小、缺少歌詞、標籤不完整。',
+      'Simply Sound 會檢查媒體庫中的每首歌曲，修復舊版本留下的問題，例如封面太小、缺少歌詞、標籤不完整。',
     audioNote:
       '音訊檔案不會被取代：這裡只更新封面、歌詞和標籤。從錯誤來源下載的歌曲會維持原樣，請刪除後重新下載。',
     safeNote:
@@ -1046,7 +1046,7 @@ export default {
     lyricsHint: '透過你的提供者清單查詢沒有歌詞的歌曲，並嵌入找到的歌詞。',
     metadata: '更新標籤',
     metadataHint:
-      '從 Spotify 補上專輯、專輯藝人、發行日期和曲目編號。僅適用於 Downtify 仍記得對應 Spotify 歌曲的項目。',
+      '從 Spotify 補上專輯、專輯藝人、發行日期和曲目編號。僅適用於 Simply Sound 仍記得對應 Spotify 歌曲的項目。',
     tracksAffected: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
     options: '選項',
     artworkMin: '升級小於此尺寸的封面',
@@ -1059,7 +1059,7 @@ export default {
     preferYoutube: '優先使用 YouTube Music',
     recheck: '歌曲檢查後，多久內不再檢查',
     recheckHint:
-      '剛檢查過的歌曲會在下次掃描時略過。Downtify 更新到新版本後，一律會重新檢查全部歌曲。',
+      '剛檢查過的歌曲會在下次掃描時略過。Simply Sound 更新到新版本後，一律會重新檢查全部歌曲。',
     recheckDays: { one: '{count} 天', other: '{count} 天' },
     recheckNever: '每次都檢查所有歌曲',
     start: '開始升級',
@@ -1084,7 +1084,7 @@ export default {
     isrcHint: '為沒有 ISRC 的檔案加入錄音的 ISRC，只在 Deezer 確認無誤時加入。',
     isrcQuickTitle: '舊歌曲的 ISRC',
     isrcQuickHint:
-      '在 Downtify 開始寫入 ISRC 之前下載的歌曲沒有 ISRC。ISRC 是錄音自己的代碼：Downtify 用它找出重複項，音樂回收桶也用它辨識檔案。只加入 Deezer 確認無誤的代碼（演出者和標題相同，長度相差不超過 3 秒）；其他檔案保持原樣。先查詢一下，查看清單。',
+      '在 Simply Sound 開始寫入 ISRC 之前下載的歌曲沒有 ISRC。ISRC 是錄音自己的代碼：Simply Sound 用它找出重複項，音樂回收桶也用它辨識檔案。只加入 Deezer 確認無誤的代碼（演出者和標題相同，長度相差不超過 3 秒）；其他檔案保持原樣。先查詢一下，查看清單。',
     isrcLookupButton: '查詢 ISRC（不寫入任何內容）',
     isrcAddButton: '加入 ISRC',
     acoustid: '依聲音加入 ISRC',
@@ -1183,7 +1183,7 @@ export default {
     loadFailed: '無法載入你的統計。',
     startsNowTitle: '你的收聽統計從現在開始',
     startsNowBody:
-      'Downtify 之前沒有記錄你播放過哪些歌曲，所以播放次數從現在開始計算：一首歌播放到一半（或四分鐘）就算一次。你的下載則從一開始就會統計。',
+      'Simply Sound 之前沒有記錄你播放過哪些歌曲，所以播放次數從現在開始計算：一首歌播放到一半（或四分鐘）就算一次。你的下載則從一開始就會統計。',
     tilePlays: '播放次數',
     tileTime: '收聽時間',
     tileSongs: '歌曲',
@@ -1231,7 +1231,7 @@ export default {
     loadFailed: '無法載入你的年度音樂。',
     since: '自 {date} 起',
     sinceBody:
-      'Downtify 從 {date} 開始統計你播放的歌曲，所以你的這一年從那天算起。',
+      'Simply Sound 從 {date} 開始統計你播放的歌曲，所以你的這一年從那天算起。',
     emptyTitle: '{year} 年沒有播放紀錄',
     emptyBody: '一首歌播放一半（或四分鐘）後才會計入。',
     minutesListened: '收聽分鐘數',
@@ -1306,7 +1306,7 @@ export default {
     estimatedNote:
       '{date} 之前的大小是根據媒體庫現有歌曲的日期估算，因此不含之後刪除的歌曲。',
     allEstimatedNote:
-      'Downtify 從現在起每小時記錄一次媒體庫大小。更早的日期是根據媒體庫現有歌曲的日期估算。',
+      'Simply Sound 從現在起每小時記錄一次媒體庫大小。更早的日期是根據媒體庫現有歌曲的日期估算。',
     addedPerDay: '每日新增',
     addedPerWeek: '每週新增',
     sourcesTitle: '依來源',
@@ -1343,10 +1343,10 @@ export default {
     perWeek: '每週',
     downloadedBySource: '依來源統計下載量 · {size}',
     noDownloads: '此期間沒有下載任何內容。',
-    logEmptyNote: '尚未計入任何下載：Downtify 從這個版本開始統計。',
+    logEmptyNote: '尚未計入任何下載：Simply Sound 從這個版本開始統計。',
     logSinceNote: '下載次數從 {date} 開始統計。',
     cleanupTitle: '可以清理的項目',
-    cleanupHint: 'Downtify 判斷為多餘或殘留的儲存空間。這裡不會刪除任何檔案。',
+    cleanupHint: 'Simply Sound 判斷為多餘或殘留的儲存空間。這裡不會刪除任何檔案。',
     duplicatesTitle: '重複的歌曲',
     duplicatesHint:
       '{exact} 首以相同檔案儲存了兩次，{likely} 首可能是其他來源的同一首歌曲。顯示的大小是只保留最大副本時可釋放的空間。',
@@ -1356,7 +1356,7 @@ export default {
     },
     workingTitle: 'slskd 工作副本',
     workingHint:
-      'Downtify 複製到媒體庫後，留在 slskd 資料夾中的 Soulseek 傳輸檔案。',
+      'Simply Sound 複製到媒體庫後，留在 slskd 資料夾中的 Soulseek 傳輸檔案。',
     workingInPlace:
       'slskd 檔案會留在原處，因此 slskd 資料夾也是媒體庫的一部分。',
     leftoversTitle: '殘留的暫存檔案',
@@ -1364,7 +1364,7 @@ export default {
     orphansTitle: '孤立的附屬檔案',
     orphansHint: '歌曲已不存在的歌詞檔和專輯封面。',
     foldersTitle: '資料夾',
-    foldersHint: 'Downtify 寫入的資料夾內所有內容，依類型分類。',
+    foldersHint: 'Simply Sound 寫入的資料夾內所有內容，依類型分類。',
     rescan: '重新掃描',
     scanFailed: '無法掃描資料夾。',
     scanning: '正在掃描資料夾…',
@@ -1451,7 +1451,7 @@ export default {
     partial: '部分版本無法讀取。請稍後再試以查看全部版本。',
     inLibrary: '已在媒體庫中',
     download: { one: '下載 {count} 首歌曲', other: '下載 {count} 首歌曲' },
-    notFound: 'Downtify 找不到這張專輯',
+    notFound: 'Simply Sound 找不到這張專輯',
     notFoundBody:
       'Deezer 和 YouTube Music 都沒有 {artist} 的《{album}》。你仍然可以在 YouTube Music 上搜尋其中的歌曲。',
     failed: '無法查詢這張專輯',
@@ -1527,7 +1527,7 @@ export default {
       unavailable: '這份播放清單無法進行診斷。',
       items: {
         spotify_tracks: 'Spotify 歌曲',
-        downloaded: 'Downtify 已下載',
+        downloaded: 'Simply Sound 已下載',
         physical_files: '找到的實體檔案',
         track_index: 'TrackIndex 對應',
         monitor_history: '監控記錄',
@@ -1703,7 +1703,7 @@ export default {
     volumeValue: '{percent}%',
     outputHint: '點選裝置即可只在該裝置上播放。喇叭圖示用於加入或移除。',
     ownPlayback: '獨立播放的裝置',
-    alone: '在另一台裝置上開啟 Downtify，即可同步播放。',
+    alone: '在另一台裝置上開啟 Simply Sound，即可同步播放。',
   },
   player: {
     unlockLayout: '解鎖播放器版面',
@@ -1724,8 +1724,8 @@ export default {
     karaoke: '卡拉OK',
     karaokeWindow: '在新視窗中開啟',
     karaokeWindowBlocked:
-      '瀏覽器封鎖了新視窗。請允許 Downtify 的彈出式視窗後再試一次。',
-    karaokeWaiting: '正在等待 Downtify 主視窗播放歌曲',
+      '瀏覽器封鎖了新視窗。請允許 Simply Sound 的彈出式視窗後再試一次。',
+    karaokeWaiting: '正在等待 Simply Sound 主視窗播放歌曲',
     fullscreen: '全螢幕',
     details: '詳細資訊',
     playing: '播放中',
@@ -1905,7 +1905,7 @@ export default {
     watched: '監看中',
     personalMixTitle: '為單一聽眾產生的 Spotify 混音歌單',
     personalMixBody:
-      '每日精選（Daily Mix）、每週新發現、新歌雷達以及 Spotify 其他「為你打造」的歌單，只在你登入時向你本人顯示你的歌曲。Downtify 不使用帳號讀取 Spotify，因此拿到的是 Spotify 向未登入使用者顯示的版本，歌曲往往完全不同。要保留你的版本，請在 Spotify 上把這些歌曲複製到你自己的歌單，然後使用那個歌單。',
+      '每日精選（Daily Mix）、每週新發現、新歌雷達以及 Spotify 其他「為你打造」的歌單，只在你登入時向你本人顯示你的歌曲。Simply Sound 不使用帳號讀取 Spotify，因此拿到的是 Spotify 向未登入使用者顯示的版本，歌曲往往完全不同。要保留你的版本，請在 Spotify 上把這些歌曲複製到你自己的歌單，然後使用那個歌單。',
     personalMixWatch: '仍要監看',
     personalMixBadge: '個人混音',
     companionQueued: 'Spotify 夥伴擴充功能接下來讀取「{name}」，隨後進行檢查',
@@ -1925,7 +1925,7 @@ export default {
     searchArtistsHelp: '看看照片，不確定時打開主頁確認，再追蹤正確的那位。',
     userLinkTitle: '這是 Spotify 使用者連結，不是藝人連結',
     userLinkBody:
-      'open.spotify.com/user/… 是聽眾的帳號：某人建立的播放清單，而不是藝人的音樂。Downtify 無法追蹤它。藝人的作品在其藝人頁面 open.spotify.com/artist/…，在 Spotify 上發行過音樂的每位藝人都有。',
+      'open.spotify.com/user/… 是聽眾的帳號：某人建立的播放清單，而不是藝人的音樂。Simply Sound 無法追蹤它。藝人的作品在其藝人頁面 open.spotify.com/artist/…，在 Spotify 上發行過音樂的每位藝人都有。',
     userLinkYours: '你的連結',
     userLinkArtist: '藝人連結',
     userLinkHint: '改為搜尋藝人名字，並依照片選擇。',
@@ -2061,17 +2061,17 @@ export default {
   reconcile: {
     heldTitle: '媒體庫資料夾中缺少 {count} 首已下載的歌曲',
     heldBody:
-      '這占了監控下載的 {checked} 首歌曲中的很大一部分，所以 Downtify 沒有遺忘它們：某個音樂資料夾可能沒有掛載或無法存取。在你決定之前不會重新下載任何內容。如果資料夾恢復，下一次每小時檢查時這則提示就會消失。',
+      '這占了監控下載的 {checked} 首歌曲中的很大一部分，所以 Simply Sound 沒有遺忘它們：某個音樂資料夾可能沒有掛載或無法存取。在你決定之前不會重新下載任何內容。如果資料夾恢復，下一次每小時檢查時這則提示就會消失。',
     heldSample: '顯示前 {count} 首',
     forget: '遺忘它們',
     forgetTitle: '遺忘 {count} 首缺少的歌曲？',
     forgetBody:
       '它們的監控會在下次檢查時重新下載。只有在檔案確實不見了時才這樣做，而不是資料夾只是暫時離線。',
     forgotten: '已遺忘：{count} 首。它們的監控會重新下載。',
-    failed: '操作失敗。Downtify 還能存取嗎？',
+    failed: '操作失敗。Simply Sound 還能存取嗎？',
     removedTitle: '因檔案遺失而遺忘的歌曲（{count}）',
     removedBody:
-      'Downtify 每小時檢查一次監控下載的歌曲。檔案在所有媒體庫資料夾中都找不到的歌曲會被遺忘，其監控會在下次檢查時重新下載。',
+      'Simply Sound 每小時檢查一次監控下載的歌曲。檔案在所有媒體庫資料夾中都找不到的歌曲會被遺忘，其監控會在下次檢查時重新下載。',
     clear: '清空清單',
   },
   watchProgress: {
@@ -2135,8 +2135,8 @@ export default {
     tileSharedHint: '{size}，其他監看項目也有，只儲存一份',
     tileFailing: '持續失敗',
     unknownNote: {
-      one: '{count} 首歌曲是在 Downtify 開始記錄歌曲來源之前加入的。',
-      other: '{count} 首歌曲是在 Downtify 開始記錄歌曲來源之前加入的。',
+      one: '{count} 首歌曲是在 Simply Sound 開始記錄歌曲來源之前加入的。',
+      other: '{count} 首歌曲是在 Simply Sound 開始記錄歌曲來源之前加入的。',
     },
     missingNote: {
       one: '這個監看項目記錄的 {count} 首歌曲已不在磁碟上。',
@@ -2164,8 +2164,8 @@ export default {
       other: '{count} 首來自首次檢查',
     },
     periodUnknown: {
-      one: '其中 {count} 首是在 Downtify 開始記錄來源之前加入的',
-      other: '其中 {count} 首是在 Downtify 開始記錄來源之前加入的',
+      one: '其中 {count} 首是在 Simply Sound 開始記錄來源之前加入的',
+      other: '其中 {count} 首是在 Simply Sound 開始記錄來源之前加入的',
     },
     barsPerDay: '每日新歌曲數',
     barsPerWeek: '每週新歌曲數',
@@ -2197,8 +2197,8 @@ export default {
   songDetails: {
     menu: '歌曲詳細資料',
     title: '歌曲詳細資料',
-    body: 'Downtify 為此檔案儲存的資訊，以及它在 Navidrome 中如何比對。',
-    failed: '無法載入詳細資料。Downtify 還能連線嗎？',
+    body: 'Simply Sound 為此檔案儲存的資訊，以及它在 Navidrome 中如何比對。',
+    failed: '無法載入詳細資料。Simply Sound 還能連線嗎？',
     fileTitle: '檔案',
     stored: '儲存為',
     onDisk: '伺服器上的位置',
@@ -2216,7 +2216,7 @@ export default {
       duration: '長度',
       isrc: 'ISRC',
     },
-    savedTitle: 'Downtify 儲存的資訊',
+    savedTitle: 'Simply Sound 儲存的資訊',
     spotify: 'Spotify 曲目',
     provider: '下載來源',
     watches: '監控',
@@ -2253,7 +2253,7 @@ export default {
       title: '依標題和長度比對',
       any: '已比對',
     },
-    searches: 'Downtify 進行的搜尋',
+    searches: 'Simply Sound 進行的搜尋',
     found: { one: '找到 {count} 首', other: '找到 {count} 首' },
     fallback: '備用',
     offered: 'Navidrome 提供的歌曲',
@@ -2265,7 +2265,7 @@ export default {
     body: '把這首歌曲帶進媒體庫的播放清單監控項目。',
     failed: '無法載入這首歌曲的來源。',
     firstTitle: '最早由此下載',
-    none: '沒有監看項目下載過這首歌曲：它是手動下載的，或是在 Downtify 開始記錄之前下載的。',
+    none: '沒有監看項目下載過這首歌曲：它是手動下載的，或是在 Simply Sound 開始記錄之前下載的。',
     otherAccount: '其他帳號的監看項目',
     backfill: '首次檢查',
     estimated: '可能',
@@ -2316,7 +2316,7 @@ export default {
     detach: '中斷來源連結',
     detachTitle: '要中斷「{name}」與來源的連結嗎？',
     detachBody:
-      '你將可以新增和移除歌曲。現有歌曲維持不變，但 Downtify 不會再讓它與 Spotify 或 YouTube Music 保持同步，若有監看項目也會一併移除。',
+      '你將可以新增和移除歌曲。現有歌曲維持不變，但 Simply Sound 不會再讓它與 Spotify 或 YouTube Music 保持同步，若有監看項目也會一併移除。',
     detached: '現在可以編輯「{name}」了',
     by: '由 {owner} 建立',
     sharedWithCount: {
@@ -2334,7 +2334,7 @@ export default {
   settings: {
     apps: '應用程式',
     title: '設定',
-    subtitle: 'Downtify 如何尋找、下載音樂並寫入標籤。',
+    subtitle: 'Simply Sound 如何尋找、下載音樂並寫入標籤。',
     sections: '分類',
     general: '一般',
     sources: '音訊來源',
@@ -2410,7 +2410,7 @@ export default {
       '使用者可以將播放清單分享給其他使用者或設為公開。關閉後，所有已分享的播放清單都會隱藏，直到你重新開啟。',
     perUserLibrary: '每位使用者擁有自己的音樂庫',
     perUserLibraryHint:
-      '使用者只會看到自己下載的歌曲，以及他們可以開啟的播放清單中的歌曲。管理員仍可看到全部內容。沒有人透過 Downtify 下載的歌曲（手動放入資料夾的）這時只會對管理員顯示。',
+      '使用者只會看到自己下載的歌曲，以及他們可以開啟的播放清單中的歌曲。管理員仍可看到全部內容。沒有人透過 Simply Sound 下載的歌曲（手動放入資料夾的）這時只會對管理員顯示。',
     userFolders: '為每位使用者使用獨立資料夾',
     userFoldersHint:
       '每位使用者的新下載都會存放在音樂資料夾內以其名稱命名的專屬資料夾中，讓其他 App（例如每人一個 Navidrome 音樂庫）能分別讀取每個人的音樂。別人已經有的歌曲會連結到該資料夾，而不是重新下載。音樂庫中已有的歌曲會留在原處。',
@@ -2438,13 +2438,13 @@ export default {
     sourceNeedsSlskd:
       'slskd：你自己的 slskd 伺服器，連接免費的 Soulseek 網路。無需訂閱；音質取決於他人分享的檔案，常見 FLAC 或 MP3 320。',
     sourceNeedsDeemix:
-      'Deemix：你自己的 Deemix 伺服器和你自己的 Deezer 帳號。免費帳號只能取得 MP3 128 kbps；MP3 320 和 FLAC 需要 Deezer 付費方案。Downtify 不提供也不繞過訂閱。',
+      'Deemix：你自己的 Deemix 伺服器和你自己的 Deezer 帳號。免費帳號只能取得 MP3 128 kbps；MP3 320 和 FLAC 需要 Deezer 付費方案。Simply Sound 不提供也不繞過訂閱。',
     sourceNeedsYoutube:
       'YouTube Music 和 YouTube：無需設定。音訊為有損（約 128–160 kbps）。',
     sourceNeedsSoundcloud:
       'SoundCloud：無需設定，也無需帳號。串流通常為 128–160 kbps。',
     sourceNeedsCover:
-      '無論來源如何，嵌入的封面都是 Downtify 為這首歌取得的封面（設定 → 下載 → 封面尺寸）。',
+      '無論來源如何，嵌入的封面都是 Simply Sound 為這首歌取得的封面（設定 → 下載 → 封面尺寸）。',
     deemixTitle: 'Deemix',
     deemixHint:
       '從你自己的 Deemix 伺服器下載。要取得指定音質，需有相應的 Deezer 權限。',
@@ -2453,7 +2453,7 @@ export default {
       '將音訊、封面和歌詞保留在共用的 Deemix 資料夾中，不重新寫入標籤。請在伺服器上設定私人 ARL 檔案，不要貼在這裡。',
     deemixUrl: 'Deemix 伺服器 URL',
     deemixRemote: 'Deemix 內的下載資料夾',
-    deemixLocal: 'Downtify 內的同一資料夾（支援唯讀）',
+    deemixLocal: 'Simply Sound 內的同一資料夾（支援唯讀）',
     deemixQuality: '音質',
     slskdTitle: 'slskd',
     slskdAttempts: '候選嘗試次數',
@@ -2466,7 +2466,7 @@ export default {
     slskdUrl: '伺服器 URL',
     slskdKey: 'API 金鑰',
     slskdFolder: 'slskd 下載資料夾',
-    slskdFolderHint: 'Downtify 容器內的路徑，不是主機上的路徑。',
+    slskdFolderHint: 'Simply Sound 容器內的路徑，不是主機上的路徑。',
     slskdQueuedTimeout: '排隊逾時時間',
     slskdQueuedTimeoutHint:
       '在其他使用者的上傳佇列中等待的最長時間，逾時後換下一個。',
@@ -2478,7 +2478,7 @@ export default {
       '開啟：直接在原處寫入標籤並保留檔案。關閉：複製到下載資料夾並寫入標籤，成功匯入後移除來源檔案。複製、寫入標籤或驗證失敗時會保留來源檔案。',
     slskdKeepCover: '檔案自帶封面較大時保留',
     slskdKeepCoverHint:
-      '分享的檔案常帶有專輯的完整尺寸封面。開啟：slskd 檔案自帶的封面比 Downtify 取得的（Spotify、YouTube Music）更大時予以保留。關閉：總是以取得的封面取代。',
+      '分享的檔案常帶有專輯的完整尺寸封面。開啟：slskd 檔案自帶的封面比 Simply Sound 取得的（Spotify、YouTube Music）更大時予以保留。關閉：總是以取得的封面取代。',
     slskdLadderGroup: 'slskd 音質',
     slskdLadderGroupHint:
       'slskd 可以挑選哪些 Soulseek 檔案，最好的優先。每個數字都表示「聽起來像這個位元率的 MP3」；其他格式用內建換算表換算。',
@@ -2578,7 +2578,7 @@ export default {
     cookiesSignedOutHint:
       'YouTube 已不再接受這些 Cookie。請在無痕視窗中登入 YouTube，匯出新的 cookies.txt，關閉視窗後在此上傳檔案。',
     cookiesKeepAliveHint:
-      'Downtify 每隔幾分鐘重新整理這些 Cookie，讓它們保持登入。請從無痕視窗匯出並在之後關閉該視窗：保持開啟的瀏覽器分頁會輪換 Cookie，讓此副本登出。',
+      'Simply Sound 每隔幾分鐘重新整理這些 Cookie，讓它們保持登入。請從無痕視窗匯出並在之後關閉該視窗：保持開啟的瀏覽器分頁會輪換 Cookie，讓此副本登出。',
     audioGroup: '音訊',
     format: '格式',
     formatHint: '從 YouTube 下載的檔案會轉換成這個格式。',
@@ -2590,7 +2590,7 @@ export default {
     youtubeInfoWhatLabel: 'YouTube 下載的是什麼',
     youtubeInfoWhat:
       '免費帳號（不論是否使用 Cookie）得到的是約 130–160 kbps 的 Opus，或 128 kbps 的 AAC。YouTube 從不提供 MP3。Premium 會多一個 AAC 256。',
-    youtubeInfoAfterLabel: 'Downtify 轉換成「MP3 320」之後',
+    youtubeInfoAfterLabel: 'Simply Sound 轉換成「MP3 320」之後',
     youtubeInfoAfter:
       '檔案上寫著 320，但聽起來仍和它來源的 Opus 一樣（在 slskd 等級中約為 Mid 或 Low），甚至略差，因為把一種失真格式轉成另一種失真格式會再損失一點。檔案大小約為原檔的 2.5 倍（一首 4 分鐘的歌：Opus 約 3.9 MB，MP3 320 約 9.6 MB）。',
     youtubeInfoSoLabel: '結論',
@@ -2788,7 +2788,7 @@ export default {
     ratingsFirstRows: '顯示前 {count} 首歌曲。',
     navidromeTitle: 'Navidrome',
     navidromeHint:
-      '將下載的播放清單同步到 Navidrome。Navidrome 的音樂資料夾必須包含 Downtify 的下載內容。',
+      '將下載的播放清單同步到 Navidrome。Navidrome 的音樂資料夾必須包含 Simply Sound 的下載內容。',
     navidromeEnabled: '使用 Navidrome',
     navidromeEnabledHint: '需要伺服器 URL、使用者名稱和密碼。',
     navidromeUrl: '伺服器 URL',
@@ -2797,19 +2797,19 @@ export default {
     navidromeAdminUser: '管理員使用者名稱',
     navidromeAdminPassword: '管理員密碼',
     navidromeAdminHint:
-      '選填。讓 Downtify 可以啟動媒體庫掃描，新歌曲就能更快出現。',
+      '選填。讓 Simply Sound 可以啟動媒體庫掃描，新歌曲就能更快出現。',
     test: {
       connection_not_deemix: '這台伺服器不是相容的 Deemix 執行個體。',
       quality_unavailable: '這個 Deezer 帳號無法串流所要求的音質。',
       button: '測試連線',
       testing: '測試中…',
       needFields: '請先填寫上方欄位。',
-      requestFailed: '無法執行測試。Downtify 還連得上嗎？',
+      requestFailed: '無法執行測試。Simply Sound 還連得上嗎？',
       connected: '已連線到 {server}。',
       unknown: '測試傳回了非預期的回應（{code}）。',
       config_missing: '請先填寫必填欄位。',
       connection_unreachable:
-        '無法連線到 {url}。請檢查網址，並確認伺服器正在執行，且 Downtify 能連線到它。',
+        '無法連線到 {url}。請檢查網址，並確認伺服器正在執行，且 Simply Sound 能連線到它。',
       connection_timeout: '{url} 未及時回應。',
       connection_bad_url: '網址無效，開頭須為 http:// 或 https://。',
       connection_tls:
@@ -2824,16 +2824,16 @@ export default {
       auth_api_error: 'Navidrome 回應：{detail}',
       soulseek_ok: 'slskd 已登入 Soulseek。',
       soulseek_offline: 'slskd 尚未登入 Soulseek，登入前找不到任何內容。',
-      folder_ok: 'Downtify 可以讀取 {detail}。',
+      folder_ok: 'Simply Sound 可以讀取 {detail}。',
       folder_missing:
-        'Downtify 無法讀取 {detail}。這必須是 slskd 的下載資料夾，並掛載到此容器中。',
+        'Simply Sound 無法讀取 {detail}。這必須是 slskd 的下載資料夾，並掛載到此容器中。',
       scan_ok: '這個帳號可以啟動媒體庫掃描。',
       scan_not_admin:
         '這個帳號無法啟動媒體庫掃描，Navidrome 只允許管理員執行。請填寫管理員使用者名稱和密碼，新歌曲才能更快出現。',
       scan_not_admin_separate:
         '這個管理員帳號實際上不是管理員，因此無法啟動媒體庫掃描。',
       paths_real:
-        'Navidrome 會告訴 Downtify 檔案所在位置，因此依檔案比對歌曲。',
+        'Navidrome 會告訴 Simply Sound 檔案所在位置，因此依檔案比對歌曲。',
       paths_generated:
         'Navidrome 隱藏了檔案所在位置，因此部分歌曲可能不會出現在播放清單中。請在 Navidrome 中開啟 Players，編輯「{detail}」並開啟 Report Real Path。',
       scan_bad_admin: 'Navidrome 拒絕了管理員使用者名稱或密碼。',
@@ -2843,13 +2843,13 @@ export default {
       '播放清單下載和監控檢查完成後，維護一份同名的 Navidrome 播放清單。',
     navidromeM3uImport: '讓 Navidrome 匯入 M3U 播放清單',
     navidromeM3uImportHint:
-      'Navidrome 會把 Downtify 寫入的每個 M3U 變成附封面的播放清單。開啟後，Downtify 不再透過 API 另外建立一個。',
+      'Navidrome 會把 Simply Sound 寫入的每個 M3U 變成附封面的播放清單。開啟後，Simply Sound 不再透過 API 另外建立一個。',
     discoverNavidromePlays: '在探索中使用 Navidrome 播放紀錄',
     discoverNavidromePlaysHint:
       '此 Navidrome 帳號播放與加星號的內容會計入管理員的探索推薦（Navidrome 只提供帳號自己的播放紀錄）。',
     navidromeScanWhenIdle: '等沒人收聽時再掃描',
     navidromeScanWhenIdleHint:
-      '只要有 Navidrome 應用程式正在播放，Downtify 在下載後發起的掃描就會等待（每分鐘檢查一次），以免打斷播放。播放停止後，新歌曲才會出現在 Navidrome 中。',
+      '只要有 Navidrome 應用程式正在播放，Simply Sound 在下載後發起的掃描就會等待（每分鐘檢查一次），以免打斷播放。播放停止後，新歌曲才會出現在 Navidrome 中。',
     navidromePublic: '將 Navidrome 播放清單設為公開',
     primaryLibrary: '主要媒體庫資料夾',
     primaryLibraryHint:
@@ -2860,7 +2860,7 @@ export default {
       '將擷取的封面存在磁碟上，讓媒體庫載入更快。會佔用額外空間。',
     reconcile: '修正媒體庫路徑',
     reconcileHint:
-      '在 Downtify 之外移動或重新命名過檔案嗎？這會更新已儲存的路徑，並在開啟相關功能時重寫 M3U 和 Navidrome 播放清單。',
+      '在 Simply Sound 之外移動或重新命名過檔案嗎？這會更新已儲存的路徑，並在開啟相關功能時重寫 M3U 和 Navidrome 播放清單。',
     reconcileButton: '修正路徑',
     reconcilePaths: {
       one: '已更新 {count} 個路徑。',
@@ -2881,7 +2881,7 @@ export default {
     externalLibraryHint:
       '你現有的音訊資料夾。檔案會留在原處。同步時會讀取標籤，缺少時也會取得歌詞和封面（與下載時相同），並歸類到對應的藝人。在 Docker 中，請使用容器內的路徑並掛載主機資料夾。',
     externalLibraryFolder: '資料夾',
-    externalLibraryFolderHint: 'Downtify 容器內的路徑，不是主機上的路徑。',
+    externalLibraryFolderHint: 'Simply Sound 容器內的路徑，不是主機上的路徑。',
     externalLibraryPlaceholder: '/music/collection',
     externalLibraryAdd: '新增資料夾',
     externalLibraryRemove: '移除資料夾',
@@ -2928,13 +2928,13 @@ export default {
     version: '版本 {version}',
     upToDate: '已是最新版本',
     source: '原始碼',
-    sourceHint: 'Downtify 是開源軟體。',
+    sourceHint: 'Simply Sound 是開源軟體。',
     docs: '說明文件',
     docsHint: '安裝、設定和 API 參考資料。',
     openDocs: '開啟說明文件',
-    supportTitle: '支持 Downtify',
+    supportTitle: '支持 Simply Sound',
     supportHint:
-      'Downtify 免費、沒有廣告、沒有付費方案，由維護者利用空閒時間並在社群協助下維護。如果它在你的伺服器上派上用場，可以透過以下方式回饋。',
+      'Simply Sound 免費、沒有廣告、沒有付費方案，由維護者利用空閒時間並在社群協助下維護。如果它在你的伺服器上派上用場，可以透過以下方式回饋。',
     supportSponsor: 'GitHub Sponsors',
     supportSponsorHint: '每月或一次性支持開發，幫助支付每個版本投入的時間。',
     supportSponsorButton: '贊助',
@@ -2942,13 +2942,13 @@ export default {
     supportCoffeeHint: '一次性的感謝，不需要 GitHub 帳號。',
     supportCoffeeButton: '請喝杯咖啡',
     supportStar: '為儲存庫加星',
-    supportStarHint: '免費，還能幫助更多人發現 Downtify。',
+    supportStarHint: '免費，還能幫助更多人發現 Simply Sound。',
     supportStarButton: '在 GitHub 加星',
     supportFeedback: '回報問題或提出想法',
     supportFeedbackHint: '錯誤回報和功能請求決定接下來的方向。',
     supportFeedbackButton: '開啟 issue',
     supportTranslate: '協助翻譯',
-    supportTranslateHint: '把 Downtify 帶到你的語言，或改進現有的翻譯。',
+    supportTranslateHint: '把 Simply Sound 帶到你的語言，或改進現有的翻譯。',
     supportTranslateButton: '如何翻譯',
     diagnostics: '匯出診斷資訊',
     diagnosticsHint:
@@ -2964,7 +2964,7 @@ export default {
     networkHint: '這台伺服器的連線方式。只有管理員看得到。',
     experimental: '實驗性功能',
     experimentalHint:
-      '行動應用程式仍在開發中。Android 應用程式尚未發布，配對和串流的方式在不同 Downtify 版本間仍可能變更。',
+      '行動應用程式仍在開發中。Android 應用程式尚未發布，配對和串流的方式在不同 Simply Sound 版本間仍可能變更。',
     slskdOutagePause: 'slskd 無法使用時暫停下載',
     slskdOutagePauseHint:
       '連續這麼多首歌曲 slskd 無法搜尋（離線，或與 Soulseek 網路斷線）後，佇列會暫停，而不是改從 YouTube 下載，並通知各通知管道。slskd 恢復後會自動繼續。0 表示關閉。',
@@ -2978,24 +2978,24 @@ export default {
     ytdlpChecked: '檢查於 {when}',
     ytdlpAuto: '自動更新 yt-dlp',
     ytdlpAutoHint:
-      'Downtify 每天檢查一次是否有較新的 yt-dlp，從 PyPI 下載，以公布的檢查碼核對，並用一部 YouTube 影片測試。只有通過測試的版本才會使用；先前的版本會保留。',
+      'Simply Sound 每天檢查一次是否有較新的 yt-dlp，從 PyPI 下載，以公布的檢查碼核對，並用一部 YouTube 影片測試。只有通過測試的版本才會使用；先前的版本會保留。',
     ytdlpAutoRestart: '閒置時重新啟動',
     ytdlpAutoRestartHint:
-      '新的 yt-dlp 會在 Downtify 啟動時載入。開啟後，Downtify 會在沒有下載或工作執行時自動重新啟動。',
+      '新的 yt-dlp 會在 Simply Sound 啟動時載入。開啟後，Simply Sound 會在沒有下載或工作執行時自動重新啟動。',
     ytdlpCheck: '立即檢查',
     ytdlpChecking: '檢查中…',
     ytdlpDownloading: '下載中…',
     ytdlpTesting: '測試中…',
     ytdlpRestart: '立即重新啟動',
-    ytdlpRestarting: '正在重新啟動 Downtify…',
+    ytdlpRestarting: '正在重新啟動 Simply Sound…',
     ytdlpPending: 'yt-dlp {version} 已就緒，將在下次重新啟動時載入。',
     ytdlpPendingImage: '內建的 yt-dlp 將在下次重新啟動時重新載入。',
     ytdlpUsePrevious: '退回到 {version}',
     ytdlpUseImage: '使用內建版本',
     ytdlpUseImageConfirm:
-      '要退回到 Downtify 隨附的 yt-dlp 嗎？自動更新也會關閉。',
+      '要退回到 Simply Sound 隨附的 yt-dlp 嗎？自動更新也會關閉。',
     ytdlpUpdateOut:
-      'yt-dlp {version} 已推出。開啟自動更新即可在下一個 Downtify 版本之前使用。',
+      'yt-dlp {version} 已推出。開啟自動更新即可在下一個 Simply Sound 版本之前使用。',
     ytdlpFailing:
       'YouTube 下載持續失敗（連續 {count} 次）。最近的錯誤：{error}',
     ytdlpBootError: '更新後的 yt-dlp 無法載入：{error}',
@@ -3004,14 +3004,14 @@ export default {
     ytdlpRepairing: '正在修復…',
     ytdlpInstallingDeno: '正在安裝 Deno…',
     ytdlpRepairHint:
-      '當 YouTube 下載接連失敗時，Downtify 會自行修復：清除 yt-dlp 的快取並嘗試 yt-dlp 內建的播放器用戶端；開啟自動更新時，還會依序嘗試最新的 yt-dlp 正式版、它的每夜版以及更新的 Deno。「立即修復」會馬上執行同樣的步驟。',
+      '當 YouTube 下載接連失敗時，Simply Sound 會自行修復：清除 yt-dlp 的快取並嘗試 yt-dlp 內建的播放器用戶端；開啟自動更新時，還會依序嘗試最新的 yt-dlp 正式版、它的每夜版以及更新的 Deno。「立即修復」會馬上執行同樣的步驟。',
     ytdlpRepaired: '上次修復 {when}：{text}',
     ytdlpNotRepaired: '{when} 的上次修復沒有解決問題：{text}',
     ytdlpDeno: 'Deno {version}',
     ytdlpDenoMissing: '找不到 Deno',
     ytdlpClientsYtdlp:
-      '由於 Downtify 的清單已失效，下載正在使用 yt-dlp 內建的播放器用戶端。',
-    ytdlpUseOwnClients: '使用 Downtify 的用戶端',
+      '由於 Simply Sound 的清單已失效，下載正在使用 yt-dlp 內建的播放器用戶端。',
+    ytdlpUseOwnClients: '使用 Simply Sound 的用戶端',
     ytdlpNotify:
       '設定 > 通知可以在 YouTube 下載持續失敗、yt-dlp 更新以及 Cookie 登入失效時通知你。',
     diskSpaceGroup: '磁碟空間',
@@ -3044,7 +3044,7 @@ export default {
     help: '顯示快速鍵',
   },
   auth: {
-    signInTitle: '登入 Downtify',
+    signInTitle: '登入 Simply Sound',
     signInBody: '請使用你的使用者名稱和密碼登入。',
     signInBodyOidcOnly: '請使用你的身分提供者登入。',
     username: '使用者名稱',
@@ -3057,7 +3057,7 @@ export default {
     tooMany: '嘗試次數過多，請等幾分鐘後再試一次。',
     forgotHint:
       '忘記管理員密碼了嗎？請在伺服器上執行「python main.py auth-reset」。',
-    noticeTitle: 'Downtify 現在有使用者帳號了',
+    noticeTitle: 'Simply Sound 現在有使用者帳號了',
     noticeBody:
       '現在每個人都要用使用者名稱和密碼登入，管理員可以在「設定 → 使用者」為其他人新增帳號。請使用以下方式登入：',
     noticeKeptPassword: '你之前設定的密碼',
@@ -3066,7 +3066,7 @@ export default {
   },
   companion: {
     title: 'Spotify 夥伴擴充功能',
-    hint: '讓監控跟隨你自己的 Spotify 個人混音（Daily Mix、Discover Weekly、心情混音等），而不是 Downtify 未登入時看到的通用版本。夥伴擴充功能是一個瀏覽器擴充功能，在你已登入 Spotify 的瀏覽器（你的電腦，或伺服器上的瀏覽器容器）裡讀取它們。你的 Spotify 登入只留在那個瀏覽器裡。',
+    hint: '讓監控跟隨你自己的 Spotify 個人混音（Daily Mix、Discover Weekly、心情混音等），而不是 Simply Sound 未登入時看到的通用版本。夥伴擴充功能是一個瀏覽器擴充功能，在你已登入 Spotify 的瀏覽器（你的電腦，或伺服器上的瀏覽器容器）裡讀取它們。你的 Spotify 登入只留在那個瀏覽器裡。',
     enable: '用夥伴擴充功能讀取個人混音',
     enableHint:
       '開啟後，個人混音絕不會在未登入狀態下讀取：夥伴擴充功能讀不了時，它們就等待。',
@@ -3135,13 +3135,13 @@ export default {
   },
   aurral: {
     title: 'Aurral',
-    hint: '讓 Aurral 透過 Downtify 下載音樂。可選：在你開啟之前什麼都不會改變。',
-    enable: '允許 Aurral 透過 Downtify 下載',
+    hint: '讓 Aurral 透過 Simply Sound 下載音樂。可選：在你開啟之前什麼都不會改變。',
+    enable: '允許 Aurral 透過 Simply Sound 下載',
     enableHint:
-      '開啟後，Aurral 的 Downtify 外掛可以在這裡搜尋並取得歌曲和專輯。它的下載存放在獨立的資料夾，不會進入你的音樂庫，Aurral 取走後即刪除。',
+      '開啟後，Aurral 的 Simply Sound 外掛可以在這裡搜尋並取得歌曲和專輯。它的下載存放在獨立的資料夾，不會進入你的音樂庫，Aurral 取走後即刪除。',
     key: 'Aurral 金鑰',
     keyHint:
-      '連同本伺服器的位址一起貼到 Aurral 中 Downtify 外掛的設定裡。它會列在「已配對的應用程式」中，你可以在那裡撤銷。',
+      '連同本伺服器的位址一起貼到 Aurral 中 Simply Sound 外掛的設定裡。它會列在「已配對的應用程式」中，你可以在那裡撤銷。',
     makeKey: '產生金鑰',
     plugin: 'Aurral 外掛',
     keyOnce: '請立即複製：之後不會再顯示。',
@@ -3168,7 +3168,7 @@ export default {
     make: '產生應用程式密碼',
     password: '應用程式密碼',
     passwordOnce:
-      '請立即複製：它不會再次顯示。你的 Downtify 密碼無法在 Subsonic 應用程式中使用。',
+      '請立即複製：它不會再次顯示。你的 Simply Sound 密碼無法在 Subsonic 應用程式中使用。',
     copy: '複製',
     copied: '已複製',
     listed:
@@ -3176,12 +3176,12 @@ export default {
   },
   listenbrainz: {
     title: 'ListenBrainz',
-    hint: '把你播放的歌曲傳送到你的 ListenBrainz 個人頁面：包括 Downtify、它的 App 以及連接到 Downtify 的 Subsonic App 中的播放。只傳送你自己的播放，使用你自己的權杖。',
+    hint: '把你播放的歌曲傳送到你的 ListenBrainz 個人頁面：包括 Simply Sound、它的 App 以及連接到 Simply Sound 的 Subsonic App 中的播放。只傳送你自己的播放，使用你自己的權杖。',
     navidrome: 'Navidrome 是否已經把你的播放紀錄傳送到 ListenBrainz？',
     navidromeHint:
-      '如果你在 Navidrome 中開啟了 ListenBrainz 記錄，請開啟此項。Downtify 將不再傳送任何內容，交給 Navidrome 處理。',
+      '如果你在 Navidrome 中開啟了 ListenBrainz 記錄，請開啟此項。Simply Sound 將不再傳送任何內容，交給 Navidrome 處理。',
     navidromeOn:
-      'Downtify 不會傳送你的播放紀錄。Navidrome 只傳送你在連接到 Navidrome 的 App 中播放的內容：在 Downtify、Downtify App 或連接到 Downtify 的 Subsonic App 中播放的歌曲不經過 Navidrome，因此不會到達 ListenBrainz。關閉此項即可讓 Downtify 也傳送這些播放；不會重複計算。',
+      'Simply Sound 不會傳送你的播放紀錄。Navidrome 只傳送你在連接到 Navidrome 的 App 中播放的內容：在 Simply Sound、Simply Sound App 或連接到 Simply Sound 的 Subsonic App 中播放的歌曲不經過 Navidrome，因此不會到達 ListenBrainz。關閉此項即可讓 Simply Sound 也傳送這些播放；不會重複計算。',
     enable: '把我的播放紀錄傳送到 ListenBrainz',
     enableHint: '歌曲播放一半（或四分鐘）後才計算，與統計頁面相同。',
     enableNoToken: '請先在下方儲存你的 ListenBrainz 使用者權杖。',
@@ -3213,9 +3213,9 @@ export default {
     unreachable: '無法連接 ListenBrainz 檢查權杖。請稍後再試。',
     discovery: {
       title: '每週播放清單',
-      hint: 'ListenBrainz 會根據你聽的歌為你建立播放清單。追蹤其中一個，Downtify 會下載其中的歌曲，並在每次新清單推出時跟上。',
+      hint: 'ListenBrainz 會根據你聽的歌為你建立播放清單。追蹤其中一個，Simply Sound 會下載其中的歌曲，並在每次新清單推出時跟上。',
       needToken:
-        '請先在上方儲存你的 ListenBrainz 使用者權杖：Downtify 會透過你的 ListenBrainz 名稱找到播放清單。',
+        '請先在上方儲存你的 ListenBrainz 使用者權杖：Simply Sound 會透過你的 ListenBrainz 名稱找到播放清單。',
       watch: '追蹤',
       open: '開啟追蹤',
       oldSongs: '離開播放清單的歌曲',
@@ -3249,13 +3249,13 @@ export default {
           '此伺服器未開啟音樂垃圾桶，因此不會刪除任何內容。由伺服器管理員開啟（見文件中的「音樂垃圾桶」）；垃圾桶中的歌曲可在 30 天內還原。',
         notAdmin: '只有管理員的追蹤會清理歌曲，因此這裡不會刪除任何內容。',
         noNavidrome:
-          '設定中尚未設定 Navidrome，因此只計算在 Downtify 中的播放。如果你透過 Navidrome 收聽（例如在 Symfonium 中），請在 設定 → Navidrome 設定同一個 Navidrome 帳號，讓那些播放、星號和評分也能計入。',
+          '設定中尚未設定 Navidrome，因此只計算在 Simply Sound 中的播放。如果你透過 Navidrome 收聽（例如在 Symfonium 中），請在 設定 → Navidrome 設定同一個 Navidrome 帳號，讓那些播放、星號和評分也能計入。',
       },
     },
   },
   apps: {
     serverGroup: '這台伺服器',
-    serverGroupHint: 'Downtify 應用程式看到的伺服器資訊。',
+    serverGroupHint: 'Simply Sound 應用程式看到的伺服器資訊。',
     serverName: '伺服器名稱',
     serverNameHint: '顯示在應用程式中，以及應用程式在網路上尋找伺服器時。',
     serverId: '伺服器 ID {id}',
@@ -3277,7 +3277,7 @@ export default {
     signOutEverywhereTitle: '要登出所有裝置嗎？',
     pairTitle: '配對手機',
     pairBody:
-      '在 Downtify 應用程式中選擇「Scan the code」，然後將相機對準這裡。',
+      '在 Simply Sound 應用程式中選擇「Scan the code」，然後將相機對準這裡。',
     qrLabel: '配對用 QR Code',
     orTypeCode: '或輸入這組配對碼',
     expiresIn: '{time} 後到期',
@@ -3292,14 +3292,14 @@ export default {
       '取消配對你的所有應用程式，並登出你已登入的所有瀏覽器，包含這一個。',
     signOutEverywhereBody:
       '你已配對的應用程式必須重新配對，每個瀏覽器也都要重新登入。',
-    androidGroup: 'Downtify for Android',
+    androidGroup: 'Simply Sound for Android',
     androidHint: '直接從這台伺服器瀏覽和播放媒體庫的應用程式。',
     androidBody:
       '掃描此頁面的配對碼即可配對應用程式。配對後可以瀏覽媒體庫，以原始音質播放，或在使用行動網路時改用較省流量的音質；也能將歌曲存在手機上離線收聽，或投放到 Chromecast。此頁面的所有內容（配對、伺服器名稱、已配對的應用程式）都是伺服器端的部分，目前已可使用。',
     androidUnreleased:
       '目前尚未發布任何版本：應用程式仍在開發中，所以現在還沒有東西可以安裝。',
     androidRepo: '查看程式碼存放庫',
-    iosGroup: 'Downtify for iOS',
+    iosGroup: 'Simply Sound for iOS',
     iosHint: '在 iPhone 和 iPad 上直接從這台伺服器瀏覽和播放媒體庫。',
     iosBody:
       '使用你的帳號登入，或使用此頁面的配對碼配對應用程式。接著就能瀏覽和播放媒體庫、將歌曲儲存在裝置上離線收聽，並從鎖定畫面控制播放。',
@@ -3358,7 +3358,7 @@ export default {
     restore: '還原',
     fromFile: '從備份檔案還原',
     fromFileHint:
-      '載入本 Downtify 或其他 Downtify 的備份，例如載入全新安裝。此處已有的監控維持不變。',
+      '載入本 Simply Sound 或其他 Simply Sound 的備份，例如載入全新安裝。此處已有的監控維持不變。',
     part_settings: '設定',
     part_watches: '監控',
     part_songs: '重新下載媒體庫中缺少的歌曲',
@@ -3390,7 +3390,7 @@ export default {
     channel_webhookHint:
       '向任何位址傳送 JSON POST。Apprise API 的 /notify 位址可直接使用。',
     channelOn: '使用此管道',
-    discordMode: 'Downtify 的連線方式',
+    discordMode: 'Simply Sound 的連線方式',
     discordModeHint:
       'Webhook：只傳送。機器人：傳送並回答指令；需要在 Discord Developer Portal 建立機器人並邀請到你的伺服器。',
     modeWebhook: 'Webhook（只傳送）',
@@ -3406,7 +3406,7 @@ export default {
       '機器人發文與回答的地方。在 Discord 開啟開發者模式，然後在頻道上按右鍵 → 複製頻道 ID。',
     commands: '回答指令',
     commandsHint:
-      '指令只會讀取：Discord 中任何人都無法在 Downtify 啟動、停止或變更任何東西。',
+      '指令只會讀取：Discord 中任何人都無法在 Simply Sound 啟動、停止或變更任何東西。',
     allowedUsers: '允許的使用者',
     allowedUsersHint:
       '可以使用指令的 Discord 使用者 ID，以空格分隔。留空：頻道中的所有人。',
@@ -3474,7 +3474,7 @@ export default {
   },
   port: {
     label: '連接埠',
-    hint: 'Downtify 監聽的連接埠。會在伺服器啟動時生效，也可以按「儲存並重新啟動」立即生效。',
+    hint: 'Simply Sound 監聽的連接埠。會在伺服器啟動時生效，也可以按「儲存並重新啟動」立即生效。',
     locked: '由伺服器上的 {source} 設定。移除後才能在這裡選擇連接埠。',
     save: '儲存',
     saveRestart: '儲存並重新啟動',
@@ -3483,17 +3483,17 @@ export default {
     saved: '連接埠 {port} 已儲存，下次啟動時生效',
     invalid: '請使用 {min} 到 {max} 之間的連接埠',
     dockerWarning:
-      'Downtify 在 Docker 中執行：請將連接埠對應改成相同的連接埠（ports: NEW:NEW）並重新建立容器，或使用 network_mode: host，否則會無法連線到 Downtify。設定 DOWNTIFY_PORT 會改回舊的連接埠。',
+      'Simply Sound 在 Docker 中執行：請將連接埠對應改成相同的連接埠（ports: NEW:NEW）並重新建立容器，或使用 network_mode: host，否則會無法連線到 Simply Sound。設定 DOWNTIFY_PORT 會改回舊的連接埠。',
     proxyWarning:
-      '你是透過其他位址（反向代理或連接埠對應）連線到 Downtify：請將該位址也指向新的連接埠。',
+      '你是透過其他位址（反向代理或連接埠對應）連線到 Simply Sound：請將該位址也指向新的連接埠。',
     confirmTitle: '要在連接埠 {port} 重新啟動嗎？',
     confirmBody:
       '進行中的下載會停止，所有頁面和應用程式都會以新的連接埠重新連線。',
     restartingTitle: '正在連接埠 {port} 重新啟動',
-    restartingBody: '正在等候 Downtify 恢復連線…這個頁面會自動開啟新的位址。',
+    restartingBody: '正在等候 Simply Sound 恢復連線…這個頁面會自動開啟新的位址。',
     unreachable:
-      'Downtify 尚未在新的連接埠回應。請試試新的位址，或查看伺服器記錄。',
-    openNew: 'Downtify 正在重新啟動。請在新的位址開啟：',
+      'Simply Sound 尚未在新的連接埠回應。請試試新的位址，或查看伺服器記錄。',
+    openNew: 'Simply Sound 正在重新啟動。請在新的位址開啟：',
   },
   account: {
     title: '帳號',
@@ -3517,7 +3517,7 @@ export default {
     needsAdmin: '只有管理員可以執行此操作',
     defaultPasswordTitle: '變更預設密碼',
     defaultPasswordBody:
-      '{name} 正以預設密碼登入，任何熟悉 Downtify 的人都知道這組密碼。請在「設定 → 一般」中變更。',
+      '{name} 正以預設密碼登入，任何熟悉 Simply Sound 的人都知道這組密碼。請在「設定 → 一般」中變更。',
     later: '稍後',
     changePassword: '變更密碼',
   },
@@ -3720,7 +3720,7 @@ export default {
     kicker: 'Podcast',
     notFound: '已不再訂閱這個節目',
     noEpisodesTitle: '還沒有單集',
-    noEpisodesBody: 'Downtify 會依排程檢查這個訂閱來源。',
+    noEpisodesBody: 'Simply Sound 會依排程檢查這個訂閱來源。',
     download: '下載單集',
     downloadFailed: '無法下載這個單集',
     played: '已播放',
@@ -3870,7 +3870,7 @@ export default {
       none: '沒有損壞的歌曲。',
       found: '損壞的歌曲：{count}。',
       unknownNote:
-        'Downtify 無法判斷這些是哪首歌（沒有紀錄、標籤或「藝人 - 標題」檔名），因此無法重新下載：{count}。',
+        'Simply Sound 無法判斷這些是哪首歌（沒有紀錄、標籤或「藝人 - 標題」檔名），因此無法重新下載：{count}。',
       reasonEmpty: '空檔案',
       reasonUnreadable: '無法當作音訊讀取',
       reasonDamaged: '播放已損壞',
@@ -3899,7 +3899,7 @@ export default {
       error: {
         missing: '檔案已不存在',
         broken_plays: '現在可以播放',
-        broken_unknown: 'Downtify 無法判斷是哪首歌',
+        broken_unknown: 'Simply Sound 無法判斷是哪首歌',
         broken_download_failed: '你的來源都沒有這首歌',
       },
     },
@@ -3990,7 +3990,7 @@ export default {
     },
     title: '醫生',
     intro:
-      'Downtify 的新版本會從此修正問題，但舊版本寫下的檔案和播放清單仍維持原樣。醫生會找出這些遺留狀態，並修復能證明安全的部分。',
+      'Simply Sound 的新版本會從此修正問題，但舊版本寫下的檔案和播放清單仍維持原樣。醫生會找出這些遺留狀態，並修復能證明安全的部分。',
     checkup: '健康檢查',
     checkupHint:
       '檢查 slskd 遺留檔案、重複的歌曲與播放清單，以及 Navidrome 顯示的內容。不會做任何變更。',
@@ -4076,7 +4076,7 @@ export default {
       hint: '讓 Claude 或 ChatGPT 等 AI 助理和你一起照顧音樂庫：Doctor 的發現、下載、追蹤、轉換和升級。用平常的話告訴它你想要什麼：它會說明並建議怎麼做，由你決定。',
       status: '狀態',
       offHint:
-        '已關閉。需要幫忙時再啟動。2 小時沒人使用或 Downtify 重新啟動時會自動停止。',
+        '已關閉。需要幫忙時再啟動。2 小時沒人使用或 Simply Sound 重新啟動時會自動停止。',
       connected: '已開啟 · {client} 已連線 · {minutes} 分鐘沒人使用後停止',
       waitingForAi: '已開啟 · 正在等待助理連線 · {minutes} 分鐘沒人使用後停止',
       start: '啟動 AI 助手',
@@ -4109,7 +4109,7 @@ export default {
       firstTitle: '給助理的第一則訊息',
       firstHint: '先貼上這段開始，再用自己的話說你想要什麼。',
       firstMessage:
-        '請使用 downtify 工具幫我照顧 Downtify 音樂庫。先呼叫 get_overview 和 get_tasks（如果健康檢查已過時就重新執行），然後用平常的話告訴我 Doctor 發現了什麼，以及還有哪些需要處理：下載失敗的歌曲、要轉換的歌曲、損壞的歌曲、不完整的專輯。一次處理一件事：說明你發現了什麼、建議怎麼做。不要套用任何變更：請提出建議，讓我在 Downtify 裡檢閱。',
+        '請使用 downtify 工具幫我照顧 Simply Sound 音樂庫。先呼叫 get_overview 和 get_tasks（如果健康檢查已過時就重新執行），然後用平常的話告訴我 Doctor 發現了什麼，以及還有哪些需要處理：下載失敗的歌曲、要轉換的歌曲、損壞的歌曲、不完整的專輯。一次處理一件事：說明你發現了什麼、建議怎麼做。不要套用任何變更：請提出建議，讓我在 Simply Sound 裡檢閱。',
       canApply: '允許助理執行你在聊天中同意的變更',
       canApplyHint:
         '關閉：你在這裡按「套用」。開啟：你在聊天裡同意後，助理可以自己執行這些變更（下載、轉換、升級、修復）。每次啟動助手時都會重新關閉。',
@@ -4142,7 +4142,7 @@ export default {
       andMore: '還有 {count} 個',
       ndRemoved: '將刪除',
       ndImport:
-        '同時開啟「讓 Navidrome 匯入 M3U 播放清單」，這樣 Downtify 不再建立第二份。',
+        '同時開啟「讓 Navidrome 匯入 M3U 播放清單」，這樣 Simply Sound 不再建立第二份。',
       lockedHint: '一次修復改變了這個部分。套用之前請重新執行健康檢查。',
       section: {
         playlists: '重複的播放清單',
@@ -4172,7 +4172,7 @@ export default {
       },
       ndKind: {
         import: '從 M3U 匯入',
-        downtify: 'Downtify 的副本',
+        downtify: 'Simply Sound 的副本',
         other: '其他',
       },
     },
@@ -4204,13 +4204,13 @@ export default {
       libraryHint: '儲存空間頁面計為 slskd 歌曲的部分。',
       leftover: '殘留檔案',
       leftoverHint: '上方 slskd 檢查會與音樂庫比較的副本。',
-      unlisted_audio: 'Downtify 不認識的音訊',
+      unlisted_audio: 'Simply Sound 不認識的音訊',
       unlisted_audioHint:
         '從未匯入，或匯入失敗後保留下來的檔案。不在音樂庫中，其他地方也不計入。',
       other: '其他檔案',
       otherHint: '封面、歌詞以及其他不是歌曲的檔案。',
       otherKinds: '依類型劃分的其他檔案：',
-      unlisted_audioList: 'Downtify 不認識的最大音訊檔案',
+      unlisted_audioList: 'Simply Sound 不認識的最大音訊檔案',
       otherList: '最大的其他檔案',
       units:
         '這裡的大小按 1 GB = 1024³ 位元組計算；有些檔案瀏覽器按 1000³ 計算，因此同一資料夾在那裡可能顯示得更大。',
@@ -4256,11 +4256,11 @@ export default {
     navidromeFixBody:
       '將刪除標示為「將被移除」的播放清單（{count}），然後 Navidrome 重新掃描。',
     navidromeFixImport:
-      'Downtify 也將不再為 Navidrome 匯入的播放清單建立自己的副本。',
+      'Simply Sound 也將不再為 Navidrome 匯入的播放清單建立自己的副本。',
     navidromeSuggestImport:
-      'Navidrome 會匯入 Downtify 的 M3U 檔案（含封面），而 Downtify 也透過 API 建立同樣的播放清單，所以每個都出現兩次。',
+      'Navidrome 會匯入 Simply Sound 的 M3U 檔案（含封面），而 Simply Sound 也透過 API 建立同樣的播放清單，所以每個都出現兩次。',
     reason: {
-      m3u_and_api: '匯入的 M3U 與 Downtify 的副本',
+      m3u_and_api: '匯入的 M3U 與 Simply Sound 的副本',
       imports: '匯入了兩次',
       api: '建立了兩次',
       name: '名稱相同',
@@ -4268,7 +4268,7 @@ export default {
     },
     kind: {
       import: '從 M3U 匯入',
-      downtify: '由 Downtify 建立',
+      downtify: '由 Simply Sound 建立',
       other: '其他',
     },
     willRemove: '將被移除',
@@ -4360,7 +4360,7 @@ export default {
       dedupe_twice: '有一首歌同時屬於兩個待合併的組。請重新執行健康檢查。',
       dedupe_remove:
         '無法移除其他副本，因此全部保留。它們的播放清單、喜歡和監控已改用保留的副本。',
-      doctor_not_ready: 'Downtify 仍在啟動。請稍後再試。',
+      doctor_not_ready: 'Simply Sound 仍在啟動。請稍後再試。',
       navidrome_off: 'Navidrome 尚未設定。',
     },
   },
@@ -4511,15 +4511,15 @@ export default {
     adminOnly: '僅管理員可見',
     trueQualityTitle: 'YouTube 實際給的音質',
     trueQuality:
-      'YouTube 和 YouTube Music 提供的音訊約為 128–160 kbps。Downtify 會依你選擇的格式（例如 MP3 320）儲存，但標示無法補回來源本來就沒有的內容。真正的 320 kbps 副本來自 Soulseek。',
+      'YouTube 和 YouTube Music 提供的音訊約為 128–160 kbps。Simply Sound 會依你選擇的格式（例如 MP3 320）儲存，但標示無法補回來源本來就沒有的內容。真正的 320 kbps 副本來自 Soulseek。',
     howItWorks:
-      'Downtify 會找出來自 YouTube 的歌曲，並檢查沒有已知來源的舊歌曲的聲音。它會為每一首在 Soulseek（slskd）上尋找。副本通過所有檢查後，它會自動取代歌曲，舊檔案則移到音樂垃圾桶，你可以從那裡復原。如果 Soulseek 上沒有可靠的副本，歌曲就保留為 YouTube 副本。它一次只處理一首，等你自己的下載完成後再繼續，並在歌曲之間暫停，以免讓 slskd 負擔過重。',
+      'Simply Sound 會找出來自 YouTube 的歌曲，並檢查沒有已知來源的舊歌曲的聲音。它會為每一首在 Soulseek（slskd）上尋找。副本通過所有檢查後，它會自動取代歌曲，舊檔案則移到音樂垃圾桶，你可以從那裡復原。如果 Soulseek 上沒有可靠的副本，歌曲就保留為 YouTube 副本。它一次只處理一首，等你自己的下載完成後再繼續，並在歌曲之間暫停，以免讓 slskd 負擔過重。',
     slskdOff:
       'Soulseek（slskd）尚未設定，因此無法升級任何歌曲。請在 設定 → 音訊來源 中開啟。',
     trashOff:
       '此伺服器上的音樂垃圾桶已關閉。升級需要它，好讓每次取代都能復原。',
     analysisOff:
-      '此伺服器無法檢查檔案的聲音（缺少 ffmpeg），因此只會升級 Downtify 確知來自 YouTube 的歌曲。',
+      '此伺服器無法檢查檔案的聲音（缺少 ffmpeg），因此只會升級 Simply Sound 確知來自 YouTube 的歌曲。',
     start: '開始',
     stop: '停止',
     stopping: '正在停止。仍在下載的歌曲會等到下次執行。',
@@ -4544,10 +4544,10 @@ export default {
       missing: '已不在媒體庫中',
     },
     empty: '還沒有找到任何歌曲',
-    emptyHint: '按下「開始」：Downtify 會先瀏覽媒體庫，然後開始升級。',
+    emptyHint: '按下「開始」：Simply Sound 會先瀏覽媒體庫，然後開始升級。',
     stopped: {
       unreachable:
-        '已停止：Downtify 無法連到 slskd。請確認它正在執行，然後按下「開始」。',
+        '已停止：Simply Sound 無法連到 slskd。請確認它正在執行，然後按下「開始」。',
       offline:
         '已停止：slskd 沒有連上 Soulseek 網路。它會自動重新連線；請稍後再按「開始」。',
       not_configured:
@@ -4658,9 +4658,9 @@ export default {
       before: '在某個日期之前嘗試過',
       different: '用與目前不同的設定嘗試過',
       unknown: {
-        one: '{count} 首歌曲是在 Downtify 儲存設定之前嘗試的，因此不在此選項中。',
+        one: '{count} 首歌曲是在 Simply Sound 儲存設定之前嘗試的，因此不在此選項中。',
         other:
-          '{count} 首歌曲是在 Downtify 儲存設定之前嘗試的，因此不在此選項中。',
+          '{count} 首歌曲是在 Simply Sound 儲存設定之前嘗試的，因此不在此選項中。',
       },
       whatCounts:
         '這裡計入的是：避免的格式和時長容差。無論 slskd 的最低位元率如何設定，此工作一律要求至少 256 kbps。',
@@ -4677,7 +4677,7 @@ export default {
         'Soulseek（slskd）已關閉或尚未設定。請在 設定 → 音訊來源 中開啟。',
       trash_off: '此伺服器上的音樂垃圾桶已關閉。',
       library_only: '僅限媒體庫模式已開啟，因此無法下載任何內容。',
-      not_ready: 'Downtify 仍在啟動。請稍後再試。',
+      not_ready: 'Simply Sound 仍在啟動。請稍後再試。',
       bad_date: '請先選擇日期。',
       nothing_to_recheck: '沒有歌曲符合此選擇，因此未啟動任何工作。',
       recheck_running: '已有重新檢查正在執行。',

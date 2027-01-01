@@ -42,7 +42,7 @@ from downtify.web.routes import auth as auth_routes
 router = APIRouter(prefix='/api/aurral')
 
 OFF_DETAIL = (
-    'Aurral hand-over is turned off in Downtify (Settings > Apps > Aurral)'
+    'Aurral hand-over is turned off in Simply Sound (Settings > Apps > Aurral)'
 )
 
 _jobs: Optional[aurral.Jobs] = None

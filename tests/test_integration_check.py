@@ -892,7 +892,7 @@ def test_made_up_paths_are_a_warning_naming_the_player(monkeypatch):
     assert (check['status'], check['code'], check['detail']) == (
         'warn',
         'generated',
-        'Downtify',
+        'Simply Sound',
     )
 
 

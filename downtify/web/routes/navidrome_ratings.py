@@ -47,7 +47,7 @@ router = APIRouter(
 
 STATE_FILE = 'navidrome_ratings.json'
 
-UNREADABLE_NAVIDROME = 'Navidrome sent an answer Downtify could not read'
+UNREADABLE_NAVIDROME = 'Navidrome sent an answer Simply Sound could not read'
 
 _lock = threading.Lock()
 _job: dict[str, Any] = {}

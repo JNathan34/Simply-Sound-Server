@@ -441,7 +441,7 @@ async function download() {
     const url = URL.createObjectURL(res.data)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'downtify-companion.zip'
+    a.download = 'simply-sound-companion.zip'
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 10000)
     emit('key-made')

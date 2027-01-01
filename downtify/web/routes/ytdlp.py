@@ -12,7 +12,7 @@
   shows in ``busy`` / ``phase`` and ends in ``repair``.
 * ``POST /api/ytdlp/use`` ``{version: 'previous' | 'image' | 'clients'}``
   - go back (a version applies at the next restart; ``clients`` - back
-  to Downtify's own player clients - at once).
+  to Simply Sound's own player clients - at once).
 * ``POST /api/ytdlp/restart`` - restart Downtify now to load the chosen
   yt-dlp.
 """
@@ -109,7 +109,7 @@ async def ytdlp_restart() -> dict[str, Any]:
     updater = _updater()
     if not server_port.can_restart():
         raise HTTPException(
-            status_code=409, detail='Downtify cannot restart itself here'
+            status_code=409, detail='Simply Sound cannot restart itself here'
         )
     # Answer first: the restart closes this connection.
     asyncio.get_running_loop().call_later(0.5, updater.restart_now)

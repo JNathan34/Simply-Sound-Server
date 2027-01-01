@@ -492,8 +492,8 @@ def _effective_navidrome_settings(settings: dict[str, Any]) -> dict[str, Any]:
         'scan_wait_seconds': scan_wait_seconds,
         'scan_poll_seconds': scan_poll_seconds,
         'scan_retry_seconds': scan_retry_seconds,
-        'client_name': str(raw.get('client_name') or 'Downtify').strip()
-        or 'Downtify',
+        'client_name': str(raw.get('client_name') or 'Simply Sound').strip()
+        or 'Simply Sound',
         'api_version': str(raw.get('api_version') or '1.16.1').strip()
         or '1.16.1',
     }
@@ -508,7 +508,7 @@ class NavidromeClient:  # noqa: PLR0904
         self.password = str(cfg.get('password') or '')
         self.admin_username = str(cfg.get('admin_username') or '')
         self.admin_password = str(cfg.get('admin_password') or '')
-        self.client_name = str(cfg.get('client_name') or 'Downtify')
+        self.client_name = str(cfg.get('client_name') or 'Simply Sound')
         self.api_version = str(cfg.get('api_version') or '1.16.1')
         self.scan_poll_seconds = int(cfg.get('scan_poll_seconds') or 5)
         self.timeout = 30

@@ -4,7 +4,7 @@
 the helper, the "may apply from the chat" switch, and the suggestions
 with Apply / Dismiss. ``/api/doctor/ai/mcp`` is the assistant's side:
 the MCP endpoint, outside the sign-in rules (an assistant has no
-Downtify account) and guarded by the helper's own key instead.
+Simply Sound account) and guarded by the helper's own key instead.
 """
 
 from __future__ import annotations
@@ -119,7 +119,7 @@ def _guard(request: Request) -> Response | None:
     if not helper.running:
         return _plain(
             503,
-            'The Downtify AI helper is off. Start it in '
+            'The Simply Sound AI helper is off. Start it in '
             'Maintenance > AI helper.',
         )
     if not helper.check(request.headers.get('authorization', '')):

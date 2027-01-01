@@ -278,7 +278,7 @@ def _ticket(token: str) -> spotify_companion_agent.Ticket:
     if found is None:
         raise HTTPException(
             status_code=404,
-            detail='This setup link has expired: make a new one in Downtify',
+            detail='This setup link has expired: make a new one in Simply Sound',
         )
     return found
 

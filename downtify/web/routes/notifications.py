@@ -804,7 +804,7 @@ def maintenance_tasks() -> TaskList:
 # ---------------------------------------------------------------------------
 
 HELP_LINES = [
-    ('/status', 'everything Downtify is doing now'),
+    ('/status', 'everything Simply Sound is doing now'),
     ('/progress task', 'one task: Doctor, Library upgrade, loudness…'),
     ('/queue', 'the download queue'),
     ('/doctor', 'the Doctor’s running or last job'),
@@ -913,7 +913,7 @@ def status_answer() -> Message:
     ]
     queue = queue_answer()
     return Message(
-        title='Downtify status',
+        title='Simply Sound status',
         text='\n'.join(lines) or 'No long task is running.',
         fields=queue.fields,
         event='status',
@@ -962,7 +962,7 @@ def answer(name: str, options: dict[str, Any]) -> Message:
     if name == 'covers':
         return _task_answer(cover_tasks(), 'No cover check yet.')
     return Message(
-        title='Downtify commands',
+        title='Simply Sound commands',
         text='\n'.join(f'`{cmd}` {what}' for cmd, what in HELP_LINES),
     )
 

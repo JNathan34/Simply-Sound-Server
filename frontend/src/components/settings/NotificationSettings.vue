@@ -171,7 +171,7 @@
             :aria-label="t('notify.topic')"
             class="w-full"
             mono
-            placeholder="downtify-…"
+            placeholder="simply-sound-…"
           />
         </SettingRow>
         <SettingRow

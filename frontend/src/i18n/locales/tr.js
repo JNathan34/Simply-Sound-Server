@@ -1,12 +1,12 @@
 export default {
   radioSettings: {
     title: 'Radyo',
-    description: 'Downtify’ı bir SUB/WAVE istasyonuna bağlayın.',
+    description: 'Simply Sound’ı bir SUB/WAVE istasyonuna bağlayın.',
     connection: 'SUB/WAVE API adresi',
-    noEndpoint: 'Downtify sunucusunda DOWNTIFY_SUBWAVE_URL ayarlayın.',
+    noEndpoint: 'Simply Sound sunucusunda DOWNTIFY_SUBWAVE_URL ayarlayın.',
     check: 'Bağlantıyı denetle',
     enable: 'Radyoyu etkinleştir',
-    enableHint: 'Downtify’da dinlemeye ve program seçmeye izin verir.',
+    enableHint: 'Simply Sound’da dinlemeye ve program seçmeye izin verir.',
     transition: 'Geçiş tarzı',
     transitionHint: 'Dinleyici yokken, oynatma başlamadan uygulanır.',
     station: 'İstasyon ayarları',
@@ -270,7 +270,7 @@ export default {
     search: '“{query}” ara',
     website: 'Resmî web sitesi',
     failed: 'Mağazalarda aranamadı.',
-    note: 'Bandcamp her satışın büyük kısmını sanatçıya verir. Bunlar sıradan bağlantılardır: Downtify bir şey satmaz ve bunlardan kazanç elde etmez.',
+    note: 'Bandcamp her satışın büyük kısmını sanatçıya verir. Bunlar sıradan bağlantılardır: Simply Sound bir şey satmaz ve bunlardan kazanç elde etmez.',
   },
   playlistSearch: {
     placeholder: 'Bu listede ara',
@@ -285,13 +285,13 @@ export default {
     noMatchHint: 'Başka kelimeler ya da başka bir filtre dene.',
   },
   whatsNew: {
-    title: 'Downtify {version} sürümündeki yenilikler',
-    intro: 'Downtify {version} sürümüne güncellendi. Değişenler:',
+    title: 'Simply Sound {version} sürümündeki yenilikler',
+    intro: 'Simply Sound {version} sürümüne güncellendi. Değişenler:',
     noHighlights:
-      "Downtify {version} sürümüne güncellendi. Değişikliklerin tam listesi GitHub'da.",
+      "Simply Sound {version} sürümüne güncellendi. Değişikliklerin tam listesi GitHub'da.",
     changelog: 'Tüm değişiklik günlüğü',
     gotIt: 'Anladım',
-    star: "Downtify'ı beğendin mi? GitHub'da bir yıldız ver",
+    star: "Simply Sound'ı beğendin mi? GitHub'da bir yıldız ver",
     reopen: 'Yenilikler',
     reopenHint:
       'Bu sürümün öne çıkanları ve tüm değişiklik günlüğüne bağlantı.',
@@ -379,11 +379,11 @@ export default {
     unreadable: 'Bellek kullanımı burada okunamıyor.',
     sourceContainer: 'Kapsayıcının belleğinden okundu.',
     sourceProcess:
-      "Downtify'ın kendi belleğinden okundu. Kapsayıcı sınırı bulunamadı.",
+      "Simply Sound'ın kendi belleğinden okundu. Kapsayıcı sınırı bulunamadı.",
     measured: 'Ölçülen: {gb} GB, görülen en yüksek kullanıma göre ({highest}).',
     usageTitle: 'Göreve göre bellek',
     usageEmpty:
-      'Henüz bir şey ölçülmedi. Downtify boştayken, indirirken ve her iş sırasında belleğini not eder ve burada gösterir.',
+      'Henüz bir şey ölçülmedi. Simply Sound boştayken, indirirken ve her iş sırasında belleğini not eder ve burada gösterir.',
     usageTask: 'Görev',
     usageAverage: 'Ortalama',
     usagePeak: 'Olağan tepe',
@@ -392,7 +392,7 @@ export default {
     usageNow: 'sürüyor, en fazla {now}',
     usageExtra: 'boşa göre +{gb}',
     usageHint:
-      "Her görev sürerken Downtify'ın tüm belleği, başlattığı programlar dahil, son 20 kez üzerinden. Downtify'a en az en yüksek değeri, pay bırakarak verin.",
+      "Her görev sürerken Simply Sound'ın tüm belleği, başlattığı programlar dahil, son 20 kez üzerinden. Simply Sound'a en az en yüksek değeri, pay bırakarak verin.",
     usage_idle: 'Boşta (hiçbir şey çalışmıyor)',
     usage_downloads: 'İndiriliyor',
     usage_downloads_full: 'Tüm indirme yerleri dolu',
@@ -402,13 +402,13 @@ export default {
     modeAuto: 'Otomatik',
     modeManual: 'Elle ayarla',
     budgetLabel: 'GB cinsinden bellek bütçesi',
-    autoHint: 'Downtify bütçeyi kapsayıcı sınırına göre seçer.',
+    autoHint: 'Simply Sound bütçeyi kapsayıcı sınırına göre seçer.',
     save: 'Kaydet',
     saved: 'Bellek bütçesi kaydedildi',
     saveFailed: 'Bellek bütçesi kaydedilemedi',
     recommended: 'Önerilen kapsayıcı sınırı: {gb} GB',
     why: 'Neden?',
-    part_base: "Downtify'ın kendisi için yaklaşık {gb} GB",
+    part_base: "Simply Sound'ın kendisi için yaklaşık {gb} GB",
     part_library: 'Kitaplığınızın boyutu için yaklaşık {gb} GB',
     part_downloads: 'Aynı anda indirmeler için yaklaşık {gb} GB',
     part_headroom: 'Bir büyük iş için yaklaşık {gb} GB pay',
@@ -420,7 +420,7 @@ export default {
     removeFailed: 'Kaldırılamadı',
     interruptedTitle: 'Yeniden başlatma yüzünden durdu',
     interruptedHint:
-      'Downtify yeniden başladığında bunlar çalışıyordu ya da sırada bekliyordu.',
+      'Simply Sound yeniden başladığında bunlar çalışıyordu ya da sırada bekliyordu.',
     startAgain: 'Yeniden başlat',
     startTitle: 'İş başlat',
     ratingsHint:
@@ -601,7 +601,7 @@ export default {
       'YouTube Music’te ara ya da bir şarkı, albüm veya çalma listesinin Spotify veya YouTube Music bağlantısını yapıştır.',
     step2Title: 'İndir',
     step2Body:
-      'Downtify sesi alır ve her dosyaya başlık, sanatçı, albüm, kapak ve şarkı sözü ekler.',
+      'Simply Sound sesi alır ve her dosyaya başlık, sanatçı, albüm, kapak ve şarkı sözü ekler.',
     step3Title: 'Her yerde dinle',
     step3Body:
       'Burada çal, çalma listelerini İzleyici ile senkronize tut ya da Jellyfin, Plex veya Navidrome’u kitaplığına yönlendir.',
@@ -641,7 +641,7 @@ export default {
       '“{title}” şarkısının zaten bir müzik videosu var: bu onun yerini alır.',
     videoDownloadSong: 'Şarkı + video indir',
     videoDownloadSongHint:
-      'Bu şarkı henüz kitaplığında değil: Downtify önce şarkıyı indirir, sonra bu videoyu yanına kaydeder.',
+      'Bu şarkı henüz kitaplığında değil: Simply Sound önce şarkıyı indirir, sonra bu videoyu yanına kaydeder.',
     videoSaved: 'Video kaydedildi',
     videoSavedHint: 'Bu, “{title}” ile kaydedilmiş müzik videosu.',
     videoTaken: 'Videosu var',
@@ -657,7 +657,7 @@ export default {
     typeSingle: 'Single',
     typeEp: 'EP',
     unsupportedLink:
-      'Downtify bu bağlantıyı indiremiyor. Bir Spotify parçası, albümü veya çalma listesi, bir YouTube Music bağlantısı ya da bir SoundCloud parçası yapıştır.',
+      'Simply Sound bu bağlantıyı indiremiyor. Bir Spotify parçası, albümü veya çalma listesi, bir YouTube Music bağlantısı ya da bir SoundCloud parçası yapıştır.',
     tipSearchTitle: 'Adla ara',
     tipSearchBody:
       'Bir sanatçı, albüm veya şarkı yaz — sonuçlar YouTube Music’ten gelir.',
@@ -898,7 +898,7 @@ export default {
     memoryCarefulBody:
       'Bellek doluyor, bu yüzden aynı anda daha az indirme yapılıyor ve takipler tek tek kontrol ediliyor. Bellek düşünce kendiliğinden normale döner.',
     pausedKept:
-      'Bekleyen şarkılar, Downtify yeniden başlasa veya güncellense bile kuyrukta kalır.',
+      'Bekleyen şarkılar, Simply Sound yeniden başlasa veya güncellense bile kuyrukta kalır.',
     focusTitle: 'Odak modu açık',
     focusBody:
       'İndirmeler ve izleme kontrolleri, bakım sırası boşalana kadar bekler. Hiçbir şey kaybolmaz.',
@@ -1018,7 +1018,7 @@ export default {
     noMatchesHint: 'Başka bir filtre dene.',
     clearFilters: 'Filtreleri temizle',
     loadFailed: 'Kitaplık yüklenemedi',
-    loadFailedHint: 'Downtify’ın çalıştığından emin ol ve tekrar dene.',
+    loadFailedHint: 'Simply Sound’ın çalıştığından emin ol ve tekrar dene.',
     maybeDeleted: 'Silinmiş veya yeniden adlandırılmış olabilir.',
     backToLibrary: 'Kitaplığa dön',
     selectAll: 'Tümünü seç',
@@ -1061,7 +1061,7 @@ export default {
     replaceAudio: 'Use verified Deemix recordings',
     replaceAudioHint:
       'Match the exact artist, title and album. Keep music in the Deemix folder. Ambiguous matches leave originals untouched. This scan replaces audio instead of retagging it.',
-    deleteOriginals: 'Remove old Downtify audio after import',
+    deleteOriginals: 'Remove old Simply Sound audio after import',
     deleteOriginalsHint:
       'Only remove each verified original after playlists, likes and playback references are updated. External files and sidecars are never removed.',
     replacementProgress:
@@ -1073,7 +1073,7 @@ export default {
     subtitle:
       'Zaten indirdiğiniz müzikleri yeniden indirmek yerine iyileştirin.',
     intro:
-      'Downtify kitaplığınızdaki her parçaya bakar ve eski bir sürümün geride bıraktıklarını onarır: küçük kapaklar, eksik şarkı sözleri, yarım etiketler.',
+      'Simply Sound kitaplığınızdaki her parçaya bakar ve eski bir sürümün geride bıraktıklarını onarır: küçük kapaklar, eksik şarkı sözleri, yarım etiketler.',
     audioNote:
       'Ses dosyaları asla değiştirilmez: yalnızca kapak, şarkı sözü ve etiketler güncellenir. Yanlış kaynaktan inen bir parça olduğu gibi kalır — silip yeniden indirin.',
     safeNote:
@@ -1105,7 +1105,7 @@ export default {
       'Hiç şarkı sözü olmayan parçaları sağlayıcı listenizle arar ve bulduğunu dosyaya gömer.',
     metadata: 'Etiketleri yenile',
     metadataHint:
-      'Albüm, albüm sanatçısı, çıkış tarihi ve parça numarasını Spotify’dan doldurur. Yalnızca Downtify’ın Spotify parçasını hâlâ bildiği parçalar için.',
+      'Albüm, albüm sanatçısı, çıkış tarihi ve parça numarasını Spotify’dan doldurur. Yalnızca Simply Sound’ın Spotify parçasını hâlâ bildiği parçalar için.',
     tracksAffected: { one: '{count} parça', other: '{count} parça' },
     options: 'Seçenekler',
     artworkMin: 'Şu boyutun altındaki kapakları iyileştir',
@@ -1118,7 +1118,7 @@ export default {
     preferYoutube: 'YouTube Music’i yeğle',
     recheck: 'Bir parçayı şu süre boyunca yeniden denetleme',
     recheckHint:
-      'Yakında denetlenmiş bir parça sonraki taramada atlanır. Daha yeni bir Downtify her zaman her şeyi yeniden denetler.',
+      'Yakında denetlenmiş bir parça sonraki taramada atlanır. Daha yeni bir Simply Sound her zaman her şeyi yeniden denetler.',
     recheckDays: { one: '{count} gün', other: '{count} gün' },
     recheckNever: 'Her parçayı her zaman denetle',
     start: 'Başlat',
@@ -1144,7 +1144,7 @@ export default {
       'ISRC’si olmayan dosyalara kaydın ISRC’sini ekler; yalnızca Deezer şüphesiz doğruladığında.',
     isrcQuickTitle: 'Eski şarkılar için ISRC',
     isrcQuickHint:
-      'Downtify ISRC yazmaya başlamadan önce indirilen şarkılarda ISRC yoktur. ISRC, kaydın kendi kodudur: Downtify yinelenenleri, müzik çöp kutusu da dosyayı onunla tanır. Yalnızca Deezer’ın şüphesiz doğruladığı kodlar eklenir (aynı sanatçı ve başlık, süre farkı en fazla 3 saniye); diğer tüm dosyalar olduğu gibi kalır. Listeyi görmek için önce arayın.',
+      'Simply Sound ISRC yazmaya başlamadan önce indirilen şarkılarda ISRC yoktur. ISRC, kaydın kendi kodudur: Simply Sound yinelenenleri, müzik çöp kutusu da dosyayı onunla tanır. Yalnızca Deezer’ın şüphesiz doğruladığı kodlar eklenir (aynı sanatçı ve başlık, süre farkı en fazla 3 saniye); diğer tüm dosyalar olduğu gibi kalır. Listeyi görmek için önce arayın.',
     isrcLookupButton: 'ISRC ara (hiçbir şey yazmaz)',
     isrcAddButton: 'ISRC ekle',
     acoustid: 'ISRC’leri sesle ekle',
@@ -1249,7 +1249,7 @@ export default {
     loadFailed: 'İstatistikleriniz yüklenemedi.',
     startsNowTitle: 'Dinleme istatistikleriniz şimdi başlıyor',
     startsNowBody:
-      'Downtify daha önce hangi şarkıları çaldığınızı saklamıyordu, bu yüzden çalmalar bundan sonra sayılır: bir şarkı, yarısı (ya da dört dakikası) çalındığında sayılır. İndirmeleriniz en baştan sayılır.',
+      'Simply Sound daha önce hangi şarkıları çaldığınızı saklamıyordu, bu yüzden çalmalar bundan sonra sayılır: bir şarkı, yarısı (ya da dört dakikası) çalındığında sayılır. İndirmeleriniz en baştan sayılır.',
     tilePlays: 'Çalma',
     tileTime: 'Dinleme süresi',
     tileSongs: 'Şarkılar',
@@ -1303,7 +1303,7 @@ export default {
     loadFailed: 'Müzik yılınız yüklenemedi.',
     since: '{date} itibarıyla',
     sinceBody:
-      'Downtify çaldığınız şarkıları {date} tarihinden itibaren saymaya başladı, bu yüzden yılınız oradan başlıyor.',
+      'Simply Sound çaldığınız şarkıları {date} tarihinden itibaren saymaya başladı, bu yüzden yılınız oradan başlıyor.',
     emptyTitle: '{year} yılında çalma yok',
     emptyBody: 'Bir şarkı, yarısı (veya dört dakikası) çalındığında sayılır.',
     minutesListened: 'Dinlenen dakika',
@@ -1381,7 +1381,7 @@ export default {
     estimatedNote:
       '{date} öncesinde boyut, hâlâ kitaplıkta olan şarkıların tarihlerinden tahmin edilir; o zamandan beri silinen şarkılar dahil değildir.',
     allEstimatedNote:
-      'Downtify bundan sonra kitaplık boyutunu her saat not eder. Önceki günler, hâlâ kitaplıkta olan şarkıların tarihlerinden tahmin edilir.',
+      'Simply Sound bundan sonra kitaplık boyutunu her saat not eder. Önceki günler, hâlâ kitaplıkta olan şarkıların tarihlerinden tahmin edilir.',
     addedPerDay: 'Günlük eklenen',
     addedPerWeek: 'Haftalık eklenen',
     sourcesTitle: 'Kaynağa göre',
@@ -1420,11 +1420,11 @@ export default {
     downloadedBySource: 'Kaynağa göre indirilen · {size}',
     noDownloads: 'Bu dönemde hiçbir şey indirilmedi.',
     logEmptyNote:
-      'Henüz hiçbir indirme sayılmadı: Downtify bunları bu sürümden itibaren sayar.',
+      'Henüz hiçbir indirme sayılmadı: Simply Sound bunları bu sürümden itibaren sayar.',
     logSinceNote: 'İndirmeler {date} tarihinden beri sayılıyor.',
     cleanupTitle: 'Temizlenebilir',
     cleanupHint:
-      'Downtify’ın gereksiz ya da artakalan olarak tanıyabildiği alan. Buradan hiçbir şey silinmez.',
+      'Simply Sound’ın gereksiz ya da artakalan olarak tanıyabildiği alan. Buradan hiçbir şey silinmez.',
     duplicatesTitle: 'Yinelenen şarkılar',
     duplicatesHint:
       '{exact} aynı dosya olarak iki kez saklanmış, {likely} büyük olasılıkla başka bir kaynaktan gelen aynı şarkı. Boyut, yalnızca en büyük kopyayı tutmanın boşaltacağı alandır.',
@@ -1434,7 +1434,7 @@ export default {
     },
     workingTitle: 'slskd çalışma kopyaları',
     workingHint:
-      'Downtify kitaplığa kopyaladıktan sonra slskd klasöründe kalan Soulseek aktarımları.',
+      'Simply Sound kitaplığa kopyaladıktan sonra slskd klasöründe kalan Soulseek aktarımları.',
     workingInPlace:
       'slskd dosyaları yerinde bırakılıyor, yani slskd klasörü kitaplığın bir parçası.',
     leftoversTitle: 'Artakalan geçici dosyalar',
@@ -1443,7 +1443,7 @@ export default {
     orphansHint:
       'Şarkıları artık olmayan şarkı sözü dosyaları ve albüm kapakları.',
     foldersTitle: 'Klasörler',
-    foldersHint: 'Downtify’ın yazdığı klasörlerdeki her şey, türüne göre.',
+    foldersHint: 'Simply Sound’ın yazdığı klasörlerdeki her şey, türüne göre.',
     rescan: 'Yeniden tara',
     scanFailed: 'Klasörler taranamadı.',
     scanning: 'Klasörler taranıyor…',
@@ -1533,7 +1533,7 @@ export default {
       'Bazı sürümler okunamadı. Hepsini görmek için daha sonra yeniden dene.',
     inLibrary: 'Kitaplığında',
     download: { one: '{count} parçayı indir', other: '{count} parçayı indir' },
-    notFound: 'Downtify bu albümü bulamadı',
+    notFound: 'Simply Sound bu albümü bulamadı',
     notFoundBody:
       'Ne Deezer’da ne de YouTube Music’te {artist} sanatçısının {album} albümü var. Yine de parçalarını YouTube Music’te arayabilirsin.',
     failed: 'Bu albüm aranamadı',
@@ -1613,7 +1613,7 @@ export default {
       unavailable: 'Bu çalma listesi için tanılama kullanılamıyor.',
       items: {
         spotify_tracks: 'Spotify parçaları',
-        downloaded: 'Downtify tarafından indirildi',
+        downloaded: 'Simply Sound tarafından indirildi',
         physical_files: 'Bulunan dosyalar',
         track_index: 'TrackIndex eşlemeleri',
         monitor_history: 'Monitor geçmişi',
@@ -1797,7 +1797,7 @@ export default {
     outputHint:
       'Yalnızca orada çalmak için bir cihaza dokun. Hoparlör onu ekler veya çıkarır.',
     ownPlayback: 'Kendi başına çalanlar',
-    alone: 'Eşzamanlı çalmak için Downtify’ı başka bir cihazda aç.',
+    alone: 'Eşzamanlı çalmak için Simply Sound’ı başka bir cihazda aç.',
   },
   player: {
     unlockLayout: 'Oynatıcı düzeninin kilidini aç',
@@ -1818,8 +1818,8 @@ export default {
     karaoke: 'Karaoke',
     karaokeWindow: 'Yeni pencerede aç',
     karaokeWindowBlocked:
-      'Tarayıcı yeni pencereyi engelledi. Downtify için açılır pencerelere izin verip yeniden deneyin.',
-    karaokeWaiting: 'Ana Downtify penceresinden şarkı bekleniyor',
+      'Tarayıcı yeni pencereyi engelledi. Simply Sound için açılır pencerelere izin verip yeniden deneyin.',
+    karaokeWaiting: 'Ana Simply Sound penceresinden şarkı bekleniyor',
     fullscreen: 'Tam ekran',
     details: 'Ayrıntılar',
     playing: 'Çalıyor',
@@ -2010,7 +2010,7 @@ export default {
     watched: 'İzleniyor',
     personalMixTitle: "Tek bir dinleyici için yapılmış bir Spotify mix'i",
     personalMixBody:
-      "Daily Mix'ler, Haftalık Keşif, Yeni Çıkanlar Radarı ve Spotify'ın diğer “senin için” çalma listeleri şarkılarını yalnızca oturum açmış olarak sana gösterir. Downtify Spotify'ı hesapsız okur, bu yüzden Spotify'ın oturum açmamış birine gösterdiği sürümü alır; bu sürümde çoğu zaman tamamen farklı şarkılar olur. Kendi sürümünü korumak için şarkıları Spotify'da kendi çalma listene kopyala ve onu kullan.",
+      "Daily Mix'ler, Haftalık Keşif, Yeni Çıkanlar Radarı ve Spotify'ın diğer “senin için” çalma listeleri şarkılarını yalnızca oturum açmış olarak sana gösterir. Simply Sound Spotify'ı hesapsız okur, bu yüzden Spotify'ın oturum açmamış birine gösterdiği sürümü alır; bu sürümde çoğu zaman tamamen farklı şarkılar olur. Kendi sürümünü korumak için şarkıları Spotify'da kendi çalma listene kopyala ve onu kullan.",
     personalMixWatch: 'Yine de izle',
     personalMixBadge: 'Kişisel mix',
     companionQueued:
@@ -2033,7 +2033,7 @@ export default {
     userLinkTitle:
       'Bu bir Spotify kullanıcı bağlantısı, sanatçı bağlantısı değil',
     userLinkBody:
-      'open.spotify.com/user/… bir dinleyicinin hesabıdır: birinin oluşturduğu çalma listeleri, bir sanatçının müziği değil. Downtify bunu izleyemez. Bir sanatçının yayınları, Spotify’da müziği olan her sanatçının sahip olduğu sanatçı sayfasındadır: open.spotify.com/artist/…',
+      'open.spotify.com/user/… bir dinleyicinin hesabıdır: birinin oluşturduğu çalma listeleri, bir sanatçının müziği değil. Simply Sound bunu izleyemez. Bir sanatçının yayınları, Spotify’da müziği olan her sanatçının sahip olduğu sanatçı sayfasındadır: open.spotify.com/artist/…',
     userLinkYours: 'Bağlantınız',
     userLinkArtist: 'Sanatçı bağlantısı',
     userLinkHint:
@@ -2175,17 +2175,17 @@ export default {
   reconcile: {
     heldTitle: 'İndirilen {count} şarkı kütüphane klasörlerinde yok',
     heldBody:
-      'Bu, izlemelerin indirdiği {checked} şarkının büyük bir kısmı; bu yüzden Downtify onları unutmadı: bir müzik klasörü bağlı veya erişilebilir olmayabilir. Siz karar verene kadar hiçbir şey yeniden indirilmez. Klasör geri gelirse bu, bir sonraki saatlik kontrolde kaybolur.',
+      'Bu, izlemelerin indirdiği {checked} şarkının büyük bir kısmı; bu yüzden Simply Sound onları unutmadı: bir müzik klasörü bağlı veya erişilebilir olmayabilir. Siz karar verene kadar hiçbir şey yeniden indirilmez. Klasör geri gelirse bu, bir sonraki saatlik kontrolde kaybolur.',
     heldSample: 'İlk {count} şarkıyı göster',
     forget: 'Unut',
     forgetTitle: 'Eksik {count} şarkı unutulsun mu?',
     forgetBody:
       'İzlemeleri onları bir sonraki kontrolde yeniden indirir. Bunu yalnızca dosyalar gerçekten gittiyse yapın, bir klasör sadece çevrimdışıysa değil.',
     forgotten: 'Unutuldu: {count}. İzlemeleri onları yeniden indirecek.',
-    failed: "Olmadı. Downtify'a hâlâ erişilebiliyor mu?",
+    failed: "Olmadı. Simply Sound'a hâlâ erişilebiliyor mu?",
     removedTitle: 'Dosyası kaybolduğu için unutulan şarkılar ({count})',
     removedBody:
-      'Downtify saatte bir, izlemelerin indirdiği şarkıları kontrol eder. Dosyası hiçbir kütüphane klasöründe bulunmayan şarkı unutulur ve izlemesi onu bir sonraki kontrolde yeniden indirir.',
+      'Simply Sound saatte bir, izlemelerin indirdiği şarkıları kontrol eder. Dosyası hiçbir kütüphane klasöründe bulunmayan şarkı unutulur ve izlemesi onu bir sonraki kontrolde yeniden indirir.',
     clear: 'Listeyi temizle',
   },
   watchProgress: {
@@ -2252,9 +2252,9 @@ export default {
     tileSharedHint: '{size}, diğer izlemelerde de var, bir kez saklanır',
     tileFailing: 'Başarısız',
     unknownNote: {
-      one: '{count} şarkı, Downtify şarkıların bir izlemeye nasıl girdiğini kaydetmeden önce eklendi.',
+      one: '{count} şarkı, Simply Sound şarkıların bir izlemeye nasıl girdiğini kaydetmeden önce eklendi.',
       other:
-        '{count} şarkı, Downtify şarkıların bir izlemeye nasıl girdiğini kaydetmeden önce eklendi.',
+        '{count} şarkı, Simply Sound şarkıların bir izlemeye nasıl girdiğini kaydetmeden önce eklendi.',
     },
     missingNote: {
       one: 'Bu izlemenin kaydettiği {count} şarkı artık diskte değil.',
@@ -2282,9 +2282,9 @@ export default {
       other: '{count} tanesi ilk kontrolle geldi',
     },
     periodUnknown: {
-      one: 'Bunlardan {count} tanesi, Downtify nasıl geldiğini kaydetmeden önce kaydedildi',
+      one: 'Bunlardan {count} tanesi, Simply Sound nasıl geldiğini kaydetmeden önce kaydedildi',
       other:
-        'Bunlardan {count} tanesi, Downtify nasıl geldiğini kaydetmeden önce kaydedildi',
+        'Bunlardan {count} tanesi, Simply Sound nasıl geldiğini kaydetmeden önce kaydedildi',
     },
     barsPerDay: 'Günlük yeni şarkılar',
     barsPerWeek: 'Haftalık yeni şarkılar',
@@ -2317,8 +2317,8 @@ export default {
   songDetails: {
     menu: 'Şarkı ayrıntıları',
     title: 'Şarkı ayrıntıları',
-    body: "Downtify'ın bu dosya hakkında kaydettikleri ve dosyanın Navidrome'da nasıl eşleştiği.",
-    failed: "Ayrıntılar yüklenemedi. Downtify'a hâlâ erişilebiliyor mu?",
+    body: "Simply Sound'ın bu dosya hakkında kaydettikleri ve dosyanın Navidrome'da nasıl eşleştiği.",
+    failed: "Ayrıntılar yüklenemedi. Simply Sound'a hâlâ erişilebiliyor mu?",
     fileTitle: 'Dosya',
     stored: 'Kayıtlı adı',
     onDisk: 'Sunucuda',
@@ -2336,7 +2336,7 @@ export default {
       duration: 'Süre',
       isrc: 'ISRC',
     },
-    savedTitle: "Downtify'ın kaydettikleri",
+    savedTitle: "Simply Sound'ın kaydettikleri",
     spotify: 'Spotify parçası',
     provider: 'İndirildiği yer',
     watches: 'İzlemeler',
@@ -2379,7 +2379,7 @@ export default {
       title: 'başlık ve süreyle eşleşti',
       any: 'eşleşti',
     },
-    searches: "Downtify'ın yaptığı aramalar",
+    searches: "Simply Sound'ın yaptığı aramalar",
     found: { one: '{count} bulundu', other: '{count} bulundu' },
     fallback: 'yedek',
     offered: "Navidrome'un sunduğu şarkılar",
@@ -2391,7 +2391,7 @@ export default {
     body: 'Onu kitaplığına getiren çalma listesi izlemeleri.',
     failed: 'Bu şarkının nereden geldiği yüklenemedi.',
     firstTitle: 'İlk indiren',
-    none: 'Hiçbir izleme indirmedi: elle indirildi ya da Downtify bunu kaydetmeden önce indirildi.',
+    none: 'Hiçbir izleme indirmedi: elle indirildi ya da Simply Sound bunu kaydetmeden önce indirildi.',
     otherAccount: 'Başka bir hesabın izlemesi',
     backfill: 'İlk kontrol',
     estimated: 'Muhtemelen',
@@ -2439,7 +2439,7 @@ export default {
     detach: 'Kaynaktan ayır',
     detachTitle: '“{name}” kaynağından ayrılsın mı?',
     detachBody:
-      'Şarkı ekleyip çıkarabilirsin. Şarkılar olduğu gibi kalır, ancak Downtify listeyi Spotify veya YouTube Music ile eşit tutmayı bırakır ve varsa izlemesini kaldırır.',
+      'Şarkı ekleyip çıkarabilirsin. Şarkılar olduğu gibi kalır, ancak Simply Sound listeyi Spotify veya YouTube Music ile eşit tutmayı bırakır ve varsa izlemesini kaldırır.',
     detached: '“{name}” artık düzenlenebilir',
     by: '{owner} tarafından',
     sharedWithCount: {
@@ -2458,7 +2458,7 @@ export default {
   settings: {
     apps: 'Uygulamalar',
     title: 'Ayarlar',
-    subtitle: 'Downtify’ın müziğini nasıl bulduğu, indirdiği ve etiketlediği.',
+    subtitle: 'Simply Sound’ın müziğini nasıl bulduğu, indirdiği ve etiketlediği.',
     sections: 'Bölümler',
     general: 'Genel',
     sources: 'Ses kaynakları',
@@ -2534,7 +2534,7 @@ export default {
       'Kullanıcılar listelerini başkalarıyla paylaşabilir veya herkese açık yapabilir. Kapalıyken paylaşılan tüm listeler, yeniden açana kadar gizli kalır.',
     perUserLibrary: 'Her kullanıcının kendi kütüphanesi olsun',
     perUserLibraryHint:
-      'Kullanıcılar yalnızca indirdikleri şarkıları ve açabildikleri çalma listelerinin şarkılarını görür. Yöneticiler her şeyi görmeye devam eder. Kimsenin Downtify ile indirmediği şarkılar (klasöre elle eklenenler) bu durumda yalnızca yöneticilere gösterilir.',
+      'Kullanıcılar yalnızca indirdikleri şarkıları ve açabildikleri çalma listelerinin şarkılarını görür. Yöneticiler her şeyi görmeye devam eder. Kimsenin Simply Sound ile indirmediği şarkılar (klasöre elle eklenenler) bu durumda yalnızca yöneticilere gösterilir.',
     userFolders: 'Her kullanıcı için ayrı klasör',
     userFoldersHint:
       'Her kullanıcının yeni indirmeleri müzik klasörünün içinde, adını taşıyan kendi klasörüne kaydedilir; böylece başka uygulamalar (örneğin kişi başına bir Navidrome kütüphanesi) herkesin müziğini ayrı okuyabilir. Başka birinin zaten sahip olduğu bir şarkı yeniden indirilmek yerine klasöre bağlanır. Kütüphanede zaten olan şarkılar oldukları yerde kalır.',
@@ -2564,13 +2564,13 @@ export default {
     sourceNeedsSlskd:
       'slskd: ücretsiz Soulseek ağına bağlı kendi slskd sunucun. Abonelik yok; kalite insanların paylaştığı kadardır, çoğu zaman FLAC veya MP3 320.',
     sourceNeedsDeemix:
-      'Deemix: kendi Deemix sunucun ve kendi Deezer hesabın. Ücretsiz hesap yalnızca MP3 128 kbps alır; MP3 320 ve FLAC için ücretli Deezer planı gerekir. Downtify bunu sağlamaz ve atlatmaz.',
+      'Deemix: kendi Deemix sunucun ve kendi Deezer hesabın. Ücretsiz hesap yalnızca MP3 128 kbps alır; MP3 320 ve FLAC için ücretli Deezer planı gerekir. Simply Sound bunu sağlamaz ve atlatmaz.',
     sourceNeedsYoutube:
       'YouTube Music ve YouTube: ayarlanacak bir şey yok. Ses kayıplıdır (yaklaşık 128–160 kbps).',
     sourceNeedsSoundcloud:
       'SoundCloud: ayarlanacak bir şey ve hesap yok. Yayınlar genellikle 128–160 kbps’tir.',
     sourceNeedsCover:
-      'Kaynak ne olursa olsun, gömülen kapak Downtify’ın şarkı için indirdiği kapaktır (Ayarlar → İndirmeler → Kapak boyutu).',
+      'Kaynak ne olursa olsun, gömülen kapak Simply Sound’ın şarkı için indirdiği kapaktır (Ayarlar → İndirmeler → Kapak boyutu).',
     deemixTitle: 'Deemix',
     deemixHint:
       'Download from your own Deemix server. Requested quality requires the matching Deezer entitlement.',
@@ -2579,7 +2579,7 @@ export default {
       'Keep audio, artwork and lyrics in the shared Deemix folder, without rewriting its tags. Configure a private ARL file on the server; do not paste it here.',
     deemixUrl: 'Deemix server URL',
     deemixRemote: 'Download folder inside Deemix',
-    deemixLocal: 'Same folder inside Downtify (read-only is supported)',
+    deemixLocal: 'Same folder inside Simply Sound (read-only is supported)',
     deemixQuality: 'Audio quality',
     slskdTitle: 'slskd',
     slskdAttempts: 'Aday denemeleri',
@@ -2592,7 +2592,7 @@ export default {
     slskdUrl: 'Sunucu URL’si',
     slskdKey: 'API anahtarı',
     slskdFolder: 'slskd indirme klasörü',
-    slskdFolderHint: 'Ana makinedeki değil, Downtify kapsayıcısındaki yol.',
+    slskdFolderHint: 'Ana makinedeki değil, Simply Sound kapsayıcısındaki yol.',
     slskdQueuedTimeout: 'Kuyruk zaman aşımı',
     slskdQueuedTimeoutHint:
       'Başka bir kullanıcının yükleme kuyruğunda, vazgeçmeden önce ne kadar bekleneceği.',
@@ -2604,7 +2604,7 @@ export default {
       'Açık: dosyaları yerinde etiketle ve koru. Kapalı: İndirilenler klasörüne kopyalayıp etiketle; kaynak yalnızca içe aktarma başarılı olursa silinir. Hata olursa kaynak korunur.',
     slskdKeepCover: 'Daha büyükse dosyanın kendi kapağını koru',
     slskdKeepCoverHint:
-      'Paylaşılan dosyalar çoğu zaman albümün tam boyutlu kapağını taşır. Açık: bir slskd dosyası, kendi kapağı Downtify’ın getirdiğinden (Spotify, YouTube Music) büyükse onu korur. Kapalı: getirilen kapak her zaman onun yerine geçer.',
+      'Paylaşılan dosyalar çoğu zaman albümün tam boyutlu kapağını taşır. Açık: bir slskd dosyası, kendi kapağı Simply Sound’ın getirdiğinden (Spotify, YouTube Music) büyükse onu korur. Kapalı: getirilen kapak her zaman onun yerine geçer.',
     slskdLadderGroup: 'slskd kalitesi',
     slskdLadderGroupHint:
       "slskd'nin hangi Soulseek dosyalarını seçebileceği, en iyisi önce. Her sayı “bu bit hızındaki bir MP3 gibi duyulur” demektir; diğer biçimler yerleşik bir tabloyla dönüştürülür.",
@@ -2706,7 +2706,7 @@ export default {
     cookiesSignedOutHint:
       "YouTube artık bu çerezleri kabul etmiyor. Gizli bir pencerede YouTube'a giriş yapın, yeni bir cookies.txt dışa aktarın, pencereyi kapatın ve dosyayı buraya yükleyin.",
     cookiesKeepAliveHint:
-      'Downtify bu çerezleri birkaç dakikada bir yenileyerek oturumu açık tutar. Çerezleri gizli bir pencereden dışa aktarın ve ardından pencereyi kapatın: açık kalan bir sekme onları yeniler ve bu kopyanın oturumunu kapatır.',
+      'Simply Sound bu çerezleri birkaç dakikada bir yenileyerek oturumu açık tutar. Çerezleri gizli bir pencereden dışa aktarın ve ardından pencereyi kapatın: açık kalan bir sekme onları yeniler ve bu kopyanın oturumunu kapatır.',
     audioGroup: 'Ses',
     format: 'Biçim',
     formatHint: 'YouTube’dan indirilen dosyalar bu biçime dönüştürülür.',
@@ -2719,7 +2719,7 @@ export default {
     youtubeInfoWhatLabel: 'YouTube ne indiriyor',
     youtubeInfoWhat:
       'Ücretsiz bir hesapla (çerezli ya da çerezsiz) yaklaşık 130–160 kbps Opus veya 128 kbps AAC. YouTube hiçbir zaman MP3 sunmaz. Premium AAC 256 ekler.',
-    youtubeInfoAfterLabel: 'Downtify onu “MP3 320”ye dönüştürdükten sonra',
+    youtubeInfoAfterLabel: 'Simply Sound onu “MP3 320”ye dönüştürdükten sonra',
     youtubeInfoAfter:
       'Dosya 320 diyor ama yine de geldiği Opus gibi (slskd bantlarında yaklaşık Mid veya Low) ya da biraz daha kötü ses veriyor; çünkü kayıplı bir biçimi başka bir kayıplı biçime çevirmek biraz daha kayıp yaratır. Dosya orijinalden yaklaşık 2,5 kat büyük (4 dakikalık bir şarkı: Opus olarak yaklaşık 3,9 MB, MP3 320 olarak yaklaşık 9,6 MB).',
     youtubeInfoSoLabel: 'Sonuç',
@@ -2926,7 +2926,7 @@ export default {
     ratingsFirstRows: 'İlk {count} şarkı gösteriliyor.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
-      'İndirilen çalma listelerini Navidrome’a yansıt. Müzik klasörü Downtify indirmelerini içermeli.',
+      'İndirilen çalma listelerini Navidrome’a yansıt. Müzik klasörü Simply Sound indirmelerini içermeli.',
     navidromeEnabled: 'Navidrome kullan',
     navidromeEnabledHint: 'Sunucu URL’si, kullanıcı adı ve parola gerekir.',
     navidromeUrl: 'Sunucu URL’si',
@@ -2935,7 +2935,7 @@ export default {
     navidromeAdminUser: 'Yönetici kullanıcı adı',
     navidromeAdminPassword: 'Yönetici parolası',
     navidromeAdminHint:
-      'İsteğe bağlı — yeni şarkıların daha çabuk görünmesi için Downtify’ın tarama başlatmasını sağlar.',
+      'İsteğe bağlı — yeni şarkıların daha çabuk görünmesi için Simply Sound’ın tarama başlatmasını sağlar.',
     test: {
       connection_not_deemix: 'The server is not a compatible Deemix instance.',
       quality_unavailable:
@@ -2944,12 +2944,12 @@ export default {
       button: 'Bağlantıyı sına',
       testing: 'Sınanıyor…',
       needFields: 'Önce yukarıdaki alanları doldurun.',
-      requestFailed: 'Sınama çalıştırılamadı. Downtify hâlâ erişilebilir mi?',
+      requestFailed: 'Sınama çalıştırılamadı. Simply Sound hâlâ erişilebilir mi?',
       connected: '{server} sunucusuna bağlandı.',
       unknown: 'Sınamadan beklenmeyen yanıt ({code}).',
       config_missing: 'Önce zorunlu alanları doldurun.',
       connection_unreachable:
-        '{url} adresine ulaşılamıyor. Adresi ve sunucunun çalıştığını, Downtify’dan erişilebilir olduğunu denetleyin.',
+        '{url} adresine ulaşılamıyor. Adresi ve sunucunun çalıştığını, Simply Sound’dan erişilebilir olduğunu denetleyin.',
       connection_timeout: '{url} zamanında yanıt vermedi.',
       connection_bad_url:
         'Bu adres geçerli değil. http:// veya https:// ile başlayın.',
@@ -2966,16 +2966,16 @@ export default {
       soulseek_ok: 'slskd Soulseek’e bağlı.',
       soulseek_offline:
         'slskd Soulseek’e bağlı değil. Bağlanana kadar hiçbir şey bulamaz.',
-      folder_ok: 'Downtify {detail} yolunu okuyabiliyor.',
+      folder_ok: 'Simply Sound {detail} yolunu okuyabiliyor.',
       folder_missing:
-        'Downtify {detail} yolunu okuyamıyor. Burası slskd’nin indirdiği klasör olmalı ve bu kapsayıcıya bağlanmış olmalı.',
+        'Simply Sound {detail} yolunu okuyamıyor. Burası slskd’nin indirdiği klasör olmalı ve bu kapsayıcıya bağlanmış olmalı.',
       scan_ok: 'Bu hesap kitaplık taraması başlatabilir.',
       scan_not_admin:
         'Bu hesap kitaplık taraması başlatamaz — Navidrome bunu yalnızca yöneticilere verir. Yeni şarkılar daha erken görünsün diye yönetici kullanıcı adını ve parolasını doldurun.',
       scan_not_admin_separate:
         'Girilen yönetici hesabı yönetici değil, bu yüzden kitaplık taraması başlatamaz.',
       paths_real:
-        "Navidrome dosyalarının nerede olduğunu Downtify'a söylüyor, bu yüzden şarkılar dosyaya göre eşleşiyor.",
+        "Navidrome dosyalarının nerede olduğunu Simply Sound'a söylüyor, bu yüzden şarkılar dosyaya göre eşleşiyor.",
       paths_generated:
         "Navidrome dosyalarının yerini gizliyor, bu yüzden bazı şarkılar çalma listelerinde eksik kalabilir. Navidrome'da Players'ı açın, “{detail}” öğesini düzenleyin ve Report Real Path'i açın.",
       scan_bad_admin:
@@ -2986,13 +2986,13 @@ export default {
       'Çalma listesi indirmeleri ve izleyici kontrollerinden sonra Navidrome’da aynı adlı bir liste tut.',
     navidromeM3uImport: 'M3U çalma listelerini Navidrome içe aktarsın',
     navidromeM3uImportHint:
-      'Navidrome, Downtify’ın yazdığı her M3U’dan kapaklı bir çalma listesi yapar. Bu açıkken Downtify API üzerinden ikinci bir liste oluşturmaz.',
+      'Navidrome, Simply Sound’ın yazdığı her M3U’dan kapaklı bir çalma listesi yapar. Bu açıkken Simply Sound API üzerinden ikinci bir liste oluşturmaz.',
     discoverNavidromePlays: "Keşfet'te Navidrome dinlemelerini kullan",
     discoverNavidromePlaysHint:
       'Bu Navidrome hesabının dinledikleri ve yıldızladıkları, yöneticiler için Keşfet önerilerinde sayılır (Navidrome yalnızca hesabın kendi dinlemelerini bildirir).',
     navidromeScanWhenIdle: 'Kimse dinlemiyorken tara',
     navidromeScanWhenIdleHint:
-      'Bir Navidrome uygulaması çalarken Downtify’ın indirmelerden sonra başlattığı tarama bekler (her dakika kontrol edilir), böylece çalma kesilmez. Yeni şarkılar çalma durunca Navidrome’da görünür.',
+      'Bir Navidrome uygulaması çalarken Simply Sound’ın indirmelerden sonra başlattığı tarama bekler (her dakika kontrol edilir), böylece çalma kesilmez. Yeni şarkılar çalma durunca Navidrome’da görünür.',
     navidromePublic: 'Navidrome çalma listelerini herkese açık yap',
     primaryLibrary: 'Primary library folder',
     primaryLibraryHint:
@@ -3003,7 +3003,7 @@ export default {
       'Kitaplığın daha hızlı yüklenmesi için çıkarılan kapakları diskte tut. Ek alan kullanır.',
     reconcile: 'Kitaplık yollarını düzelt',
     reconcileHint:
-      'Dosyaları Downtify dışında taşıdın veya yeniden adlandırdın mı? Bu, kayıtlı yolları günceller ve etkinse M3U ve Navidrome listelerini yeniden yazar.',
+      'Dosyaları Simply Sound dışında taşıdın veya yeniden adlandırdın mı? Bu, kayıtlı yolları günceller ve etkinse M3U ve Navidrome listelerini yeniden yazar.',
     reconcileButton: 'Yolları düzelt',
     reconcilePaths: {
       one: '{count} yol güncellendi.',
@@ -3022,10 +3022,10 @@ export default {
     reconcileError: 'Kitaplık yolları düzeltilemedi.',
     externalLibraryTitle: 'Mevcut müzik klasörleri',
     externalLibraryHint:
-      'Zaten sahip olduğunuz ses klasörleri. Dosyalar yerinde kalır; Downtify etiketlerini okur ve eşleşen sanatçıların altına koyar. Docker’da kapsayıcı içindeki yolu kullanın ve ana makine klasörünü bağlayın.',
+      'Zaten sahip olduğunuz ses klasörleri. Dosyalar yerinde kalır; Simply Sound etiketlerini okur ve eşleşen sanatçıların altına koyar. Docker’da kapsayıcı içindeki yolu kullanın ve ana makine klasörünü bağlayın.',
     externalLibraryFolder: 'Klasör',
     externalLibraryFolderHint:
-      'Downtify kapsayıcısındaki yol, ana makinedeki değil.',
+      'Simply Sound kapsayıcısındaki yol, ana makinedeki değil.',
     externalLibraryPlaceholder: '/music/collection',
     externalLibraryAdd: 'Klasör ekle',
     externalLibraryRemove: 'Klasörü kaldır',
@@ -3072,13 +3072,13 @@ export default {
     version: 'Sürüm {version}',
     upToDate: 'Güncel',
     source: 'Kaynak kodu',
-    sourceHint: 'Downtify açık kaynaklıdır.',
+    sourceHint: 'Simply Sound açık kaynaklıdır.',
     docs: 'Belgeler',
     docsHint: 'Kurulum, ayarlar ve API başvurusu.',
     openDocs: 'Belgeleri aç',
-    supportTitle: 'Downtify’ı destekleyin',
+    supportTitle: 'Simply Sound’ı destekleyin',
     supportHint:
-      'Downtify ücretsizdir; reklam ve ücretli plan yoktur, topluluğun yardımıyla boş zamanlarda geliştirilir. Sunucunuzda yer edindiyse, karşılık vermenin birkaç yolu şunlardır.',
+      'Simply Sound ücretsizdir; reklam ve ücretli plan yoktur, topluluğun yardımıyla boş zamanlarda geliştirilir. Sunucunuzda yer edindiyse, karşılık vermenin birkaç yolu şunlardır.',
     supportSponsor: 'GitHub Sponsors',
     supportSponsorHint:
       'Geliştirmeyi aylık ya da tek seferlik destekleyin. Her sürüme harcanan zamanın karşılanmasına yardımcı olur.',
@@ -3088,7 +3088,7 @@ export default {
     supportCoffeeButton: 'Bir kahve ısmarla',
     supportStar: 'Depoya yıldız verin',
     supportStarHint:
-      'Ücretsizdir ve başkalarının Downtify’ı bulmasına yardımcı olur.',
+      'Ücretsizdir ve başkalarının Simply Sound’ı bulmasına yardımcı olur.',
     supportStarButton: 'GitHub’da yıldız ver',
     supportFeedback: 'Bir sorun bildirin veya fikir önerin',
     supportFeedbackHint:
@@ -3096,7 +3096,7 @@ export default {
     supportFeedbackButton: 'Issue aç',
     supportTranslate: 'Çeviriye yardım edin',
     supportTranslateHint:
-      'Downtify’ı kendi dilinize taşıyın veya mevcut bir çeviriyi iyileştirin.',
+      'Simply Sound’ı kendi dilinize taşıyın veya mevcut bir çeviriyi iyileştirin.',
     supportTranslateButton: 'Nasıl çevrilir',
     diagnostics: 'Tanılamayı dışa aktar',
     diagnosticsHint:
@@ -3112,7 +3112,7 @@ export default {
     networkHint: 'Bu sunucuya nasıl erişilir. Bunu yalnızca yöneticiler görür.',
     experimental: 'Deneysel',
     experimentalHint:
-      'Mobil uygulamalar hâlâ geliştiriliyor. Android uygulamasının henüz yayımlanmış bir sürümü yok ve eşleme ile yayın akışının çalışma biçimi Downtify sürümleri arasında değişebilir.',
+      'Mobil uygulamalar hâlâ geliştiriliyor. Android uygulamasının henüz yayımlanmış bir sürümü yok ve eşleme ile yayın akışının çalışma biçimi Simply Sound sürümleri arasında değişebilir.',
     slskdOutagePause: 'slskd çalışmadığında indirmeleri duraklat',
     slskdOutagePauseHint:
       'slskd’nin arayamadığı (çevrimdışı ya da Soulseek ağından kopuk) bu kadar parça art arda gelince, kuyruk bunları YouTube’dan indirmek yerine duraklar ve bildirim kanallarına haber verilir. slskd geri gelince kendiliğinden devam eder. 0 bunu kapatır.',
@@ -3126,16 +3126,16 @@ export default {
     ytdlpChecked: 'kontrol edildi {when}',
     ytdlpAuto: 'yt-dlp’yi kendiliğinden güncelle',
     ytdlpAutoHint:
-      'Downtify günde bir kez daha yeni bir yt-dlp arar, PyPI’dan indirir, yayımlanan sağlama toplamıyla doğrular ve bir YouTube videosunda dener. Yalnızca testi geçen sürüm kullanılır; öncekisi saklanır.',
+      'Simply Sound günde bir kez daha yeni bir yt-dlp arar, PyPI’dan indirir, yayımlanan sağlama toplamıyla doğrular ve bir YouTube videosunda dener. Yalnızca testi geçen sürüm kullanılır; öncekisi saklanır.',
     ytdlpAutoRestart: 'Sakin olduğunda yeniden başlat',
     ytdlpAutoRestartHint:
-      'Yeni yt-dlp, Downtify başlarken yüklenir. Bu açıkken Downtify, hiçbir şey indirilmiyor ya da çalışmıyorken kendiliğinden yeniden başlar.',
+      'Yeni yt-dlp, Simply Sound başlarken yüklenir. Bu açıkken Simply Sound, hiçbir şey indirilmiyor ya da çalışmıyorken kendiliğinden yeniden başlar.',
     ytdlpCheck: 'Şimdi kontrol et',
     ytdlpChecking: 'Kontrol ediliyor…',
     ytdlpDownloading: 'İndiriliyor…',
     ytdlpTesting: 'Deneniyor…',
     ytdlpRestart: 'Şimdi yeniden başlat',
-    ytdlpRestarting: 'Downtify yeniden başlatılıyor…',
+    ytdlpRestarting: 'Simply Sound yeniden başlatılıyor…',
     ytdlpPending:
       'yt-dlp {version} hazır ve bir sonraki yeniden başlatmada yüklenecek.',
     ytdlpPendingImage:
@@ -3143,9 +3143,9 @@ export default {
     ytdlpUsePrevious: '{version} sürümüne dön',
     ytdlpUseImage: 'Yerleşik sürümü kullan',
     ytdlpUseImageConfirm:
-      'Downtify ile gelen yt-dlp’ye dönülsün mü? Kendiliğinden güncelleme de kapatılır.',
+      'Simply Sound ile gelen yt-dlp’ye dönülsün mü? Kendiliğinden güncelleme de kapatılır.',
     ytdlpUpdateOut:
-      'yt-dlp {version} çıktı. Bir sonraki Downtify sürümünden önce kullanmak için kendiliğinden güncellemeyi aç.',
+      'yt-dlp {version} çıktı. Bir sonraki Simply Sound sürümünden önce kullanmak için kendiliğinden güncellemeyi aç.',
     ytdlpFailing:
       'YouTube indirmeleri sürekli başarısız oluyor (art arda {count}). Son hata: {error}',
     ytdlpBootError: 'Güncellenen yt-dlp yüklenemedi: {error}',
@@ -3154,14 +3154,14 @@ export default {
     ytdlpRepairing: 'Onarılıyor…',
     ytdlpInstallingDeno: 'Deno kuruluyor…',
     ytdlpRepairHint:
-      'YouTube indirmeleri sürekli başarısız olduğunda Downtify bunları kendisi onarır: yt-dlp önbelleğini temizler ve yt-dlp\'nin kendi oynatıcı istemcilerini dener; güncelleme açıksa en yeni yt-dlp sürümünü, ardından gecelik sürümünü ve daha yeni bir Deno\'yu da dener. "Şimdi onar" aynısını hemen yapar.',
+      'YouTube indirmeleri sürekli başarısız olduğunda Simply Sound bunları kendisi onarır: yt-dlp önbelleğini temizler ve yt-dlp\'nin kendi oynatıcı istemcilerini dener; güncelleme açıksa en yeni yt-dlp sürümünü, ardından gecelik sürümünü ve daha yeni bir Deno\'yu da dener. "Şimdi onar" aynısını hemen yapar.',
     ytdlpRepaired: 'Son onarım {when}: {text}',
     ytdlpNotRepaired: '{when} yapılan son onarım işe yaramadı: {text}',
     ytdlpDeno: 'Deno {version}',
     ytdlpDenoMissing: 'Deno bulunamadı',
     ytdlpClientsYtdlp:
-      "Downtify'ın listesi çalışmayı bıraktığı için indirmeler yt-dlp'nin kendi oynatıcı istemcilerini kullanıyor.",
-    ytdlpUseOwnClients: "Downtify'ın istemcilerini kullan",
+      "Simply Sound'ın listesi çalışmayı bıraktığı için indirmeler yt-dlp'nin kendi oynatıcı istemcilerini kullanıyor.",
+    ytdlpUseOwnClients: "Simply Sound'ın istemcilerini kullan",
     ytdlpNotify:
       'Ayarlar > Bildirimler, YouTube indirmeleri sürekli başarısız olduğunda, yt-dlp güncellendiğinde ve çerezlerin oturumu kapandığında sana haber verebilir.',
     diskSpaceGroup: 'Disk alanı',
@@ -3194,7 +3194,7 @@ export default {
     help: 'Kısayolları göster',
   },
   auth: {
-    signInTitle: 'Downtify’a giriş yap',
+    signInTitle: 'Simply Sound’a giriş yap',
     signInBody: 'Kullanıcı adınız ve parolanızla giriş yapın.',
     signInBodyOidcOnly: 'Kimlik sağlayıcınızla giriş yapın.',
     username: 'Kullanıcı adı',
@@ -3208,7 +3208,7 @@ export default {
     tooMany: 'Çok fazla deneme. Birkaç dakika bekleyip tekrar deneyin.',
     forgotHint:
       'Yönetici parolasını mı unuttunuz? Sunucuda “python main.py auth-reset” komutunu çalıştırın.',
-    noticeTitle: 'Downtify artık kullanıcı hesaplarına sahip',
+    noticeTitle: 'Simply Sound artık kullanıcı hesaplarına sahip',
     noticeBody:
       'Artık herkes kullanıcı adı ve parolayla giriş yapıyor; bir yönetici Ayarlar → Kullanıcılar bölümünden başkalarına hesap açabilir. Şununla giriş yapın:',
     noticeKeptPassword: 'daha önce belirlediğiniz parola',
@@ -3217,7 +3217,7 @@ export default {
   },
   companion: {
     title: 'Spotify yardımcısı',
-    hint: "İzlemelerin, Downtify'ın girişsiz gördüğü genel sürümü değil, Spotify'ın kişisel mixlerinin (Daily Mix, Discover Weekly, ruh hali mixleri…) senin sürümünü takip etmesini sağlar. Yardımcı, Spotify'a giriş yaptığın bir tarayıcıda (bilgisayarında ya da sunucundaki bir tarayıcı konteynerinde) bunları okuyan bir tarayıcı uzantısıdır. Spotify girişin o tarayıcıda kalır.",
+    hint: "İzlemelerin, Simply Sound'ın girişsiz gördüğü genel sürümü değil, Spotify'ın kişisel mixlerinin (Daily Mix, Discover Weekly, ruh hali mixleri…) senin sürümünü takip etmesini sağlar. Yardımcı, Spotify'a giriş yaptığın bir tarayıcıda (bilgisayarında ya da sunucundaki bir tarayıcı konteynerinde) bunları okuyan bir tarayıcı uzantısıdır. Spotify girişin o tarayıcıda kalır.",
     enable: 'Kişisel mixleri yardımcıyla oku',
     enableHint:
       'Açıkken kişisel mixler asla girişsiz okunmaz: yardımcı okuyamazsa beklerler.',
@@ -3287,13 +3287,13 @@ export default {
   },
   aurral: {
     title: 'Aurral',
-    hint: "Aurral'ın Downtify üzerinden müzik indirmesine izin verin. İsteğe bağlı: açana kadar hiçbir şey değişmez.",
-    enable: 'Aurral, Downtify üzerinden indirsin',
+    hint: "Aurral'ın Simply Sound üzerinden müzik indirmesine izin verin. İsteğe bağlı: açana kadar hiçbir şey değişmez.",
+    enable: 'Aurral, Simply Sound üzerinden indirsin',
     enableHint:
-      "Aurral'ın Downtify eklentisi o zaman burada arama yapıp şarkı ve albüm alabilir. İndirmeleri kitaplığınıza değil kendi klasörüne gider ve Aurral aldığında silinir.",
+      "Aurral'ın Simply Sound eklentisi o zaman burada arama yapıp şarkı ve albüm alabilir. İndirmeleri kitaplığınıza değil kendi klasörüne gider ve Aurral aldığında silinir.",
     key: 'Aurral için anahtar',
     keyHint:
-      "Bu sunucunun adresiyle birlikte Aurral'daki Downtify eklentisinin ayarlarına yapıştırın. Eşlenen uygulamalar altında görünür, oradan iptal edebilirsiniz.",
+      "Bu sunucunun adresiyle birlikte Aurral'daki Simply Sound eklentisinin ayarlarına yapıştırın. Eşlenen uygulamalar altında görünür, oradan iptal edebilirsiniz.",
     makeKey: 'Anahtar oluştur',
     plugin: 'Aurral eklentisi',
     keyOnce: 'Şimdi kopyalayın: bir daha gösterilmez.',
@@ -3320,7 +3320,7 @@ export default {
     make: 'Uygulama şifresi oluştur',
     password: 'Uygulama şifresi',
     passwordOnce:
-      'Şimdi kopyala: bir daha gösterilmez. Downtify şifren Subsonic uygulamalarında çalışmaz.',
+      'Şimdi kopyala: bir daha gösterilmez. Simply Sound şifren Subsonic uygulamalarında çalışmaz.',
     copy: 'Kopyala',
     copied: 'Kopyalandı',
     listed:
@@ -3328,12 +3328,12 @@ export default {
   },
   listenbrainz: {
     title: 'ListenBrainz',
-    hint: 'Dinlediğin şarkıları ListenBrainz profiline gönder: Downtify’da, uygulamalarında ve Downtify’a bağlı Subsonic uygulamalarında. Yalnızca kendi dinlemelerin, kendi token’ınla.',
+    hint: 'Dinlediğin şarkıları ListenBrainz profiline gönder: Simply Sound’da, uygulamalarında ve Simply Sound’a bağlı Subsonic uygulamalarında. Yalnızca kendi dinlemelerin, kendi token’ınla.',
     navidrome: 'Navidrome dinlemelerini zaten ListenBrainz’e gönderiyor mu?',
     navidromeHint:
-      'Navidrome’da ListenBrainz scrobbling’i açtıysan bunu aç. O zaman Downtify hiçbir şey göndermez ve işi Navidrome’a bırakır.',
+      'Navidrome’da ListenBrainz scrobbling’i açtıysan bunu aç. O zaman Simply Sound hiçbir şey göndermez ve işi Navidrome’a bırakır.',
     navidromeOn:
-      'Downtify dinlemelerini göndermeyecek. Navidrome yalnızca Navidrome’a bağlı uygulamalarda dinlediklerini gönderir: Downtify’da, Downtify uygulamalarında veya Downtify’a bağlı Subsonic uygulamalarında çalınan şarkılar Navidrome’dan geçmez, bu yüzden ListenBrainz’e ulaşmaz. Downtify’ın bunları da göndermesi için bunu kapat; hiçbir şey iki kez sayılmaz.',
+      'Simply Sound dinlemelerini göndermeyecek. Navidrome yalnızca Navidrome’a bağlı uygulamalarda dinlediklerini gönderir: Simply Sound’da, Simply Sound uygulamalarında veya Simply Sound’a bağlı Subsonic uygulamalarında çalınan şarkılar Navidrome’dan geçmez, bu yüzden ListenBrainz’e ulaşmaz. Simply Sound’ın bunları da göndermesi için bunu kapat; hiçbir şey iki kez sayılmaz.',
     enable: 'Dinlemelerimi ListenBrainz’e gönder',
     enableHint:
       'Bir şarkı, yarısı (veya dört dakikası) çalındığında sayılır; İstatistikler sayfandaki gibi.',
@@ -3370,9 +3370,9 @@ export default {
       'Token’ı kontrol etmek için ListenBrainz’e ulaşılamadı. Daha sonra tekrar dene.',
     discovery: {
       title: 'Haftalık çalma listeleri',
-      hint: 'ListenBrainz dinlediklerinden sana çalma listeleri hazırlar. Birini takip et; Downtify şarkılarını indirir ve her yeni liste çıktığında onu izler.',
+      hint: 'ListenBrainz dinlediklerinden sana çalma listeleri hazırlar. Birini takip et; Simply Sound şarkılarını indirir ve her yeni liste çıktığında onu izler.',
       needToken:
-        'Önce yukarıda ListenBrainz kullanıcı jetonunu kaydet: Downtify listelerini ListenBrainz adından bulur.',
+        'Önce yukarıda ListenBrainz kullanıcı jetonunu kaydet: Simply Sound listelerini ListenBrainz adından bulur.',
       watch: 'Takip et',
       open: 'Takibi aç',
       oldSongs: 'Listeden çıkan şarkılar',
@@ -3410,13 +3410,13 @@ export default {
         notAdmin:
           'Yalnızca bir yöneticinin takipleri şarkı temizler, bu yüzden bundan hiçbir şey silinmez.',
         noNavidrome:
-          'Ayarlarda Navidrome kurulu değil, bu yüzden yalnızca Downtify’daki dinlemeler sayılır. Navidrome üzerinden dinliyorsan (örneğin Symfonium’da), o dinlemeler, yıldızlar ve puanlar da sayılsın diye Ayarlar → Navidrome’u aynı Navidrome hesabıyla kur.',
+          'Ayarlarda Navidrome kurulu değil, bu yüzden yalnızca Simply Sound’daki dinlemeler sayılır. Navidrome üzerinden dinliyorsan (örneğin Symfonium’da), o dinlemeler, yıldızlar ve puanlar da sayılsın diye Ayarlar → Navidrome’u aynı Navidrome hesabıyla kur.',
       },
     },
   },
   apps: {
     serverGroup: 'Bu sunucu',
-    serverGroupHint: 'Downtify uygulamalarının bu sunucuyu nasıl gördüğü.',
+    serverGroupHint: 'Simply Sound uygulamalarının bu sunucuyu nasıl gördüğü.',
     serverName: 'Sunucu adı',
     serverNameHint: 'Uygulamalarda ve ağınızda sunucu ararken gösterilir.',
     serverId: 'Sunucu kimliği {id}',
@@ -3438,7 +3438,7 @@ export default {
     signOutEverywhereTitle: 'Her yerden çıkış yapılsın mı?',
     pairTitle: 'Telefon eşleştir',
     pairBody:
-      'Downtify uygulamasında “Kodu tara”yı seçin ve kamerayı buraya tutun.',
+      'Simply Sound uygulamasında “Kodu tara”yı seçin ve kamerayı buraya tutun.',
     qrLabel: 'Eşleştirme için QR kodu',
     orTypeCode: 'veya bu kodu yazın',
     expiresIn: '{time} içinde sona erer',
@@ -3453,7 +3453,7 @@ export default {
       'Tüm uygulamalarınızın eşleşmesini kaldırır ve bu dahil giriş yaptığınız tüm tarayıcılardan çıkış yapar.',
     signOutEverywhereBody:
       'Uygulamalarınızı yeniden eşlemeniz ve her tarayıcıda yeniden giriş yapmanız gerekecek.',
-    androidGroup: 'Android için Downtify',
+    androidGroup: 'Android için Simply Sound',
     androidHint:
       'Kitaplığınıza doğrudan bu sunucudan göz atıp çalan bir uygulama.',
     androidBody:
@@ -3461,7 +3461,7 @@ export default {
     androidUnreleased:
       'Henüz hiçbir sürüm yayımlanmadı: uygulama hâlâ geliştirme aşamasında, dolayısıyla şimdilik kurulacak bir şey yok.',
     androidRepo: 'Depoyu görüntüle',
-    iosGroup: 'iOS için Downtify',
+    iosGroup: 'iOS için Simply Sound',
     iosHint:
       'Bu sunucudaki kitaplığınıza göz atmanızı ve müzik çalmanızı sağlayan iPhone ve iPad uygulaması.',
     iosBody:
@@ -3523,7 +3523,7 @@ export default {
     restore: 'Geri yükle',
     fromFile: 'Yedek dosyasından geri yükle',
     fromFileHint:
-      'Bu veya başka bir Downtify’ın yedeğini yükleyin, örneğin yeni bir kuruluma. Burada zaten olan izlemelere dokunulmaz.',
+      'Bu veya başka bir Simply Sound’ın yedeğini yükleyin, örneğin yeni bir kuruluma. Burada zaten olan izlemelere dokunulmaz.',
     part_settings: 'Ayarlar',
     part_watches: 'İzlemeler',
     part_songs: 'Kitaplıkta eksik şarkıları yeniden indir',
@@ -3558,7 +3558,7 @@ export default {
     channel_webhookHint:
       'Herhangi bir adrese JSON POST. Bir Apprise API /notify adresi olduğu gibi çalışır.',
     channelOn: 'Bu kanalı kullan',
-    discordMode: 'Downtify nasıl bağlanır',
+    discordMode: 'Simply Sound nasıl bağlanır',
     discordModeHint:
       'Webhook: yalnızca gönderir. Bot: gönderir ve komutlara yanıt verir; Discord Developer Portal’dan sunucunuza davet edilmiş bir bot gerekir.',
     modeWebhook: 'Webhook (yalnızca gönderim)',
@@ -3574,7 +3574,7 @@ export default {
       'Botun yazdığı ve yanıtladığı yer. Discord’da Geliştirici Modu’nu açın, sonra kanala sağ tıklayın → Kanal ID’sini kopyala.',
     commands: 'Komutlara yanıt ver',
     commandsHint:
-      'Komutlar yalnızca okur: Discord’daki kimse Downtify’da bir şey başlatamaz, durduramaz veya değiştiremez.',
+      'Komutlar yalnızca okur: Discord’daki kimse Simply Sound’da bir şey başlatamaz, durduramaz veya değiştiremez.',
     allowedUsers: 'İzinli kullanıcılar',
     allowedUsersHint:
       'Komutları kullanabilecek Discord kullanıcı ID’leri, boşlukla ayrılmış. Boş: kanaldaki herkes.',
@@ -3651,7 +3651,7 @@ export default {
   },
   port: {
     label: 'Port',
-    hint: 'Downtify’ın dinlediği port. Sunucu başladığında ya da “Kaydet ve yeniden başlat” ile hemen uygulanır.',
+    hint: 'Simply Sound’ın dinlediği port. Sunucu başladığında ya da “Kaydet ve yeniden başlat” ile hemen uygulanır.',
     locked:
       'Sunucuda {source} tarafından belirlenmiş. Portu buradan seçmek için onu kaldırın.',
     save: 'Kaydet',
@@ -3661,18 +3661,18 @@ export default {
     saved: '{port} portu sonraki başlangıç için kaydedildi',
     invalid: '{min} ile {max} arasında bir port kullanın',
     dockerWarning:
-      'Downtify Docker’da çalışıyor: port eşlemesini aynı porta çevirin (ports: YENİ:YENİ) ve kapsayıcıyı yeniden oluşturun ya da network_mode: host kullanın - yoksa Downtify’a erişilemez. DOWNTIFY_PORT ayarlamak eski portu geri getirir.',
+      'Simply Sound Docker’da çalışıyor: port eşlemesini aynı porta çevirin (ports: YENİ:YENİ) ve kapsayıcıyı yeniden oluşturun ya da network_mode: host kullanın - yoksa Simply Sound’a erişilemez. DOWNTIFY_PORT ayarlamak eski portu geri getirir.',
     proxyWarning:
-      'Downtify’a başka bir adresten (ters vekil veya port eşlemesi) erişiyorsunuz: onu da yeni porta yönlendirin.',
+      'Simply Sound’a başka bir adresten (ters vekil veya port eşlemesi) erişiyorsunuz: onu da yeni porta yönlendirin.',
     confirmTitle: '{port} portunda yeniden başlatılsın mı?',
     confirmBody:
       'Süren indirmeler durdurulur ve tüm sayfalar ile uygulamalar yeni porta yeniden bağlanır.',
     restartingTitle: '{port} portunda yeniden başlatılıyor',
     restartingBody:
-      'Downtify’ın geri gelmesi bekleniyor… Bu sayfa yeni adresi kendisi açacak.',
+      'Simply Sound’ın geri gelmesi bekleniyor… Bu sayfa yeni adresi kendisi açacak.',
     unreachable:
-      'Downtify henüz yeni portta yanıt vermedi. Yeni adresi deneyin veya sunucu günlüklerine bakın.',
-    openNew: 'Downtify yeniden başlıyor. Yeni adresinde açın:',
+      'Simply Sound henüz yeni portta yanıt vermedi. Yeni adresi deneyin veya sunucu günlüklerine bakın.',
+    openNew: 'Simply Sound yeniden başlıyor. Yeni adresinde açın:',
   },
   account: {
     title: 'Hesap',
@@ -3696,7 +3696,7 @@ export default {
     needsAdmin: 'Bunu yalnızca bir yönetici yapabilir',
     defaultPasswordTitle: 'Varsayılan parolayı değiştirin',
     defaultPasswordBody:
-      '{name} varsayılan parolayla giriş yaptı; bu parolayı Downtify’ı bilen herkes bilir. Ayarlar → Genel bölümünden değiştirin.',
+      '{name} varsayılan parolayla giriş yaptı; bu parolayı Simply Sound’ı bilen herkes bilir. Ayarlar → Genel bölümünden değiştirin.',
     later: 'Sonra',
     changePassword: 'Parolayı değiştir',
   },
@@ -3914,7 +3914,7 @@ export default {
     kicker: 'Podcast',
     notFound: 'Artık bu programa abone değilsiniz',
     noEpisodesTitle: 'Henüz bölüm yok',
-    noEpisodesBody: 'Downtify bu beslemeyi kendi zamanlamasında kontrol eder.',
+    noEpisodesBody: 'Simply Sound bu beslemeyi kendi zamanlamasında kontrol eder.',
     download: 'Bölümü indir',
     downloadFailed: 'Bölüm indirilemedi',
     played: 'Dinlendi',
@@ -4078,7 +4078,7 @@ export default {
       none: 'Bozuk şarkı yok.',
       found: 'Bozuk şarkılar: {count}.',
       unknownNote:
-        'Downtify bunların hangi şarkı olduğunu bilemiyor (kayıt, etiket ya da “Sanatçı - Başlık” adı yok), bu yüzden yeniden indirilemiyorlar: {count}.',
+        'Simply Sound bunların hangi şarkı olduğunu bilemiyor (kayıt, etiket ya da “Sanatçı - Başlık” adı yok), bu yüzden yeniden indirilemiyorlar: {count}.',
       reasonEmpty: 'boş dosya',
       reasonUnreadable: 'ses olarak okunamıyor',
       reasonDamaged: 'bozuk çalıyor',
@@ -4107,7 +4107,7 @@ export default {
       error: {
         missing: 'dosya yok',
         broken_plays: 'artık çalıyor',
-        broken_unknown: 'Downtify hangi şarkı olduğunu bilemiyor',
+        broken_unknown: 'Simply Sound hangi şarkı olduğunu bilemiyor',
         broken_download_failed: 'kaynaklarınızın hiçbirinde yoktu',
       },
     },
@@ -4200,7 +4200,7 @@ export default {
     },
     title: 'Doktor',
     intro:
-      'Downtify’ın yeni sürümleri sorunları o andan itibaren düzeltir, ancak eski bir sürümün yazdığı dosyalar ve listeler olduğu gibi kalır. Doktor bu kalıntıları bulur ve güvenli olduğunu kanıtlayabildiklerini onarır.',
+      'Simply Sound’ın yeni sürümleri sorunları o andan itibaren düzeltir, ancak eski bir sürümün yazdığı dosyalar ve listeler olduğu gibi kalır. Doktor bu kalıntıları bulur ve güvenli olduğunu kanıtlayabildiklerini onarır.',
     checkup: 'Sağlık kontrolü',
     checkupHint:
       'slskd kalıntılarına, yinelenen şarkı ve listelere ve Navidrome’un gösterdiklerine bakar. Hiçbir şeyi değiştirmez.',
@@ -4289,7 +4289,7 @@ export default {
       hint: 'Claude veya ChatGPT gibi bir yapay zekâ asistanının kitaplığınla seninle birlikte ilgilenmesine izin ver: Doctor’ın bulguları, indirmeler, takipler, dönüştürmeler ve iyileştirmeler. Ne istediğini sade bir dille söyle: açıklar, ne yapılacağını önerir, kararı sen verirsin.',
       status: 'Durum',
       offHint:
-        'Kapalı. Yardım istediğinde başlat. 2 saat kullanılmazsa ve Downtify yeniden başladığında kendiliğinden durur.',
+        'Kapalı. Yardım istediğinde başlat. 2 saat kullanılmazsa ve Simply Sound yeniden başladığında kendiliğinden durur.',
       connected: 'Açık · {client} bağlı · {minutes} dk kullanılmazsa durur',
       waitingForAi:
         'Açık · bir asistanın bağlanması bekleniyor · {minutes} dk kullanılmazsa durur',
@@ -4325,7 +4325,7 @@ export default {
       firstHint:
         'Başlamak için bunu yapıştır, sonra ne istediğini kendi sözlerinle söyle.',
       firstMessage:
-        'Downtify kitaplığımla ilgilenmeme yardım etmek için downtify araçlarını kullan. get_overview ve get_tasks ile başla (eskiyse bir sağlık kontrolü çalıştır), sonra Doctor’ın ne bulduğunu ve başka nelerin ilgi beklediğini sade bir dille anlat: başarısız indirmeler, dönüştürülecek şarkılar, bozuk şarkılar, eksik albümler. Her seferinde bir şeye bak: ne bulduğunu ve ne önerdiğini açıkla. Hiçbir şey uygulama: Downtify’da inceleyebilmem için öneriler yap.',
+        'Simply Sound kitaplığımla ilgilenmeme yardım etmek için downtify araçlarını kullan. get_overview ve get_tasks ile başla (eskiyse bir sağlık kontrolü çalıştır), sonra Doctor’ın ne bulduğunu ve başka nelerin ilgi beklediğini sade bir dille anlat: başarısız indirmeler, dönüştürülecek şarkılar, bozuk şarkılar, eksik albümler. Her seferinde bir şeye bak: ne bulduğunu ve ne önerdiğini açıkla. Hiçbir şey uygulama: Simply Sound’da inceleyebilmem için öneriler yap.',
       canApply: 'Asistan, sohbette onayladığın değişiklikleri kendisi yapsın',
       canApplyHint:
         'Kapalı: Uygula’ya burada sen basarsın. Açık: sohbette evet dediğinde asistan bu değişiklikleri (indirmeler, dönüştürmeler, iyileştirmeler, onarımlar) kendisi yapabilir. Yardımcı her başladığında yeniden kapanır.',
@@ -4358,7 +4358,7 @@ export default {
       andMore: 've {count} tane daha',
       ndRemoved: 'Kaldırılır',
       ndImport:
-        'Ayrıca “Navidrome M3U çalma listelerini içe aktarsın” ayarını açar; böylece Downtify ikinci bir kopya oluşturmaz.',
+        'Ayrıca “Navidrome M3U çalma listelerini içe aktarsın” ayarını açar; böylece Simply Sound ikinci bir kopya oluşturmaz.',
       lockedHint:
         'Bir onarım bu bölümü değiştirdi. Bunları uygulamadan önce kontrolü yeniden çalıştır.',
       section: {
@@ -4389,7 +4389,7 @@ export default {
       },
       ndKind: {
         import: 'M3U’dan içe aktarıldı',
-        downtify: 'Downtify’ın kopyası',
+        downtify: 'Simply Sound’ın kopyası',
         other: 'Diğer',
       },
     },
@@ -4424,13 +4424,13 @@ export default {
       leftover: 'Artıklar',
       leftoverHint:
         'Yukarıdaki slskd kontrolünün kitaplıkla karşılaştırdığı kopyalar.',
-      unlisted_audio: 'Downtify’ın tanımadığı ses',
+      unlisted_audio: 'Simply Sound’ın tanımadığı ses',
       unlisted_audioHint:
         'Hiç içe aktarılmamış ya da başarısız bir içe aktarmadan sonra tutulmuş. Kitaplıkta yok ve başka hiçbir yerde sayılmıyor.',
       other: 'Diğer dosyalar',
       otherHint: 'Kapaklar, şarkı sözleri ve şarkı olmayan her şey.',
       otherKinds: 'Türe göre diğer dosyalar:',
-      unlisted_audioList: 'Downtify’ın tanımadığı en büyük ses dosyaları',
+      unlisted_audioList: 'Simply Sound’ın tanımadığı en büyük ses dosyaları',
       otherList: 'En büyük diğer dosyalar',
       units:
         'Boyutlar 1 GB’ı 1024³ bayt sayar; bazı dosya tarayıcıları 1000³ sayar, bu yüzden aynı klasör orada daha büyük görünebilir.',
@@ -4480,11 +4480,11 @@ export default {
     navidromeFixBody:
       '“kaldırılacak” işaretli listeler silinir ({count}), ardından Navidrome yeniden tarar.',
     navidromeFixImport:
-      'Downtify ayrıca Navidrome’un içe aktardığı listelerin kendi kopyasını oluşturmayı bırakır.',
+      'Simply Sound ayrıca Navidrome’un içe aktardığı listelerin kendi kopyasını oluşturmayı bırakır.',
     navidromeSuggestImport:
-      'Navidrome, Downtify’ın M3U dosyalarını (kapaklarıyla) içe aktarıyor ve Downtify aynı listeleri API ile de oluşturuyor; bu yüzden her biri iki kez görünüyor.',
+      'Navidrome, Simply Sound’ın M3U dosyalarını (kapaklarıyla) içe aktarıyor ve Simply Sound aynı listeleri API ile de oluşturuyor; bu yüzden her biri iki kez görünüyor.',
     reason: {
-      m3u_and_api: 'İçe aktarılan M3U ve Downtify kopyası',
+      m3u_and_api: 'İçe aktarılan M3U ve Simply Sound kopyası',
       imports: 'İki kez içe aktarıldı',
       api: 'İki kez oluşturuldu',
       name: 'Aynı ad',
@@ -4492,7 +4492,7 @@ export default {
     },
     kind: {
       import: 'M3U’dan içe aktarıldı',
-      downtify: 'Downtify oluşturdu',
+      downtify: 'Simply Sound oluşturdu',
       other: 'Diğer',
     },
     willRemove: 'kaldırılacak',
@@ -4603,7 +4603,7 @@ export default {
         'Bir şarkı birleştirilecek iki grupta birden var. Kontrolü yeniden çalıştırın.',
       dedupe_remove:
         'Diğer kopyalar kaldırılamadı, bu yüzden hepsi tutuldu. Çalma listeleri, beğenileri ve izlemeleri zaten tutulan kopyayı kullanıyor.',
-      doctor_not_ready: 'Downtify hâlâ başlıyor. Biraz sonra yeniden deneyin.',
+      doctor_not_ready: 'Simply Sound hâlâ başlıyor. Biraz sonra yeniden deneyin.',
       navidrome_off: 'Navidrome ayarlanmamış.',
     },
   },
@@ -4759,15 +4759,15 @@ export default {
     adminOnly: 'Bunu yalnızca yöneticiler görebilir',
     trueQualityTitle: 'YouTube’un gerçekte verdiği',
     trueQuality:
-      'YouTube ve YouTube Music yaklaşık 128–160 kbps ses verir. Downtify bunu seçtiğin biçimde, örneğin MP3 320 olarak kaydeder, ama etiket kaynağın sahip olmadığını geri getiremez. Gerçek 320 kbps kopyalar Soulseek’ten gelir.',
+      'YouTube ve YouTube Music yaklaşık 128–160 kbps ses verir. Simply Sound bunu seçtiğin biçimde, örneğin MP3 320 olarak kaydeder, ama etiket kaynağın sahip olmadığını geri getiremez. Gerçek 320 kbps kopyalar Soulseek’ten gelir.',
     howItWorks:
-      'Downtify YouTube’dan gelen şarkıları bulur ve kaynağı bilinmeyen eski şarkıların sesini de kontrol eder. Her biri için Soulseek’te (slskd) arar. Bir kopya her kontrolden geçince şarkıyı kendisi değiştirir; eski dosya müzik çöp kutusuna gider ve oradan geri yükleyebilirsin. Soulseek’te güvenilir bir kopya yoksa şarkı YouTube kopyası olarak kalır. Her seferinde bir şarkıyla ilgilenir, kendi indirmelerinin bitmesini bekler ve slskd’yi yormamak için şarkılar arasında ara verir.',
+      'Simply Sound YouTube’dan gelen şarkıları bulur ve kaynağı bilinmeyen eski şarkıların sesini de kontrol eder. Her biri için Soulseek’te (slskd) arar. Bir kopya her kontrolden geçince şarkıyı kendisi değiştirir; eski dosya müzik çöp kutusuna gider ve oradan geri yükleyebilirsin. Soulseek’te güvenilir bir kopya yoksa şarkı YouTube kopyası olarak kalır. Her seferinde bir şarkıyla ilgilenir, kendi indirmelerinin bitmesini bekler ve slskd’yi yormamak için şarkılar arasında ara verir.',
     slskdOff:
       'Soulseek (slskd) kurulu değil, bu yüzden hiçbir şey iyileştirilemez. Ayarlar → Ses kaynakları’ndan aç.',
     trashOff:
       'Bu sunucuda müzik çöp kutusu kapalı. Her değişikliğin geri alınabilmesi için iyileştirme ona ihtiyaç duyar.',
     analysisOff:
-      'Bu sunucu dosyaların sesini kontrol edemiyor (ffmpeg eksik), bu yüzden yalnızca Downtify’ın YouTube’dan geldiğini bildiği şarkılar iyileştirilir.',
+      'Bu sunucu dosyaların sesini kontrol edemiyor (ffmpeg eksik), bu yüzden yalnızca Simply Sound’ın YouTube’dan geldiğini bildiği şarkılar iyileştirilir.',
     start: 'Başlat',
     stop: 'Durdur',
     stopping: 'Duruyor. Hâlâ inen bir şarkı bir sonraki çalışmayı bekler.',
@@ -4794,10 +4794,10 @@ export default {
     },
     empty: 'Henüz bir şey bulunmadı',
     emptyHint:
-      'Başlat’a bas: Downtify önce kitaplığı tarar, sonra iyileştirmeye başlar.',
+      'Başlat’a bas: Simply Sound önce kitaplığı tarar, sonra iyileştirmeye başlar.',
     stopped: {
       unreachable:
-        'Durdu: Downtify slskd’ye ulaşamadı. Çalıştığını kontrol et, sonra Başlat’a bas.',
+        'Durdu: Simply Sound slskd’ye ulaşamadı. Çalıştığını kontrol et, sonra Başlat’a bas.',
       offline:
         'Durdu: slskd Soulseek ağına bağlı değil. Kendiliğinden yeniden bağlanır; daha sonra yine Başlat’a bas.',
       not_configured:
@@ -4915,9 +4915,9 @@ export default {
       before: 'Bir tarihten önce denenenler',
       different: 'Şimdikinden farklı ayarlarla denenenler',
       unknown: {
-        one: '{count} şarkı, Downtify ayarları kaydetmeye başlamadan önce denendi; bu yüzden bu seçime girmiyor.',
+        one: '{count} şarkı, Simply Sound ayarları kaydetmeye başlamadan önce denendi; bu yüzden bu seçime girmiyor.',
         other:
-          '{count} şarkı, Downtify ayarları kaydetmeye başlamadan önce denendi; bu yüzden bu seçime girmiyor.',
+          '{count} şarkı, Simply Sound ayarları kaydetmeye başlamadan önce denendi; bu yüzden bu seçime girmiyor.',
       },
       whatCounts:
         'Burada sayılanlar: Kaçınılacak biçimler ve süre toleransları. Bu görev, slskd en düşük bit hızın ne olursa olsun her zaman en az 256 kbps ister.',
@@ -4935,7 +4935,7 @@ export default {
       trash_off: 'Bu sunucuda müzik çöp kutusu kapalı.',
       library_only:
         'Yalnızca kitaplık modu açık, bu yüzden hiçbir şey indirilemez.',
-      not_ready: 'Downtify hâlâ başlıyor. Birazdan yeniden dene.',
+      not_ready: 'Simply Sound hâlâ başlıyor. Birazdan yeniden dene.',
       bad_date: 'Önce bir tarih seç.',
       nothing_to_recheck:
         'Bu seçime uyan şarkı yok, bu yüzden hiçbir şey başlatılmadı.',

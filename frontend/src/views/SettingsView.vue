@@ -1384,7 +1384,12 @@
                 <p class="text-display text-2xl font-bold">Simply Sound</p>
                 <p class="tabular text-sm text-muted">
                   {{ t('settings.version', { version: version || '—' }) }}
-                  <a class="block text-xs hover:underline" href="https://github.com/henriquesebastiao/downtify" target="_blank" rel="noopener">Based on Downtify · AGPL-3.0</a>
+                  <a
+                    class="block text-xs hover:underline"
+                    href="https://github.com/JNathan34/Simply-Sound-Server"
+                    target="_blank"
+                    rel="noopener"
+                  >{{ t('settings.source') }} · AGPL-3.0</a>
                 </p>
               </div>
               <UiButton
@@ -1466,7 +1471,7 @@
                   icon="heart"
                   href="https://github.com/sponsors/henriquesebastiao"
                 >
-                  {{ t('settings.supportSponsorButton') }}
+                  {{ t('settings.supportSponsorButton') }} · @henriquesebastiao
                 </UiButton>
               </SettingRow>
               <SettingRow
@@ -1477,7 +1482,7 @@
                   icon="coffee"
                   href="https://www.buymeacoffee.com/henriquesebastiao"
                 >
-                  {{ t('settings.supportCoffeeButton') }}
+                  {{ t('settings.supportCoffeeButton') }} · @henriquesebastiao
                 </UiButton>
               </SettingRow>
               <SettingRow
