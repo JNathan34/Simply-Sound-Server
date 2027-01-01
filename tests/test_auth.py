@@ -1490,3 +1490,86 @@ def test_listener_chat(client, monkeypatch):
     send(bob, 'remove', peer=a)
     assert client.get(media, headers=alice).status_code == 404
     send(alice, 'messages', 403, peer=b)
+
+
+@pytest.fixture
+def reset_mail(client, monkeypatch):
+    from downtify.auth import access, recovery
+    users = app_state.state.auth.users
+    user = users.create('resetuser', PASSWORD)
+    access.link_email(users, user['id'], 'listener@example.com')
+    monkeypatch.setenv('SIMPLY_RESET_FROM', 'accounts@example.com')
+    monkeypatch.setenv('SIMPLY_RESEND_API_KEY', 'test')
+    monkeypatch.delenv('SIMPLY_RESEND_KEY_FILE', raising=False)
+    monkeypatch.setattr(auth_routes, '_reset_send', RateLimiter(limit=10, window=900))
+    monkeypatch.setattr(auth_routes, '_reset_confirm', RateLimiter(limit=25, window=900))
+    monkeypatch.setattr(recovery, 'codes', recovery.Recovery())
+    sent = []
+    monkeypatch.setattr(recovery, 'deliver', lambda email, code=None: sent.append((email, code)) or True)
+    return sent
+
+
+RESET = '/api/auth/password-reset/'
+ADDRESS = 'listener@example.com'
+
+
+def _reset(client, code, password='changed password'):
+    return client.post(RESET + 'confirm', json=dict(email=ADDRESS, code=code, password=password))
+
+
+def test_reset_email_flow(client, reset_mail, monkeypatch):
+    from downtify.auth import recovery
+    assert client.get('/api/server/info').json()['capabilities']['password_reset']
+    assert client.get('/api/auth/status').json()['password_reset']
+    token = _sign_in_app(client, ADDRESS).json()['token']
+    assert _sign_in(client, ADDRESS, PASSWORD).status_code == 200
+    monkeypatch.setattr(recovery.secrets, 'randbelow', lambda n: 1234)
+    unknown = client.post(RESET + 'request', json={'email': 'unknown@example.com'})
+    known = client.post(RESET + 'request', json={'email': ADDRESS.upper()})
+    assert known.status_code == unknown.status_code == 202
+    assert known.json() == unknown.json() == {'accepted': True}
+    assert reset_mail == [(ADDRESS, '001234')]
+    assert _reset(client, '001234', 'short').status_code == 422
+    assert _reset(client, '001234').json() == {'reset': True}
+    assert reset_mail[-1] == (ADDRESS, None)
+    assert _reset(client, '001234').status_code == 400
+    assert not client.get('/api/auth/status').json()['signed_in']
+    assert not client.get('/api/auth/status', headers={'Authorization': 'Bearer ' + token}).json()['signed_in']
+    assert _sign_in_app(client, ADDRESS).status_code == 401
+    assert _sign_in_app(client, ADDRESS, 'changed password').status_code == 200
+
+
+def test_reset_limits_expiry_and_password_binding(client, reset_mail, monkeypatch):
+    from downtify.auth import recovery
+    from types import SimpleNamespace
+    now = 1000
+    monkeypatch.setattr(recovery, 'time', SimpleNamespace(monotonic=lambda: now))
+    def send():
+        assert client.post(RESET + 'request', json={'email': ADDRESS}).status_code == 202
+        return reset_mail[-1][1]
+    code = send()
+    send()
+    assert len(reset_mail) == 1
+    wrong = '111111' if code != '111111' else '222222'
+    for _ in range(5):
+        assert _reset(client, wrong).status_code == 400
+    assert _reset(client, code).status_code == 400
+    now += 61
+    code = send()
+    now += 600
+    assert _reset(client, code).status_code == 400
+    code = send()
+    users = app_state.state.auth.users
+    uid = users.authenticate('resetuser', PASSWORD)['id']
+    users.set_password(uid, 'changed elsewhere')
+    assert _reset(client, code).status_code == 400
+    now += 61
+    send()
+    assert len(reset_mail) == 3
+
+
+def test_reset_off_without_sender(client, reset_mail, monkeypatch):
+    monkeypatch.delenv('SIMPLY_RESEND_API_KEY')
+    assert not client.get('/api/auth/status').json()['password_reset']
+    assert client.post(RESET + 'request', json={'email': ADDRESS}).status_code == 503
+    assert not reset_mail

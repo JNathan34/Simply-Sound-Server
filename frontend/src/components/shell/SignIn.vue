@@ -3,14 +3,38 @@
     <section class="flex w-full max-w-[360px] flex-col gap-6">
       <header class="flex flex-col items-center text-center">
         <AppLogo :size="120" class="entry-mark" />
-        <h1 class="text-display mt-5 text-3xl font-bold tracking-tight">Simply Sound</h1>
+        <h1 class="text-display mt-5 text-3xl font-bold tracking-tight">{{ recovering ? 'Reset password' : 'Simply Sound' }}</h1>
+        <p v-if="recovering || changed" class="mt-2 text-sm text-muted" role="status">
+          {{ changed ? 'Password updated. Log in with your new password.'
+            : verifying ? 'If ' + email.trim() + ' is linked to an account, a code is on its way. It expires in 10 minutes.'
+            : 'Enter the email linked to your Simply Sound account.' }}
+        </p>
         <p v-if="signup || linking || sent" class="mt-2 text-sm text-muted" aria-live="polite">
           {{ signup ? 'Choose a username and request access from the server owner.'
             : linking ? 'Already have a username? Enter your current password and the email you want to use for future logins.'
             : 'Request sent. Log in once the server owner approves your account.' }}
         </p>
       </header>
-      <form v-if="localLoginEnabled" class="flex flex-col gap-4" @submit.prevent="submit">
+      <form v-if="recovering" class="flex flex-col gap-4" @submit.prevent="resetPassword(false)">
+        <UiInput v-if="!verifying" v-model="email" label="Email address" type="email" autocomplete="email" />
+        <template v-else>
+          <UiInput v-model="code" label="Six-digit code" inputmode="numeric" autocomplete="one-time-code" />
+          <UiInput v-model="password" label="New password" type="password" autocomplete="new-password" hint="Use at least 8 characters." />
+          <UiInput v-model="confirm" label="Confirm password" type="password" autocomplete="new-password" />
+        </template>
+        <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
+        <UiButton type="submit" variant="primary" size="lg" class="entry-action" :loading="busy"
+          :disabled="!email.trim() || (verifying && (!code || !password || !confirm))">
+          {{ verifying ? 'Reset password' : 'Send code' }}
+        </UiButton>
+        <button v-if="verifying" type="button" class="cursor-pointer py-2 text-sm font-semibold"
+          :disabled="busy || seconds > 0" @click="resetPassword(true)">
+          {{ seconds ? 'Resend code in ' + seconds + 's' : 'Resend code' }}
+        </button>
+        <button type="button" class="cursor-pointer py-2 text-sm text-muted" :disabled="busy"
+          @click="show(verifying ? 'forgot' : 'login')">{{ verifying ? 'Change email' : 'Back to login' }}</button>
+      </form>
+      <form v-else-if="localLoginEnabled" class="flex flex-col gap-4" @submit.prevent="submit">
         <UiInput v-if="signup || linking" v-model="username" :label="t('auth.username')"
           icon="user" :autocomplete="signup ? 'off' : 'username'" />
         <UiInput v-model="email" label="Email address" type="email" :autocomplete="linking || signup ? 'email' : 'username'" />
@@ -22,6 +46,10 @@
         </UiButton>
         <button v-if="signup || linking" type="button" class="cursor-pointer py-2 text-sm font-semibold" :disabled="busy" @click="show('login')">Back to login</button>
         <template v-else>
+          <button v-if="auth.status.value?.password_reset" type="button"
+            class="cursor-pointer self-center py-2 text-sm font-semibold" :disabled="busy" @click="show('forgot')">
+            Forgot password?
+          </button>
           <button v-if="auth.status.value?.account_requests" type="button"
             class="cursor-pointer rounded-full border border-line-3 py-3 text-sm font-semibold hover:bg-surface"
             :disabled="busy" @click="show('signup')">Sign up</button>
@@ -74,7 +102,7 @@
 <script setup>
 // Shown instead of the app while this browser isn't signed in (see
 // model/auth.js).
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import AppLogo from '../ui/AppLogo.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
@@ -86,6 +114,14 @@ import { useI18n } from '/src/i18n'
 const { t } = useI18n()
 const auth = useAuth()
 const page = ref('login')
+const verifying = computed(() => page.value === 'verify')
+const recovering = computed(() => page.value === 'forgot' || verifying.value)
+const changed = ref(false)
+const code = ref('')
+const confirm = ref('')
+const seconds = ref(0)
+let timer
+onUnmounted(() => clearInterval(timer))
 const signup = computed(() => page.value === 'signup')
 const linking = computed(() => page.value === 'link')
 const email = ref('')
@@ -121,7 +157,44 @@ function useNotice() {
   noticeOpen.value = false
 }
 
+async function resetPassword(resend) {
+  if (busy.value) return
+  error.value = ''
+  busy.value = true
+  try {
+    if (!verifying.value || resend) {
+      await API.requestPasswordReset(email.value.trim())
+      page.value = 'verify'
+      code.value = ''
+      seconds.value = 60
+      clearInterval(timer)
+      timer = setInterval(() => { if (--seconds.value <= 0) clearInterval(timer) }, 1000)
+    } else {
+      if (!/^[0-9]{6}$/.test(code.value.trim())) {
+        error.value = 'Enter the six digits from the email.'
+        return
+      }
+      if (password.value !== confirm.value) {
+        error.value = 'Passwords do not match.'
+        return
+      }
+      await API.confirmPasswordReset(email.value.trim(), code.value.trim(), password.value)
+      show('login')
+      changed.value = true
+    }
+  } catch (err) {
+    error.value = err?.response?.status === 429 ? 'Too many attempts. Try again in 15 minutes.'
+      : err?.response?.data?.detail || 'Unable to reset your password. Try again later.'
+  } finally {
+    busy.value = false
+  }
+}
+
 function show(next) {
+  clearInterval(timer)
+  code.value = ''
+  confirm.value = ''
+  changed.value = false
   page.value = next
   error.value = ''
   sent.value = false

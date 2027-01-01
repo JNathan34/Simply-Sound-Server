@@ -12,11 +12,11 @@ import os
 from ipaddress import ip_address
 from typing import Any, Optional
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
-from downtify.auth import access, chat, social
+from downtify.auth import access, chat, recovery, social
 from downtify.auth.core import (
     SESSION_COOKIE,
     SESSION_TTL,
@@ -228,6 +228,7 @@ def get_server_info() -> dict[str, Any]:
     result['capabilities']['social'] = result['require_sign_in']
     if result['capabilities'].get('password_sign_in'):
         result['capabilities']['account_requests'] = requests_enabled()
+        result['capabilities']['password_reset'] = recovery.enabled()
     return result
 
 
@@ -386,6 +387,8 @@ async def auth_status(request: Request) -> dict[str, Any]:
         ),
         'account_requests': requests_enabled()
         and not store.auth_disabled
+        and getattr(app_state.state, 'local_login_enabled', True),
+        'password_reset': recovery.enabled() and not store.auth_disabled
         and getattr(app_state.state, 'local_login_enabled', True),
         'min_password_length': MIN_PASSWORD_LENGTH,
         'signed_in': principal is not None,
@@ -743,6 +746,50 @@ def _limit(request, limiter):
     if wait:
         raise _too_many(wait)
     limiter.fail(ip)
+
+
+_reset_send = RateLimiter(limit=10, window=900)
+_reset_confirm = RateLimiter(limit=25, window=900)
+
+
+async def _recovery_input(request, limiter):
+    _require_accounts()
+    if not recovery.enabled():
+        raise HTTPException(503, 'Email recovery is unavailable. Contact the server owner.')
+    _limit(request, limiter)
+    payload = await _json(request)
+    try:
+        email = access.clean_email(payload.get('email'))
+    except UserError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return email, payload
+
+
+@router.post('/api/auth/password-reset/request', status_code=202)
+async def request_reset(request: Request, tasks: BackgroundTasks):
+    email, _ = await _recovery_input(request, _reset_send)
+    # Both the lookup and email run after the identical public response.
+    tasks.add_task(recovery.codes.issue, _store().users, email)
+    return {'accepted': True}
+
+
+@router.post('/api/auth/password-reset/confirm')
+async def confirm_reset(request: Request, tasks: BackgroundTasks):
+    email, data = await _recovery_input(request, _reset_confirm)
+    code, password = data.get('code'), data.get('password')
+    if not isinstance(code, str) or not isinstance(password, str):
+        raise HTTPException(422, 'Enter the code and a new password.')
+    try:
+        user_id = await asyncio.to_thread(
+            recovery.codes.confirm, _store().users, email, code, password
+        )
+    except UserError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    if user_id is None:
+        raise HTTPException(400, 'Invalid or expired code. Check your email or request a new code.')
+    tasks.add_task(recovery.deliver, email)
+    await app_state.state.connections.close_user(user_id)
+    return {'reset': True}
 
 
 @router.post('/api/auth/signup', status_code=202)

@@ -1881,6 +1881,9 @@ export default {
   signOutEverywhere,
   listUsers,
   requestAccount,
+  requestPasswordReset: (email) => API.post('/api/auth/password-reset/request', { email }),
+  confirmPasswordReset: (email, code, password) =>
+    API.post('/api/auth/password-reset/confirm', { email, code, password }),
   listRequests,
   decideRequest,
   createUser,

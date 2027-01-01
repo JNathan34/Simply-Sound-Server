@@ -40,3 +40,22 @@ Route this path to Simply Sound Server along with the rest of the API. Remove an
 ## Checks
 
 The accounts workflow runs the authentication tests on Linux and builds the Docker image. To run the tests locally, install the packages in `requirements.txt` plus `pytest` and `pytest-asyncio`, then run `python -m pytest tests/test_auth.py tests/test_users.py tests/test_auth_cache.py tests/test_auth_offloop.py`.
+
+### Password recovery by email
+
+Set `SIMPLY_RESET_FROM` to an address on your verified Resend domain and
+`SIMPLY_RESEND_KEY_FILE` to a read-only file containing a domain-restricted
+sending key. Keep the file outside the source tree and media directories.
+You can also provide the key through `SIMPLY_RESEND_API_KEY`. Restart the
+server after configuring it. Use HTTPS for public deployments.
+
+The Android and web login screens offer **Forgot password?** when mail is
+configured and local login is enabled. A reset requires an approved account
+with a linked email. Users with a username and password can link their address
+on the web login page. Without access to that mailbox, contact the server owner.
+
+The single server process keeps one code per account in memory. Codes expire
+after 10 minutes, five wrong guesses, a successful reset, or a restart.
+Wait a minute before requesting another code. Each address can receive three
+codes per hour. A successful reset signs out the account on all devices and
+sends a confirmation email. Neither email includes a password.
