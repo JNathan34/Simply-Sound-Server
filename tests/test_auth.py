@@ -1332,6 +1332,12 @@ def test_sound_decline(client, monkeypatch):
     assert _sign_in_app(client, 'radio').status_code == 401
 
 
+def test_sound_shared_open_identity_has_no_profile(client, monkeypatch):
+    monkeypatch.setattr(app_state.state.auth, 'auth_disabled', True)
+    response = client.post('/api/puffdeck', json={'action': 'profile'})
+    assert response.status_code == 403
+
+
 def test_sound_listeners_can_socialise(client):
     import base64
     from io import BytesIO

@@ -84,7 +84,8 @@ def _me(request: Request) -> Principal:
 def sound_social(request: Request, cmd: social.Command):
     me = _me(request)
     if _store().auth_disabled or me.kind not in ('device', 'session'):
-        raise HTTPException(401, 'Sign in required')
+        # A 401 revokes the Android pairing, even for unrelated playback.
+        raise HTTPException(403, 'Profiles require individual accounts')
     return _store().users.social.command(me.user_id, me.username, cmd)
 
 
