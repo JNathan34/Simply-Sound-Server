@@ -182,6 +182,38 @@ describe('usePlayer queue', () => {
     expect(upcoming()).toEqual(['Two', 'Three'])
   })
 
+  it('separates guest selections and additions and never routes sync back to the host', async () => {
+    const { setRoomRequest } = await import('../model/player.js')
+    const requests = []
+    setRoomRequest(([song], now) => requests.push([song.title, now]))
+    player.setPlaylist(['A - First.mp3', 'A - Selected.mp3'], { startIndex: 1 })
+    player.enqueue(['A - Later.mp3'])
+    expect(requests).toEqual([
+      ['Selected', true],
+      ['Later', false],
+    ])
+    expect(player.currentTrack.value.title).toBe('One')
+    player.resumeQueue(['A - Selected.mp3'])
+    expect(requests).toHaveLength(2)
+    expect(player.currentTrack.value.title).toBe('Selected')
+    setRoomRequest(null)
+    player.setPlaylist(['A - Solo.mp3'], { startIndex: 0 })
+    expect(player.currentTrack.value.title).toBe('Solo')
+  })
+
+  it('keeps explicit requests in order when the host plays another track', async () => {
+    const { playRoomTrack, queueRoomTrack } = await import('../model/player.js')
+    const { normalizeTrack } = await import('../lib/library.js')
+    queueRoomTrack(normalizeTrack('A - First.mp3'))
+    queueRoomTrack(normalizeTrack('A - Later.mp3'))
+    expect(upcoming()).toEqual(['First', 'Later', 'Two', 'Three'])
+    playRoomTrack(normalizeTrack('A - New.mp3'))
+    expect(player.currentTrack.value.title).toBe('New')
+    expect(upcoming()).toEqual(['First', 'Later', 'Two', 'Three'])
+    playRoomTrack(normalizeTrack('A - Later.mp3'))
+    expect(upcoming()).toEqual(['First', 'Two', 'Three'])
+  })
+
   it('queues tracks next or last', () => {
     player.enqueue(['B - Last.mp3'])
     player.playNext(['B - Next.mp3'])

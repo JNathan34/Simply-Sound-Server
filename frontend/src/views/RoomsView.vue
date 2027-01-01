@@ -15,120 +15,159 @@
         class="mb-4"
       />
       <div class="rooms-layout">
-        <section class="room-stage">
-          <img
-            v-if="song?.hasCover"
-            class="room-back"
-            :src="song.cover"
-            alt=""
-          />
-          <div class="relative flex w-full flex-col items-center gap-5">
-            <span class="status-chip"
-              ><AppIcon name="room" :size="19" />{{
-                session
-                  ? session.host
-                    ? 'Hosting'
-                    : 'Listening together'
-                  : 'Listening room'
-              }}</span
-            >
-            <CoverArt
-              v-if="song"
-              :src="song.hasCover ? song.cover : ''"
-              :name="song.title"
-              class="room-art"
-              rounded="rounded-[24px]"
-              shadow
+        <div class="flex min-w-0 flex-col gap-5">
+          <section class="room-stage">
+            <img
+              v-if="song?.hasCover"
+              class="room-back"
+              :src="song.cover"
+              alt=""
             />
-            <div v-else class="record small" aria-hidden="true"><span /></div>
-            <div class="max-w-full text-center">
-              <h2 class="truncate text-2xl font-bold">
-                {{
-                  song?.title ||
-                  (session ? 'Ready for a song' : 'Listen together')
+            <div class="relative flex w-full flex-col items-center gap-5">
+              <span class="status-chip"
+                ><AppIcon name="room" :size="19" />{{
+                  session
+                    ? session.host
+                      ? 'Hosting'
+                      : 'Listening together'
+                    : 'Listening room'
+                }}</span
+              >
+              <CoverArt
+                v-if="song"
+                :src="song.hasCover ? song.cover : ''"
+                :name="song.title"
+                class="room-art"
+                rounded="rounded-[24px]"
+                shadow
+              />
+              <div v-else class="record small" aria-hidden="true"><span /></div>
+              <div class="max-w-full text-center">
+                <h2 class="truncate text-2xl font-bold">
+                  {{
+                    song?.title ||
+                    (session ? 'Ready for a song' : 'Listen together')
+                  }}
+                </h2>
+                <p class="mt-1 truncate text-white/75">
+                  {{
+                    song
+                      ? song.artist || song.album || 'From your library'
+                      : session
+                        ? 'Play a song from your library'
+                        : 'Invite friends and share a queue.'
+                  }}
+                </p>
+              </div>
+              <div v-if="session" class="grid w-full max-w-sm gap-4">
+                <div class="flex justify-center -space-x-1">
+                  <Avatar
+                    v-for="p in session.members"
+                    :key="p.id"
+                    :person="p"
+                    :title="p.name"
+                    :size="37"
+                  />
+                </div>
+                <div v-if="song" class="mx-auto flex items-center gap-4">
+                  <template v-if="session.host">
+                    <button
+                      class="round-action"
+                      aria-label="Previous"
+                      @click="player.prev()"
+                    >
+                      <AppIcon name="prev" />
+                    </button>
+                    <button
+                      class="round-action primary large"
+                      :aria-label="player.isPlaying.value ? 'Pause' : 'Play'"
+                      @click="player.toggle()"
+                    >
+                      <AppIcon
+                        :name="player.isPlaying.value ? 'pause' : 'play'"
+                        :size="25"
+                      />
+                    </button>
+                    <button
+                      class="round-action"
+                      aria-label="Next"
+                      @click="player.next()"
+                    >
+                      <AppIcon name="next" />
+                    </button>
+                  </template>
+                  <button
+                    v-else-if="session.playing && !player.isPlaying.value"
+                    class="sound-btn"
+                    @click="player.play()"
+                  >
+                    Resume audio
+                  </button>
+                  <span v-else>{{
+                    session.playing ? 'Playing' : 'Paused by host'
+                  }}</span>
+                </div>
+                <p v-if="warning" role="status" class="text-center">
+                  {{ warning }}
+                </p>
+                <div class="flex flex-wrap justify-center gap-3">
+                  <button
+                    class="sound-btn quiet"
+                    :disabled="busy"
+                    @click="rooms.leave()"
+                  >
+                    {{ session.host ? 'End room' : 'Leave room' }}
+                  </button>
+                </div>
+              </div>
+              <button
+                v-else
+                class="sound-btn"
+                :disabled="busy"
+                @click="start()"
+              >
+                <AppIcon name="room" :size="19" />{{
+                  busy ? 'Starting…' : 'Start a room'
                 }}
-              </h2>
-              <p class="mt-1 truncate text-white/75">
-                {{
-                  song
-                    ? song.artist || song.album || 'From your library'
-                    : session
-                      ? 'Add a song to the queue'
-                      : 'Invite friends and share a queue.'
-                }}
-              </p>
+              </button>
             </div>
-            <div v-if="session" class="grid w-full max-w-sm gap-4">
-              <div class="flex justify-center -space-x-1">
-                <Avatar
-                  v-for="p in session.members"
-                  :key="p.id"
-                  :person="p"
-                  :title="p.name"
-                  :size="37"
+          </section>
+          <section
+            v-if="
+              session && song && player.currentTrack.value?.file === song.file
+            "
+            class="sound-panel"
+          >
+            <h2 class="mb-3 text-xl font-bold">Lyrics</h2>
+            <div class="h-72">
+              <LyricsPanel :player="player" compact :readonly="!session.host" />
+            </div>
+          </section>
+          <section v-if="session" class="sound-panel min-w-0">
+            <h2 class="mb-3 text-xl font-bold">Up next</h2>
+            <div v-if="queue.length" class="flex gap-4 overflow-x-auto pb-2">
+              <button
+                v-for="(item, i) in queue"
+                :key="i"
+                class="w-28 shrink-0 text-left"
+                @click="player.setPlaylist([item], { startIndex: 0 })"
+              >
+                <CoverArt
+                  :src="item.hasCover ? item.cover : ''"
+                  :name="item.title"
+                  class="size-28"
                 />
-              </div>
-              <div v-if="song" class="mx-auto flex items-center gap-4">
-                <template v-if="session.host">
-                  <button
-                    class="round-action"
-                    aria-label="Previous"
-                    @click="player.prev()"
-                  >
-                    <AppIcon name="prev" />
-                  </button>
-                  <button
-                    class="round-action primary large"
-                    :aria-label="player.isPlaying.value ? 'Pause' : 'Play'"
-                    @click="player.toggle()"
-                  >
-                    <AppIcon
-                      :name="player.isPlaying.value ? 'pause' : 'play'"
-                      :size="25"
-                    />
-                  </button>
-                  <button
-                    class="round-action"
-                    aria-label="Next"
-                    @click="player.next()"
-                  >
-                    <AppIcon name="next" />
-                  </button>
-                </template>
-                <button
-                  v-else-if="session.playing && !player.isPlaying.value"
-                  class="sound-btn"
-                  @click="player.play()"
-                >
-                  Resume audio
-                </button>
-                <span v-else>{{
-                  session.playing ? 'Playing' : 'Paused by host'
+                <strong class="mt-2 block truncate">{{ item.title }}</strong>
+                <span class="block truncate text-sm text-muted">{{
+                  item.artist
                 }}</span>
-              </div>
-              <p v-if="warning" role="status" class="text-center">
-                {{ warning }}
-              </p>
-              <div class="flex flex-wrap justify-center gap-3">
-                <button class="sound-btn" @click="picker = true">
-                  <AppIcon name="plus" :size="17" />Add a song
-                </button>
-                <button
-                  class="sound-btn quiet"
-                  :disabled="busy"
-                  @click="rooms.leave()"
-                >
-                  {{ session.host ? 'End room' : 'Leave room' }}
-                </button>
-              </div>
+              </button>
             </div>
-            <button v-else class="sound-btn" :disabled="busy" @click="start()">
-              <AppIcon name="room" :size="19" />{{
-                busy ? 'Starting…' : 'Start a room'
-              }}
-            </button>
-          </div>
-        </section>
+            <p v-else class="text-sm text-muted">
+              Choose Add to queue from a song’s menu.
+            </p>
+          </section>
+        </div>
         <aside class="room-side">
           <section v-if="session" class="sound-panel">
             <h2 class="text-xl font-bold">
@@ -186,26 +225,8 @@
               ></template
             >
           </section>
-          <details v-if="queue.length" class="sound-panel">
-            <summary class="cursor-pointer font-bold">
-              Up next · {{ queue.length }}
-            </summary>
-            <div v-for="(item, i) in queue" :key="i" class="person-row">
-              <CoverArt
-                :src="item.hasCover ? item.cover : ''"
-                :name="item.title"
-                class="size-10"
-              /><span class="min-w-0 truncate">{{ item.title }}</span>
-            </div>
-          </details>
         </aside>
       </div>
-      <SongPicker
-        :open="picker"
-        title="Add a song"
-        @close="picker = false"
-        @choose="add"
-      />
     </template>
   </div>
 </template>
@@ -215,14 +236,13 @@ import AppIcon from '/src/components/ui/AppIcon.vue'
 import CoverArt from '/src/components/ui/CoverArt.vue'
 import Avatar from '/src/components/social/Avatar.vue'
 import Invitation from '/src/components/social/Invitation.vue'
-import SongPicker from '/src/components/social/SongPicker.vue'
+import LyricsPanel from '/src/components/player/LyricsPanel.vue'
 import { usePlayer } from '/src/model/player'
 import { social } from '/src/model/social'
 import { rooms } from '/src/model/rooms'
 const { account, friends, invitations } = social
 const { session, tracks, busy, warning } = rooms
 const player = usePlayer(),
-  picker = ref(false),
   sending = ref(false),
   filter = ref('')
 const song = computed(() =>
@@ -230,9 +250,16 @@ const song = computed(() =>
     ? tracks.value.get(session.value.track)
     : player.currentTrack.value
 )
-const queue = computed(() =>
-  (session.value?.queue || []).map((id) => tracks.value.get(id)).filter(Boolean)
-)
+const queue = computed(() => {
+  if (session.value?.host) return player.upcoming.value.map((row) => row.track)
+  const pending =
+    session.value?.pending
+      .filter((item) => !item.playNow)
+      .map((item) => item.track) || []
+  return [...(session.value?.queue || []), ...pending]
+    .map((id) => tracks.value.get(id))
+    .filter(Boolean)
+})
 const matches = computed(() =>
   friends.value.filter(
     (p) =>
@@ -251,14 +278,6 @@ async function start(p) {
     social.fail(e)
   } finally {
     sending.value = false
-  }
-}
-async function add(id) {
-  try {
-    await rooms.add(id)
-    picker.value = false
-  } catch (e) {
-    social.fail(e)
   }
 }
 onMounted(() => social.refresh())

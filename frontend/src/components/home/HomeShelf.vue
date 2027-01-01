@@ -6,6 +6,7 @@
     <div class="flex items-baseline justify-between gap-3">
       <h2 class="text-display text-lg font-semibold">{{ title }}</h2>
       <button
+        v-if="entries.length > 6"
         type="button"
         class="shrink-0 text-[13px] font-semibold text-accent hover:text-accent-hi"
         @click="expanded = true"
@@ -13,7 +14,11 @@
         {{ t('common.seeAll') }}
       </button>
     </div>
-    <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3" data-home-preview>
+    <div
+      class="grid grid-cols-2 gap-2.5"
+      :class="{ 'sm:grid-cols-3': kind !== 'recent' }"
+      data-home-preview
+    >
       <HomeShortcut
         v-for="entry in entries.slice(0, 6)"
         :key="entry.id"

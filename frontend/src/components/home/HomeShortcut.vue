@@ -2,10 +2,15 @@
   <div
     class="group relative min-w-0 overflow-hidden rounded-[12px] bg-surface-2"
   >
-    <RouterLink
-      :to="entry.route || { name: 'Home' }"
-      class="flex h-16 min-w-0 items-center gap-2.5 pr-3 transition-colors hover:bg-line-2"
-      @click="$emit('open')"
+    <component
+      :is="entry.track ? 'button' : 'RouterLink'"
+      v-bind="
+        entry.track
+          ? { type: 'button' }
+          : { to: entry.route || { name: 'Home' } }
+      "
+      class="flex h-16 w-full text-left min-w-0 items-center gap-2.5 pr-3 transition-colors hover:bg-line-2"
+      @click="entry.track ? $emit('play', entry.track) : $emit('open')"
     >
       <CoverArt
         :src="entry.cover"
@@ -35,7 +40,7 @@
         }}</span>
       </span>
       <EqBars v-if="entry.playing" :size="12" />
-    </RouterLink>
+    </component>
     <UiIconButton
       v-if="entry.playlist && entry.playlist.count"
       icon="play"

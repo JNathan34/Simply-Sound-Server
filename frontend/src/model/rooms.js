@@ -1,6 +1,11 @@
 import { computed, shallowRef, watch, ref } from 'vue'
 import API from './api'
-import { usePlayer } from './player'
+import {
+  usePlayer,
+  playRoomTrack,
+  queueRoomTrack,
+  setRoomRequest,
+} from './player'
 import { useUi } from './ui'
 import { social } from './social'
 import { normalizeTrack } from '/src/lib/library'
@@ -45,6 +50,7 @@ function loadTracks(force = false) {
 function reset() {
   version++
   clearTimeout(timer)
+  setRoomRequest(null)
   session.value = null
   warning.value = ''
   ack = 0
@@ -57,10 +63,45 @@ watch(social.account, () => {
   lastSync = 0
   busy.value = false
 })
-function queueForHost(player, track) {
-  if (!player.currentTrack.value)
-    player.setPlaylist([track], { startIndex: 0, context: null })
-  else player.enqueue([track])
+function queueForHost(player, track, playNow) {
+  if (playNow || !player.currentTrack.value) playRoomTrack(track)
+  else queueRoomTrack(track)
+}
+
+let requests = Promise.resolve()
+function requestSongs(songs, playNow) {
+  const key = version
+  const state = session.value
+  if (state.host) {
+    for (const song of songs) {
+      if (ids.value.has(song.file)) queueForHost(usePlayer(), song, playNow)
+      else useUi().toast('Choose a song from the server library.')
+    }
+    return
+  }
+  requests = requests
+    .then(async () => {
+      for (const song of songs) {
+        if (key !== version) return
+        let id = ids.value.get(song.file)
+        if (!id) {
+          await loadTracks(true)
+          if (key !== version) return
+          id = ids.value.get(song.file)
+        }
+        if (!id) {
+          useUi().toast('Choose a song from the server library.')
+          continue
+        }
+        await API.social(playNow ? 'play_now' : 'add', {
+          roomId: state.roomId,
+          track: id,
+        })
+      }
+    })
+    .catch((e) => {
+      if (key === version) social.fail(e)
+    })
 }
 function apply(state) {
   const player = usePlayer()
@@ -76,7 +117,7 @@ function apply(state) {
     for (const item of state.pending) {
       if (item.id <= ack) continue
       const track = tracks.value.get(item.track)
-      if (track) queueForHost(player, track)
+      if (track) queueForHost(player, track, item.playNow)
       else useUi().toast('A requested song is unavailable in your library.')
       ack = item.id
     }
@@ -115,6 +156,7 @@ function apply(state) {
 async function tick(key) {
   const state = session.value
   if (!state || key !== version) return
+  const lastAck = ack
   try {
     const player = usePlayer()
     if (
@@ -150,7 +192,10 @@ async function tick(key) {
     }
     warning.value = 'Reconnecting to the room…'
   } finally {
-    if (key === version) timer = setTimeout(() => tick(key), 2000)
+    // Only rush the next heartbeat when we consumed a new request. A failed
+    // acknowledgement must still use the normal reconnect delay.
+    if (key === version)
+      timer = setTimeout(() => tick(key), ack > lastAck ? 0 : 1500)
   }
 }
 async function enter(invite = null) {
@@ -162,9 +207,13 @@ async function enter(invite = null) {
     if (key !== version) return false
     const state = invite
       ? await API.social('room_join', { roomId: invite.roomId })
-      : await API.social('room_host', roomSnapshot(usePlayer(), ids.value))
+      : await API.social('room_host', {
+          ...roomSnapshot(usePlayer(), ids.value),
+          supportsPlayNow: true,
+        })
     if (key !== version) return false
     apply(state)
+    setRoomRequest(requestSongs)
     timer = setTimeout(() => tick(key), 1500)
     social.refresh()
     return true
@@ -202,15 +251,6 @@ async function invite(peer) {
   if (state.roomId === session.value?.roomId)
     session.value = { ...session.value, invited: res.invited }
 }
-async function add(id) {
-  const state = session.value
-  if (!state) return
-  const track = tracks.value.get(id)
-  if (state.host) {
-    queueForHost(usePlayer(), track)
-  } else await API.social('add', { roomId: state.roomId, track: id })
-  useUi().toast('Added to the room queue.')
-}
 export const rooms = {
   session,
   tracks,
@@ -218,7 +258,6 @@ export const rooms = {
   enter,
   leave,
   invite,
-  add,
   busy,
   warning,
   loadTracks,

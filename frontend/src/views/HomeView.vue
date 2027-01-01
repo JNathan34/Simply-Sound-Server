@@ -312,6 +312,7 @@
         kind="recent"
         :title="t('home.jumpBackIn')"
         :entries="jumpBackIn"
+        @play="playRecent"
       />
       <HomeShelf
         v-if="favoriteEntries.length"
@@ -479,7 +480,7 @@ import UiProgress from '/src/components/ui/UiProgress.vue'
 import UiSkeleton from '/src/components/ui/UiSkeleton.vue'
 import MediaTile from '/src/components/library/MediaTile.vue'
 import { useDownloadManager, useProgressTracker } from '/src/model/download'
-import { useHistory } from '/src/model/history'
+import { useHistory, jumpBackIn as recentPicks } from '/src/model/history'
 import { useLibrary } from '/src/model/library'
 import { usePlayer } from '/src/model/player'
 import { usePlaylistActions } from '/src/model/playlistActions'
@@ -487,7 +488,7 @@ import { useTrackActions } from '/src/model/trackActions'
 import { useUi } from '/src/model/ui'
 import { classifyInput } from '/src/lib/input'
 import { formatBytes } from '/src/lib/format'
-import { itemTrackCount } from '/src/lib/library'
+import { itemTrackCount, normalizeTrack } from '/src/lib/library'
 import { useI18n } from '/src/i18n'
 
 const { t } = useI18n()
@@ -611,23 +612,20 @@ const recentPlaylists = computed(() =>
 )
 
 const jumpBackIn = computed(() =>
-  history.recent.value
-    .map((entry) => {
-      if (entry.type !== 'playlist') return entry
-      const name = String(entry.route?.query?.name || entry.title || '')
-      const live = library.findPlaylist(name)
-      if (!live) return null
-      return {
-        ...entry,
-        title: live.title,
-        cover: live.cover || live.covers[0] || entry.cover || '',
-        covers: live.covers,
-        route: { name: 'Playlist', query: { name: live.name } },
-      }
-    })
-    .filter(Boolean)
-    .map((entry) => ({ ...entry, playing: isPlaying(entry) }))
+  recentPicks(history.recent.value, library, normalizeTrack).map((entry) => ({
+    ...entry,
+    playing: entry.track
+      ? player.isPlaying.value &&
+        player.currentTrack.value?.file === entry.track.file
+      : isPlaying(entry),
+  }))
 )
+
+function playRecent(track) {
+  const songs = jumpBackIn.value.map((entry) => entry.track).filter(Boolean)
+  const index = songs.findIndex((song) => song.file === track.file)
+  if (index >= 0) actions.play(songs, index)
+}
 
 function isPlaying(entry) {
   const ctx = player.context.value

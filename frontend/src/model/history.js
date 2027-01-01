@@ -1,4 +1,4 @@
-// "Jump back in": the albums, playlists and artists played recently.
+// Account history also backs Jump back in. Only library files and real playlists can be shortcuts.
 import { ref } from 'vue'
 
 const LIMIT = 12
@@ -33,7 +33,10 @@ export async function startHistory(uid, request, onError) {
     loaded = true
     // A search or play may have already happened during the initial request.
     const previous = (data.web_contexts || []).filter(
-      (e) => e.title && ['Album', 'Artist', 'Playlist'].includes(e.route?.name)
+      (e) =>
+        e.title &&
+        (['Album', 'Artist', 'Playlist'].includes(e.route?.name) ||
+          (e.type === 'song' && typeof e.file === 'string'))
     )
     recent.value = [
       ...recent.value,
@@ -58,6 +61,7 @@ function setSearches(items) {
 }
 
 function entryId(entry) {
+  if (entry.type === 'song') return 'song:' + entry.file
   return `${entry.type}:${entry.title}:${entry.subtitle || ''}`
 }
 
@@ -72,7 +76,19 @@ function remember(entry) {
   const next = [
     { ...entry, id, playedAt: Date.now() },
     ...recent.value.filter((item) => item.id !== id),
-  ].slice(0, LIMIT)
+  ]
+  // A run of songs must not push the last two playlists out of the account's 12 slots.
+  for (const type of ['song', 'playlist']) {
+    const keep = type === 'song' ? 4 : 2
+    const extras = next.filter((item) => item.type === type).slice(keep)
+    for (const item of extras) next.splice(next.indexOf(item), 1)
+  }
+  while (next.length > LIMIT) {
+    const at = next.findLastIndex(
+      (item) => !['playlist', 'song'].includes(item.type)
+    )
+    next.splice(at, 1)
+  }
   recent.value = next
   write?.('web_contexts', next)
 }
@@ -104,6 +120,46 @@ function retitlePlaylist(previous, name, displayName = name) {
   }
   recent.value = next
   write?.('web_contexts', next)
+}
+
+export function jumpBackIn(recent, library, restore) {
+  const lists = new Map(),
+    songs = new Map()
+  for (const entry of recent) {
+    if (entry.type === 'playlist' && lists.size < 2) {
+      const live = library.findPlaylist(playlistNameOf(entry) || entry.title)
+      if (!live || lists.has(live.name)) continue
+      lists.set(live.name, {
+        ...entry,
+        title: live.title,
+        cover: live.cover || live.covers?.[0] || entry.cover || '',
+        covers: live.covers,
+        route: { name: 'Playlist', query: { name: live.name } },
+      })
+    } else if (
+      entry.type === 'song' &&
+      songs.size < 4 &&
+      !songs.has(entry.file)
+    ) {
+      const track =
+        library.tracksByFile.value.get(entry.file) ||
+        (!library.tracksComplete?.value &&
+          restore?.({
+            file: entry.file,
+            title: entry.title,
+            artist: entry.subtitle,
+          }))
+      if (track)
+        songs.set(entry.file, {
+          ...entry,
+          track,
+          title: track.title,
+          subtitle: track.artist || track.album || 'Song',
+          cover: track.hasCover ? track.cover : '',
+        })
+    }
+  }
+  return [...lists.values(), ...songs.values()]
 }
 
 export function useHistory() {

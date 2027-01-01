@@ -299,7 +299,7 @@ function playList(files, { context: ctx = null, shuffled = false } = {}) {
   }
 }
 
-function insertTracks(files, position) {
+function insertTracks(files, position, shuffleAt) {
   const tracks = (files || [])
     .map(toTrack)
     .filter((track) => !libraryOnly.value || !track.stream)
@@ -324,7 +324,7 @@ function insertTracks(files, position) {
     const added = tracks.map((_, k) => position + k)
     const at =
       position === currentIndex.value + 1 ? shufflePos + 1 : shuffleOrder.length
-    shuffleOrder.splice(at, 0, ...added)
+    shuffleOrder.splice(shuffleAt ?? at, 0, ...added)
     shuffleVersion.value += 1
   }
 }
@@ -892,10 +892,68 @@ const launch = (name, fn) =>
     return delegated('launch', { name }, () => fn(...args)) || fn(...args)
   }
 const userPlayAt = launch('playAt', playAt)
-const userSetPlaylist = launch('setPlaylist', setPlaylist)
+// Only user selections go through the room. Follower sync uses resumeQueue directly.
+let roomRequest = null
+export function setRoomRequest(handler) {
+  roomRequest = handler
+}
+
+// Explicit requests stay ahead of the automatic playlist, in the order received.
+export function queueRoomTrack(track) {
+  if (!currentTrack.value) return playRoomTrack(track)
+  let ahead = 0
+  for (const row of upcoming.value) {
+    if (!row.track.roomQueued) break
+    ahead++
+  }
+  insertTracks(
+    [{ ...track, roomQueued: true }],
+    currentIndex.value + 1 + ahead,
+    shufflePos + 1 + ahead
+  )
+}
+
+export function playRoomTrack(track) {
+  if (!currentTrack.value) {
+    setPlaylist([track], { startIndex: 0, context: null })
+    return
+  }
+  if (currentTrack.value.file === track.file) {
+    seek(0)
+    play()
+    return
+  }
+  const index = currentIndex.value + 1
+  const queued = upcoming.value.find((row) => row.track.file === track.file)
+  if (queued && queued.index >= index) moveTrack(queued.index, index)
+  else insertTracks([track], index)
+  playAt(index)
+}
+
+const userSetPlaylist = launch('setPlaylist', (files, options = {}) => {
+  if (
+    roomRequest &&
+    typeof options.startIndex === 'number' &&
+    files?.[options.startIndex]
+  )
+    return roomRequest([toTrack(files[options.startIndex])], true)
+  setPlaylist(files, options)
+})
 const userResumeQueue = launch('resumeQueue', resumeQueue)
-const userPlayList = launch('playList', playList)
-const userEnqueue = launch('enqueue', enqueue)
+const userPlayList = launch('playList', (files, options) => {
+  if (roomRequest && files?.length) {
+    const index = options?.shuffled
+      ? Math.floor(Math.random() * files.length)
+      : 0
+    return roomRequest([toTrack(files[index])], true)
+  }
+  playList(files, options)
+})
+const userEnqueue = launch('enqueue', (files) => {
+  if (roomRequest && files?.length)
+    return roomRequest(files.map(toTrack), false)
+  enqueue(files)
+})
 const userPlayNext = launch('playNext', playNext)
 
 // ── Derived state ────────────────────────────────────────────────────

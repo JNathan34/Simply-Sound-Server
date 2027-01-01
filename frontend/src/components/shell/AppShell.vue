@@ -94,7 +94,7 @@ import { useSync } from '/src/model/sync'
 import { useAuth } from '/src/model/auth'
 import { useI18n } from '/src/i18n'
 import { usePlayer, restoreSession } from '/src/model/player'
-import { startHistory } from '/src/model/history'
+import { startHistory, useHistory } from '/src/model/history'
 import { usePlayerPrefs } from '/src/model/playerPrefs'
 import { useLibrary } from '/src/model/library'
 import { useDiscover } from '/src/model/discover'
@@ -128,6 +128,25 @@ watch(
   },
   { immediate: true }
 )
+const history = useHistory()
+watch([player.realTrack, player.isPlaying], ([track, playing]) => {
+  if (
+    !social.account.value ||
+    !playing ||
+    !track?.file ||
+    track.stream ||
+    track.episode ||
+    /\.m4b$/i.test(track.file)
+  )
+    return
+  if (history.recent.value[0]?.file !== track.file)
+    history.remember({
+      type: 'song',
+      file: track.file,
+      title: track.title,
+      subtitle: track.artist,
+    })
+})
 const nowPlaying = useNowPlaying()
 const shortcutsOpen = ref(false)
 const PREFETCHED_ROUTES = [

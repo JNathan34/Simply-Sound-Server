@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-const { useHistory, startHistory } = await import('../model/history')
+const { useHistory, startHistory, jumpBackIn } =
+  await import('../model/history')
 
 describe('history', () => {
   afterEach(() => {
@@ -20,6 +21,56 @@ describe('history', () => {
     resolve({ accountId: 1, web_searches: ['first account'] })
     await first
     expect(useHistory().searches.value).toEqual([])
+  })
+
+  it('keeps the last two playlists above four distinct, playable library songs after reload', async () => {
+    let items
+    await startHistory(8, async (accountId, action, value) => {
+      if (action === 'web_contexts') items = value
+      return { accountId }
+    })
+    const history = useHistory()
+    for (const title of ['Old', 'Afternoon', 'Evening']) {
+      history.remember({
+        type: 'playlist',
+        title,
+        route: { name: 'Playlist', query: { name: title } },
+      })
+    }
+    const files = new Map()
+    for (let i = 0; i < 16; i++) {
+      const file = i + '.mp3'
+      files.set(file, { file, title: 'Track ' + i, artist: 'Sample' })
+      history.remember({ type: 'song', title: 'Same title', file })
+    }
+    history.remember({
+      type: 'album',
+      title: 'Album',
+      route: { name: 'Album' },
+    })
+    await startHistory(null)
+    await startHistory(8, async (accountId) => ({
+      accountId,
+      web_contexts: items,
+    }))
+    const library = {
+      findPlaylist: (name) => ({ name, title: name }),
+      tracksByFile: { value: files },
+    }
+    const picks = jumpBackIn(history.recent.value, library)
+    expect(picks.map((p) => p.title)).toEqual([
+      'Evening',
+      'Afternoon',
+      'Track 15',
+      'Track 14',
+      'Track 13',
+      'Track 12',
+    ])
+    expect(picks[2].track).toBe(files.get('15.mp3'))
+    files.clear()
+    expect(jumpBackIn(history.recent.value, library)).toHaveLength(2)
+    await startHistory(9, async (accountId) => ({ accountId }))
+    expect(jumpBackIn(history.recent.value, library)).toEqual([])
   })
 
   it('rewrites a renamed playlist in Jump back in', async () => {

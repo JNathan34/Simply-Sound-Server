@@ -43,6 +43,7 @@ class Command(BaseModel):
     track: str = Field(default='', max_length=256)
     position: int = Field(default=0, ge=0, le=604800000)
     playing: bool = False
+    supportsPlayNow: bool = False
     queue: list[Annotated[str, Field(max_length=256)]] = Field(
         default_factory=list, max_length=12
     )
@@ -176,6 +177,7 @@ class Social:
             'room_cancel',
             'pulse',
             'add',
+            'play_now',
             'leave',
             'poll',
         }:
@@ -530,6 +532,7 @@ def room(rooms, db, uid, cmd):
             members={},
             pending=[],
             serial=0,
+            supports_play_now=cmd.supportsPlayNow,
             updated=now,
             invited={},
             roster=1,
@@ -586,10 +589,17 @@ def room(rooms, db, uid, cmd):
         state['pending'] = [
             item for item in state['pending'] if item['id'] > cmd.ack
         ]
-    elif action == 'add':
+    elif action in {'add', 'play_now'}:
+        # Older hosts treat every pending item as an append. Never silently
+        # change a play-now tap into a queue addition on those clients.
+        if action == 'play_now':
+            require(state['supports_play_now'], 409)
         require(cmd.track and len(state['pending']) < 50, 409)
         state['serial'] += 1
-        state['pending'].append(dict(id=state['serial'], track=cmd.track))
+        item = dict(id=state['serial'], track=cmd.track)
+        if action == 'play_now':
+            item['playNow'] = True
+        state['pending'].append(item)
         return {}
     else:
         require(action in {'room_join', 'poll'}, 400)

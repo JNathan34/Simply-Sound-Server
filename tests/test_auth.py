@@ -1819,7 +1819,9 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     assert alice('friends')['inbox'] == []
     bob('profile', 403, peer=a)
 
-    room = alice('room_host')
+    legacy = alice('room_host')
+    alice('play_now', 409, roomId=legacy['roomId'], track='one')
+    room = alice('room_host', supportsPlayNow=True)
     assert room['host']
     assert not room['track']
     assert 'code' not in room
@@ -1860,7 +1862,15 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     state = bob('poll', roomId=key, roster=guest['roster'])
     assert not state['members']
     assert state['track'] == 'one'
+    bob('play_now', roomId=key, track='two')
+    bob('add', roomId=key, track='three')
+    requests = alice('pulse', roomId=key, track='one', ack=1)['pending']
+    assert requests == [dict(id=2, track='two', playNow=True), dict(id=3, track='three')]
+    assert bob('poll', roomId=key, ack=3)['pending'] == requests
+    assert not alice('pulse', roomId=key, track='two', queue=['three'], ack=3)['pending']
+    assert bob('poll', roomId=key)['queue'] == ['three']
     bob('leave', roomId=key)
+    bob('play_now', 403, roomId=key, track='two')
     bob('room_join', 403, roomId=key)
     alice('room_invite', roomId=key, peer=b)
     bob('remove', peer=a)
