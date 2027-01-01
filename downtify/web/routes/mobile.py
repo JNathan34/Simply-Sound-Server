@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import mimetypes
+import secrets
 import time
 from pathlib import Path
 from typing import Any, Optional
@@ -42,6 +43,11 @@ from downtify.playlists.manual import (
     edit_manual_playlist,
     reorder_manual_playlist,
 )
+from downtify.playlists.mosaic import (
+    MAX_PLAYLIST_COVER_BYTES,
+    normalize_uploaded_cover,
+)
+from downtify.playlists.shares import share_key
 from downtify.services import access, library_events, ownership
 from downtify.services import activity as activity_service
 from downtify.services import likes as like_service
@@ -191,6 +197,8 @@ async def playlists(request: Request) -> list[dict[str, Any]]:
 
     await asyncio.to_thread(_refresh)
     found = await asyncio.to_thread(access.playlists_for_request, request)
+    shares = app_state.state.playlist_shares
+    versions = await asyncio.to_thread(shares.art.versions) if shares else {}
     paths = [f for p in found for f in p['files']]
     visible = set(
         await asyncio.to_thread(
@@ -206,6 +214,8 @@ async def playlists(request: Request) -> list[dict[str, Any]]:
             'manual': bool(p.get('manual')),
             'count': sum(f in visible for f in p['files']),
             'cover': p['cover'],
+            'custom_cover': versions.get(share_key(p['name']), ''),
+            'explicit_cover': bool(p.get('explicit_cover')),
             'track_ids': [
                 ids[f] for f in p['files'] if f in visible and f in ids
             ],
@@ -296,6 +306,65 @@ async def delete_mobile_playlist(request: Request) -> dict[str, Any]:
         )
     await playlists_routes.delete_playlist_by_name(request, entry['name'])
     return {'name': entry['name'], 'deleted': True}
+
+
+@router.post('/playlists/title')
+async def playlist_title(request: Request) -> dict[str, str]:
+    """Set a display title without changing source files or offline queue IDs."""
+    _require_playlist_writer(request)
+    result = await playlists_routes.rename_playlist(request, display_only=True)
+    return {'name': result['name'], 'display_name': result['display_name']}
+
+
+@router.put('/playlists/visibility')
+async def playlist_visibility(request: Request) -> dict[str, Any]:
+    _require_playlist_writer(request)
+    return await playlists_routes.set_playlist_visibility_endpoint(request)
+
+
+@router.get('/playlists/cover')
+def playlist_photo(request: Request, name: str, v: str) -> Response:
+    entry = access.require_playlist_visible(name, request)
+    image = _shares().art.photo(entry['name'], v)
+    if not image:
+        raise HTTPException(404, 'Cover not found')
+    return Response(
+        image,
+        media_type='image/jpeg',
+        headers={'Cache-Control': 'private, no-cache'},
+    )
+
+
+@router.api_route('/playlists/cover', methods=['PUT', 'DELETE'])
+async def set_playlist_photo(request: Request, name: str) -> dict[str, str]:
+    """Uploaded images stay separate from the source and generated mosaics."""
+    _require_playlist_writer(request)
+    entry = access.require_playlist_visible(name, request, manage=True)
+    if entry.get('liked'):
+        raise HTTPException(403, 'Cannot edit Liked songs')
+    image = None
+    version = ''
+    if request.method == 'PUT':
+        data = bytearray()
+        async for chunk in request.stream():
+            data.extend(chunk)
+            if len(data) > MAX_PLAYLIST_COVER_BYTES:
+                raise HTTPException(413, 'Cover image is too large')
+        mime = request.headers.get('content-type', '').split(';')[0].lower()
+        try:
+            image = await asyncio.to_thread(
+                normalize_uploaded_cover, bytes(data), mime
+            )
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(503, str(exc)) from exc
+        version = secrets.token_hex(12)
+    await asyncio.to_thread(
+        _shares().art.set_photo, entry['name'], version, image
+    )
+    await playlists_routes.announce_playlists_changed()
+    return {'custom_cover': version}
 
 
 @router.post('/playlists/rename')

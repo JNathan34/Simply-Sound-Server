@@ -35,6 +35,7 @@ _TABLES = (
     'playlist_follows',
     'playlist_editors',
     'playlist_favorites',
+    'sound_playlist_art',
 )
 
 #: Primary key of each table in ``_TABLES`` (used by ``restore``).
@@ -43,6 +44,7 @@ _PRIMARY_KEYS = {
     'playlist_share_users': ('name_key', 'user_id'),
     'playlist_follows': ('user_id', 'name_key'),
     'playlist_editors': ('name_key', 'user_id'),
+    'sound_playlist_art': ('name_key',),
     'playlist_favorites': ('user_id', 'name_key'),
 }
 
@@ -52,6 +54,7 @@ _OTHER_KEY = {
     'playlist_share_users': 'user_id',
     'playlist_follows': 'user_id',
     'playlist_editors': 'user_id',
+    'sound_playlist_art': None,
     'playlist_favorites': 'user_id',
 }
 
@@ -72,6 +75,44 @@ class ShareView:
     followed: frozenset[str] = frozenset()
 
 
+@dataclass
+class PlaylistArt:
+    db: Database
+
+    def versions(self) -> dict[str, str]:
+        with self.db.connect() as conn:
+            return {
+                row['name_key']: row['version']
+                for row in conn.execute(
+                    'SELECT name_key, version FROM sound_playlist_art'
+                )
+            }
+
+    def photo(self, name: str, version: str) -> Optional[bytes]:
+        with self.db.connect() as conn:
+            row = conn.execute(
+                'SELECT image FROM sound_playlist_art WHERE name_key=? AND version=?',
+                (share_key(name), version),
+            ).fetchone()
+            return bytes(row['image']) if row else None
+
+    def set_photo(
+        self, name: str, version: str, data: Optional[bytes]
+    ) -> None:
+        with self.db.connect() as conn:
+            if data is None:
+                conn.execute(
+                    'DELETE FROM sound_playlist_art WHERE name_key=?',
+                    (share_key(name),),
+                )
+            else:
+                conn.execute(
+                    'INSERT INTO sound_playlist_art (name_key,version,image) VALUES (?,?,?) '
+                    'ON CONFLICT(name_key) DO UPDATE SET version=excluded.version,image=excluded.image',
+                    (share_key(name), version, data),
+                )
+
+
 class PlaylistShares:
     """Visibility, the share list, editors and follows, in the library
     database."""
@@ -82,6 +123,7 @@ class PlaylistShares:
             self._path = str(self.db.path) if self.db.path else None
         else:
             self._path = str(path_or_db)
+        self.art = PlaylistArt(self.db)
         self._init_db()
 
     def _connect(self) -> AbstractContextManager[Connection]:
@@ -131,6 +173,14 @@ class PlaylistShares:
                     user_id INTEGER NOT NULL,
                     name_key TEXT NOT NULL,
                     PRIMARY KEY (user_id, name_key)
+                )
+            """)
+
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS sound_playlist_art (
+                    name_key TEXT PRIMARY KEY,
+                    version TEXT NOT NULL,
+                    image BLOB NOT NULL
                 )
             """)
 
@@ -389,6 +439,11 @@ class PlaylistShares:
         if not old or not new or old == new:
             return
         with self._connect() as conn:
+            # A file rename from the web client supersedes a mobile display title.
+            conn.execute(
+                'DELETE FROM playlist_display_names WHERE identity IN (?, ?)',
+                ('name:' + old, 'name:' + new),
+            )
             for table in _TABLES:
                 # Same effect as ``UPDATE OR REPLACE``: rows already under
                 # the new name that would collide with a moved row go.
@@ -415,6 +470,10 @@ class PlaylistShares:
 
         key = share_key(name)
         with self._connect() as conn:
+            conn.execute(
+                'DELETE FROM playlist_display_names WHERE identity=?',
+                ('name:' + key,),
+            )
             for table in _TABLES:
                 conn.execute(f'DELETE FROM {table} WHERE name_key = ?', (key,))
 

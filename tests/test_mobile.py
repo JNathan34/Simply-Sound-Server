@@ -1285,3 +1285,101 @@ def test_edit_metadata_by_device_and_batch_results(client, app_dirs):
     assert result.json()['results'][0]['ok'] is True
     assert result.json()['results'][1]['status'] == 404
     assert read_audio_metadata(path)['album'] == 'Edited album'
+
+
+def _upload_phone_cover(client, photo, params, owner, track_id):
+    image = client.get('/api/v1/tracks/' + track_id + '/cover', headers=owner)
+    assert image.status_code == 200
+    request_headers = {**owner, 'content-type': image.headers['content-type']}
+    assert (
+        client.put(
+            photo, params=params, content=b'bad', headers=request_headers
+        ).status_code
+        == 400
+    )
+    result = client.put(
+        photo, params=params, content=image.content, headers=request_headers
+    )
+    assert result.status_code == 200, result.text
+    return result.json()['custom_cover']
+
+
+@_needs_ffmpeg
+def test_phone_playlist_title_photo_sharing_and_reset(client, app_dirs):
+    setup = _paired_playlist_setup(client, app_dirs)
+    people = setup['headers']
+    owner = people['playlist-owner']
+    viewer = people['playlist-viewer']
+    stranger = people['playlist-stranger']
+    name = 'Paired Mix'
+    base = '/api/v1/playlists'
+    title = {'name': name, 'new_name': 'Summer drive'}
+    photo = base + '/cover'
+    params = {'name': name}
+    for user, status in [(viewer, 403), (stranger, 404)]:
+        assert (
+            client.post(base + '/title', json=title, headers=user).status_code
+            == status
+        )
+        assert (
+            client.delete(photo, params=params, headers=user).status_code
+            == status
+        )
+    assert client.post(base + '/title', json=title, headers=owner).json() == {
+        'name': name,
+        'display_name': 'Summer drive',
+    }
+    version = _upload_phone_cover(
+        client, photo, params, owner, setup['track_id']
+    )
+    row = next(
+        r for r in client.get(base, headers=viewer).json() if r['name'] == name
+    )
+    assert row['custom_cover'] == version
+    assert row['display_name'] == 'Summer drive'
+    query = dict(params, v=version)
+    assert (
+        client.get(photo, params=query, headers=viewer).headers['content-type']
+        == 'image/jpeg'
+    )
+    assert client.get(photo, params=query, headers=stranger).status_code == 404
+    change = dict(
+        params, visibility='shared', shared_with=['playlist-stranger']
+    )
+    assert (
+        client.put(
+            base + '/visibility', json=change, headers=viewer
+        ).status_code
+        == 403
+    )
+    resp = client.put(base + '/visibility', json=change, headers=owner)
+    assert resp.status_code == 200, resp.text
+    assert client.get(photo, params=query, headers=stranger).status_code == 200
+    assert client.get(photo, params=query, headers=viewer).status_code == 404
+    assert (
+        client.delete(photo, params=params, headers=owner).status_code == 200
+    )
+    assert client.get(photo, params=query, headers=owner).status_code == 404
+
+
+@_needs_ffmpeg
+def test_phone_imported_playlist_title_preserves_source(client, app_dirs):
+    downloads, _data = app_dirs
+    _make_mp3(downloads / 'Roads.mp3')
+    source = downloads / 'Imported.m3u'
+    source.write_text('#EXTM3U\nRoads.mp3\n')
+    original = source.read_bytes()
+    _library(client)
+    response = client.post(
+        '/api/v1/playlists/title',
+        json={'name': 'Imported', 'new_name': 'My mix'},
+    )
+    assert response.status_code == 200
+    assert response.json() == {'name': 'Imported', 'display_name': 'My mix'}
+    assert source.read_bytes() == original
+    row = next(
+        p
+        for p in client.get('/api/v1/playlists').json()
+        if p['name'] == 'Imported'
+    )
+    assert row['display_name'] == 'My mix'

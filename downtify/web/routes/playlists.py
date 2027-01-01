@@ -472,12 +472,18 @@ async def reorder_library_playlist_endpoint(
 @router.post('/api/library/playlists/rename')
 async def rename_library_playlist_endpoint(request: Request) -> dict[str, Any]:
     """Rename a playlist the user created in the Library."""
+    return await rename_playlist(request, display_only=False)
+
+
+async def rename_playlist(
+    request: Request, *, display_only: bool
+) -> dict[str, Any]:
 
     payload = await deps.json_object(request)
     name = str(payload.get('name') or '').strip()
     new_name = str(payload.get('new_name') or '').strip()
     entry = access.require_playlist_visible(name, request, manage=True)
-    if not entry.get('manual'):
+    if not entry.get('manual') or display_only:
         if entry.get('liked'):
             raise HTTPException(
                 status_code=403, detail='Liked songs cannot be renamed'
