@@ -34,9 +34,9 @@ API.onUnauthorized(() => {
 })
 
 /** Sign in; resolves `true`, or the error's message. */
-async function signIn(username, password, linkEmail) {
+async function signIn(username, password) {
   try {
-    await API.login(username, password, linkEmail)
+    await API.login(username, password)
   } catch (err) {
     if (err?.response?.status === 429) return 'tooMany'
     return err?.response?.data?.detail || err?.message || 'failed'

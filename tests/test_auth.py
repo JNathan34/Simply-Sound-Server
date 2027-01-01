@@ -1232,6 +1232,39 @@ def test_rejected_admin_email_does_not_create_user(client, monkeypatch):
     assert _sign_in_app(client, 'retry').status_code == 200
 
 
+def test_signup_name_check_respects_accounts_requests_and_expiry(client, monkeypatch):
+    monkeypatch.setattr(auth_routes, '_username_limit', RateLimiter())
+    monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter(limit=1))
+    url = '/api/auth/signup/username'
+
+    def check(name):
+        return client.post(url, json={'username': name})
+
+    assert check('AdMiN').json() == {'available': False}
+    assert check('a').status_code == 422
+    assert check('someone@example.com').status_code == 422
+    assert check('My.Name-34').json() == {'available': True}
+    payload = dict(username='my.name-34', email='radio@example.com', password=PASSWORD)
+    assert client.post('/api/auth/signup', json=payload).status_code == 202
+    assert check(' MY.name-34 ').json() == {'available': False}
+    with app_state.state.auth.users.db.connect() as conn:
+        conn.execute('UPDATE sound_requests SET requested=0')
+    assert check('my.name-34').json() == {'available': True}
+    monkeypatch.setenv('SIMPLY_ACCOUNT_REQUESTS', 'false')
+    assert check('admin').status_code == 403
+
+
+def test_username_checks_are_limited_separately(client, monkeypatch):
+    monkeypatch.setattr(auth_routes, '_username_limit', RateLimiter(limit=1))
+    monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter(limit=1))
+    url = '/api/auth/signup/username'
+    payload = {'username': 'available'}
+    assert client.post(url, json=payload).json() == {'available': True}
+    assert client.post(url, json=payload).status_code == 429
+    payload.update(email='available@example.com', password=PASSWORD)
+    assert client.post('/api/auth/signup', json=payload).status_code == 202
+
+
 def test_sound_signup_requires_approval(client, monkeypatch):
     monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter())
     assert client.get('/api/server/info').json()['capabilities'][

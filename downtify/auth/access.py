@@ -62,6 +62,18 @@ def link_email(users, user_id, value):
         raise UserError(unavailable) from exc
 
 
+def username_available(users, value):
+    """A hint only. Registration still checks and reserves the name."""
+    name = clean_username(value).lower()
+    with users.db.connect() as conn:
+        return conn.execute(
+            'SELECT 1 FROM users WHERE lower(username)=? '
+            'UNION ALL SELECT 1 FROM sound_requests '
+            'WHERE name_key=? AND requested>=? LIMIT 1',
+            (name, name, int(time.time()) - 30 * 86400),
+        ).fetchone() is None
+
+
 def request_access(users, payload):
     name = clean_username(payload.get('username'))
     email = clean_email(payload.get('email'))

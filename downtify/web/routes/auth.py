@@ -745,6 +745,7 @@ def retired_pairing():
 
 
 _signup_limit = RateLimiter(limit=5, window=900)
+_username_limit = RateLimiter(limit=30, window=60)
 
 
 def requests_enabled():
@@ -868,11 +869,29 @@ async def confirm_reset(request: Request, tasks: BackgroundTasks):
     return {'reset': True}
 
 
-@router.post('/api/auth/signup', status_code=202)
-async def request_account(request: Request):
+def _require_signup():
     _require_accounts()
     if not requests_enabled():
         raise HTTPException(403, 'Requests are closed')
+
+
+@router.post('/api/auth/signup/username')
+async def check_username(request: Request):
+    _require_signup()
+    _limit(request, _username_limit)
+    payload = await _json(request)
+    try:
+        available = await asyncio.to_thread(
+            access.username_available, _store().users, payload.get('username')
+        )
+    except UserError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {'available': available}
+
+
+@router.post('/api/auth/signup', status_code=202)
+async def request_account(request: Request):
+    _require_signup()
     _limit(request, _signup_limit)
     payload = await _json(request)
     try:

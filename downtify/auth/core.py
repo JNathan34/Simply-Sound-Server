@@ -1034,6 +1034,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_m('POST'), r'^/api/auth/pair$', PUBLIC),
         (_m('POST'), r'^/api/auth/token$', PUBLIC),
         (_m('POST'), r'^/api/auth/signup$', PUBLIC),
+        (_m('POST'), r'^/api/auth/signup/username$', PUBLIC),
         (_m('POST'), r'^/api/auth/browser/(start|poll)$', PUBLIC),
         (_m('POST'), r'^/api/auth/browser/phone$', CLIENT),
         (_m('POST'), r'^/api/auth/password-reset/(request|confirm)$', PUBLIC),

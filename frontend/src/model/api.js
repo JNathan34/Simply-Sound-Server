@@ -803,8 +803,8 @@ function getAuthStatus() {
   return API.get('/api/auth/status')
 }
 
-function login(username, password, linkEmail) {
-  return API.post('/api/auth/login', { username, password, link_email: linkEmail })
+function login(username, password) {
+  return API.post('/api/auth/login', { username, password })
 }
 
 function logout() {
@@ -838,6 +838,10 @@ function signOutEverywhere() {
 // ── Users and activity (admins) ───────────────────────────────────────
 function requestAccount(body) {
   return API.post('/api/auth/signup', body)
+}
+
+function checkUsername(username, signal) {
+  return API.post('/api/auth/signup/username', { username }, { signal, timeout: 5000 })
 }
 
 function listRequests() {
@@ -1884,6 +1888,7 @@ export default {
   signOutEverywhere,
   listUsers,
   requestAccount,
+  checkUsername,
   startBrowserLogin: (zone) => API.post('/api/auth/browser/start', { zone }, { timeout: 10000 }),
   pollBrowserLogin: (proof) => API.post('/api/auth/browser/poll', proof, { timeout: 10000 }),
   requestPasswordReset: (email) => API.post('/api/auth/password-reset/request', { email }),
