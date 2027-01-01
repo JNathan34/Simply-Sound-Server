@@ -3390,13 +3390,13 @@ export default {
     serverId: 'Server ID {id}',
     save: 'Save',
     saved: 'Saved',
-    devicesGroup: 'Paired apps',
+    devicesGroup: 'Connected devices',
     devicesGroupHint: 'Phones and other devices that can play your library.',
     deviceCount: { one: '{count} app paired', other: '{count} apps paired' },
     pair: 'Pair a phone',
-    revoke: 'Unpair',
-    revokeTitle: 'Unpair {name}?',
-    revokeBody: 'It stops working right away, until it’s paired again.',
+    revoke: 'Revoke access',
+    revokeTitle: 'Revoke access for {name}?',
+    revokeBody: 'This device will need to sign in again.',
     lastSeen: 'seen {when}',
     signOutEverywhere: 'Sign out everywhere',
     signOutEverywhereButton: 'Sign out everywhere',
@@ -3411,13 +3411,13 @@ export default {
     pairExpired: 'This code expired.',
     newCode: 'New code',
     devicesGroupAdminHint:
-      'Phones and other devices that can play the library - everyone’s. Apps you pair belong to your account.',
+      'Review devices across accounts and revoke access when needed.',
     ownedBy: '{name}’s',
     signOutGroup: 'Signing out',
     signOutEverywhereHint:
       'Unpairs every app of yours and signs out every browser you’re signed in to, this one too.',
     signOutEverywhereBody:
-      'Your paired apps have to be paired again, and you’ll have to sign in again in every browser.',
+      'You will need to sign in again on all devices and browsers.',
     androidGroup: 'Downtify for Android',
     androidHint:
       'An app that browses and plays your library straight from this server.',

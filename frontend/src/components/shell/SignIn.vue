@@ -1,86 +1,39 @@
 <template>
-  <main class="flex min-h-dvh items-center justify-center bg-bg px-4 text-fg">
-    <section
-      class="flex w-full max-w-sm flex-col gap-6 rounded-panel border border-line-2 bg-surface p-6 sm:p-8"
-    >
-      <div class="flex flex-col items-center gap-3 text-center">
-        <AppLogo :size="64" />
-        <h1 class="text-display text-2xl font-semibold">
-          {{ signup ? 'Sign up' : 'Simply Sound' }}
-        </h1>
-        <p class="text-sm text-muted">{{ signup ? 'The server owner will review your request before you can log in.' : sent ? 'Request sent. Log in once the server owner approves your account.' : signInBody }}</p>
-      </div>
-      <form
-        v-if="localLoginEnabled"
-        class="flex flex-col gap-4"
-        @submit.prevent="submit"
-      >
-        <UiInput
-          v-if="signup"
-          v-model="email"
-          label="Email address"
-          type="email"
-          autocomplete="email"
-        />
-        <UiInput
-          v-model="username"
-          :label="signup ? t('auth.username') : 'Email or username'"
-          icon="user"
-          autocomplete="username"
-        />
-        <UiInput
-          v-model="password"
-          type="password"
-          :label="t('auth.password')"
-          icon="lock"
-          :autocomplete="signup ? 'new-password' : 'current-password'"
-          :error="error"
-        />
-        <UiButton
-          type="submit"
-          variant="primary"
-          size="lg"
-          :loading="busy"
-          :disabled="!username.trim() || !password || (signup && !email.trim())"
-        >
-          {{ signup ? 'Request approval' : t('auth.signIn') }}
+  <main class="sound-entry flex min-h-dvh items-center justify-center px-6 py-10 text-fg">
+    <section class="flex w-full max-w-[360px] flex-col gap-6">
+      <header class="flex flex-col items-center text-center">
+        <AppLogo :size="120" class="entry-mark" />
+        <h1 class="text-display mt-5 text-3xl font-bold tracking-tight">Simply Sound</h1>
+        <p v-if="signup || linking || sent" class="mt-2 text-sm text-muted" aria-live="polite">
+          {{ signup ? 'Choose a username and request access from the server owner.'
+            : linking ? 'Already have a username? Enter your current password and the email you want to use for future logins.'
+            : 'Request sent. Log in once the server owner approves your account.' }}
+        </p>
+      </header>
+      <form v-if="localLoginEnabled" class="flex flex-col gap-4" @submit.prevent="submit">
+        <UiInput v-if="signup || linking" v-model="username" :label="t('auth.username')"
+          icon="user" :autocomplete="signup ? 'off' : 'username'" />
+        <UiInput v-model="email" label="Email address" type="email" :autocomplete="linking || signup ? 'email' : 'username'" />
+        <UiInput v-model="password" type="password" :label="t('auth.password')" icon="lock"
+          :autocomplete="signup ? 'new-password' : 'current-password'" :error="error" />
+        <UiButton type="submit" variant="primary" size="lg" class="entry-action"
+          :loading="busy" :disabled="!ready">
+          {{ signup ? 'Request approval' : linking ? 'Link email and log in' : 'Log in' }}
         </UiButton>
-        <button
-          v-if="auth.status.value?.account_requests"
-          type="button"
-          class="cursor-pointer py-2 text-sm font-semibold text-accent"
-          :disabled="busy"
-          @click="toggleSignup"
-        >
-          {{ signup ? 'Back to login' : 'Sign up' }}
-        </button>
+        <button v-if="signup || linking" type="button" class="cursor-pointer py-2 text-sm font-semibold" :disabled="busy" @click="show('login')">Back to login</button>
+        <template v-else>
+          <button v-if="auth.status.value?.account_requests" type="button"
+            class="cursor-pointer rounded-full border border-line-3 py-3 text-sm font-semibold hover:bg-surface"
+            :disabled="busy" @click="show('signup')">Sign up</button>
+          <button type="button" class="cursor-pointer self-center py-2 text-sm font-medium text-muted hover:text-fg"
+            :disabled="busy" @click="show('link')">Link an existing account</button>
+        </template>
       </form>
-      <div
-        v-if="localLoginEnabled && oidcEnabled"
-        class="flex items-center gap-3 text-xs text-faint"
-        aria-hidden="true"
-      >
-        <span class="h-px flex-1 bg-line-2" />
-        <span>{{ t('auth.or') }}</span>
-        <span class="h-px flex-1 bg-line-2" />
-      </div>
-      <UiButton
-        v-if="oidcEnabled"
-        type="button"
-        variant="secondary"
-        size="lg"
-        icon="log-in"
-        :loading="oidcBusy"
-        @click="startOidc"
-      >
+      <p v-else-if="!oidcEnabled" class="text-center text-sm text-muted">Password login is disabled. Contact the server owner.</p>
+      <UiButton v-if="oidcEnabled && !localLoginEnabled" variant="secondary" :loading="oidcBusy" @click="startOidc">
         {{ t('auth.oidcSignIn') }}
       </UiButton>
-      <p v-if="oidcError" class="text-center text-sm text-danger">
-        {{ t('auth.oidcFailed') }}
-      </p>
-      <p v-if="localLoginEnabled" class="text-center text-[12px] text-faint">
-        {{ t('auth.forgotHint') }}
-      </p>
+      <p v-if="oidcError" class="text-center text-sm text-danger">{{ t('auth.oidcFailed') }}</p>
     </section>
 
     <!-- A server upgraded from a version without accounts says so once. -->
@@ -132,7 +85,9 @@ import { useI18n } from '/src/i18n'
 
 const { t } = useI18n()
 const auth = useAuth()
-const signup = ref(false)
+const page = ref('login')
+const signup = computed(() => page.value === 'signup')
+const linking = computed(() => page.value === 'link')
 const email = ref('')
 const sent = ref(false)
 const username = ref('')
@@ -146,11 +101,7 @@ const localLoginEnabled = computed(
   () => auth.status.value?.local_login_enabled !== false
 )
 const oidcEnabled = computed(() => auth.status.value?.oidc_enabled === true)
-const signInBody = computed(() =>
-  oidcEnabled.value && !localLoginEnabled.value
-    ? t('auth.signInBodyOidcOnly')
-    : t('auth.signInBody')
-)
+const ready = computed(() => email.value.trim() && password.value && (page.value === 'login' || username.value.trim()))
 const oidcError = computed(
   () => new URLSearchParams(window.location.search).get('auth_error') === 'oidc'
 )
@@ -164,20 +115,21 @@ watch(
 )
 
 function useNotice() {
+  show('link')
   username.value = notice.value?.username || username.value
   if (notice.value?.password) password.value = notice.value.password
   noticeOpen.value = false
 }
 
-function toggleSignup() {
-  signup.value = !signup.value
+function show(next) {
+  page.value = next
   error.value = ''
   sent.value = false
   password.value = ''
 }
 
 async function submit() {
-  if (!username.value.trim() || !password.value || busy.value) return
+  if (!ready.value || busy.value) return
   busy.value = true
   error.value = ''
   if (signup.value) {
@@ -187,7 +139,7 @@ async function submit() {
         email: email.value.trim(),
         password: password.value,
       })
-      toggleSignup()
+      show('login')
       sent.value = true
     } catch (err) {
       error.value = err?.response?.data?.detail || 'Could not send your request.'
@@ -196,10 +148,12 @@ async function submit() {
     }
     return
   }
-  const result = await auth.signIn(username.value.trim(), password.value)
+  const result = linking.value
+    ? await auth.signIn(username.value.trim(), password.value, email.value.trim())
+    : await auth.signIn(email.value.trim(), password.value)
   if (result !== true) {
     if (result === 'Wrong username or password')
-      error.value = t('auth.wrongPassword')
+      error.value = linking.value ? 'Check your username and current password.' : 'Check your email address and password.'
     else if (result === 'tooMany') error.value = t('auth.tooMany')
     else error.value = String(result)
     busy.value = false
@@ -211,3 +165,29 @@ function startOidc() {
   window.location.assign('/api/auth/oidc')
 }
 </script>
+
+<style scoped>
+.sound-entry {
+  background: linear-gradient(180deg, color-mix(in srgb, #1ed760 9%, var(--color-bg)), var(--color-bg) 52%);
+}
+.entry-mark {
+  width: clamp(86px, 15vh, 132px);
+  height: auto;
+}
+.sound-entry :deep(label + span) {
+  min-height: 50px;
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+.sound-entry .entry-action {
+  min-height: 50px;
+  border-radius: 999px;
+  color: #07160d;
+  background: #1ed760;
+}
+.sound-entry .entry-action:hover { background: #30e971; }
+@media (max-height: 690px) {
+  .sound-entry { padding-block: 20px; }
+  .entry-mark { width: 80px; }
+}
+</style>

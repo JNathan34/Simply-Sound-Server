@@ -29,13 +29,37 @@ def init_accounts(users):
             )""")
 
 
-def request_access(users, payload):
-    name = clean_username(payload.get('username'))
-    email = str(payload.get('email') or '').strip().lower()
+def clean_email(value):
+    email = str(value or '').strip().lower()
     if len(email) > 254 or not re.fullmatch(
         r'[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+', email
     ):
         raise UserError('Enter a valid email address')
+    return email
+
+
+def link_email(users, user_id, value):
+    """Attach an address once, only after verifying an existing password."""
+    email = clean_email(value)
+    unavailable = 'Account already linked or email unavailable.'
+    try:
+        with users.db.transaction(lock=True) as conn:
+            if conn.execute(
+                'SELECT 1 FROM sound_requests WHERE email=? AND requested >= ?',
+                (email, int(time.time()) - 30 * 86400),
+            ).fetchone():
+                raise UserError(unavailable)
+            conn.execute(
+                'INSERT INTO sound_profiles (user_id,email) VALUES (?,?)',
+                (user_id, email),
+            )
+    except IntegrityError as exc:
+        raise UserError(unavailable) from exc
+
+
+def request_access(users, payload):
+    name = clean_username(payload.get('username'))
+    email = clean_email(payload.get('email'))
     password = payload.get('password')
     if not isinstance(password, str):
         raise UserError('Enter a password')

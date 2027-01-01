@@ -395,7 +395,7 @@ describe('the Doctor on the Maintenance page', () => {
     expect(findAll(root, (n) => n.tag === 'h3')).toEqual([])
     expect(textOf(root)).not.toMatch(/^Doctor/)
     // The intro stays, as a plain line.
-    expect(textOf(root)).toContain('Newer versions of Downtify')
+    expect(textOf(root)).toContain('Newer versions of Simply Sound')
     vi.doMock('/src/components/settings/SettingGroup.vue', () =>
       stubs.element('setting-group')
     )

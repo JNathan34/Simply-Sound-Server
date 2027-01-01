@@ -130,7 +130,8 @@ export function t(key, params) {
     const count = Number(params?.count ?? 0)
     msg = msg[rules.select(count)] ?? msg.other
   }
-  return format(msg, params, code)
+  // Only brand our templates. Never rewrite server names, user text or song titles.
+  return format(msg.replace(/\bDowntify\b/g, 'Simply Sound'), params, code)
 }
 
 /**

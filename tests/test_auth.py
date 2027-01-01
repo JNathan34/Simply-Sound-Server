@@ -904,7 +904,7 @@ def test_disabling_local_login_keeps_pairing_available(client, monkeypatch):
     assert _sign_in_app(client).status_code == 409
     assert (
         client.post('/api/auth/pair', json={'code': 'invalid'}).status_code
-        == 401
+        == 410
     )
     status = client.get('/api/auth/status').json()
     assert status['local_login_enabled'] is False
@@ -970,109 +970,35 @@ def test_login_is_rate_limited(client, monkeypatch):
     assert int(blocked.headers['retry-after']) > 0
 
 
-def test_pairing_end_to_end(client, monkeypatch):
-    monkeypatch.setattr(app_state.state, 'pairing', PairingStore())
-    app_state.state.auth.users.create('maria', PASSWORD)
-    _sign_in(client, 'maria', PASSWORD)
-    started = client.post('/api/auth/pairing').json()
-
-    paired = client.post(
-        '/api/auth/pair',
-        json={
-            'code': started['code'],
-            'device_name': 'Pixel 8',
-            'platform': 'android',
-        },
-    )
-    assert paired.status_code == 200
-    body = paired.json()
-    assert body['token'].startswith('dtfy_')
-    assert body['device']['name'] == 'Pixel 8'
-    assert body['server']['server_id'] == app_state.state.identity.server_id
-    assert body['user'] == {'username': 'maria', 'role': 'user'}
-    assert (
-        client.get(f'/api/auth/pairing/{started["pairing_id"]}').json()[
-            'status'
-        ]
-        == 'paired'
-    )
-    again = client.post('/api/auth/pair', json={'code': started['code']})
-    assert again.status_code == 401
-    status = client.get(
-        '/api/auth/status',
-        headers={'Authorization': f'Bearer {body["token"]}'},
-    ).json()
-    assert status['via'] == 'device'
-    assert status['device']['name'] == 'Pixel 8'
-    assert status['user']['username'] == 'maria'
-    # The device is Maria's: hers to see, and the admin sees it too.
-    assert [d['name'] for d in client.get('/api/auth/devices').json()] == [
-        'Pixel 8'
-    ]
-
-
-def test_expired_pairing_is_rejected_without_creating_a_device(
-    client: TestClient,
-    monkeypatch: pytest.MonkeyPatch,
-    auth_clock: list[float],
-) -> None:
-    monkeypatch.setattr(app_state.state, 'pairing', PairingStore())
-    monkeypatch.setattr(app_state.state, 'pair_limiter', RateLimiter())
+def test_retired_pairing_cannot_create_devices(client):
+    assert client.get('/api/server/info').json()['capabilities']['pairing'] is False
+    assert client.post('/api/auth/pair', json={'code': '0000-0000'}).status_code == 410
     assert _sign_in(client).status_code == 200
-    started = client.post('/api/auth/pairing').json()
-    assert started['expires_in'] == 300
-    auth_clock[0] += 300
-
-    paired = client.post(
-        '/api/auth/pair',
-        json={'code': started['code'], 'device_name': 'Phone'},
-    )
-
-    assert paired.status_code == 401
-    assert paired.json()['detail'] == 'Wrong or expired pairing code'
+    assert client.post('/api/auth/pairing').status_code == 410
+    assert client.get('/api/auth/pairing/old').status_code == 410
+    assert client.delete('/api/auth/pairing/old').status_code == 410
     assert app_state.state.auth.list_devices() == []
-    assert client.get(f'/api/auth/pairing/{started["pairing_id"]}').json() == {
-        'status': 'expired'
-    }
-    fresh = client.post('/api/auth/pairing').json()
-    assert fresh['expires_in'] == 300
-    assert (
-        client.post('/api/auth/pair', json={'code': fresh['code']}).status_code
-        == 200
-    )
 
 
-def test_expired_pairing_status_does_not_unpair_the_device(
-    client: TestClient,
-    monkeypatch: pytest.MonkeyPatch,
-    auth_clock: list[float],
-) -> None:
-    monkeypatch.setattr(app_state.state, 'pairing', PairingStore())
-    monkeypatch.setattr(app_state.state, 'pair_limiter', RateLimiter())
-    assert _sign_in(client).status_code == 200
-    started = client.post('/api/auth/pairing').json()
-    paired = client.post(
-        '/api/auth/pair',
-        json={'code': started['code'], 'device_name': 'Phone'},
-    ).json()
-    auth_clock[0] += 300
-    assert (
-        client.get(f'/api/auth/pairing/{started["pairing_id"]}').json()[
-            'status'
-        ]
-        == 'paired'
-    )
-    auth_clock[0] += 60
-
-    assert client.get(f'/api/auth/pairing/{started["pairing_id"]}').json() == {
-        'status': 'expired'
-    }
-    status = client.get(
-        '/api/auth/status',
-        headers={'Authorization': f'Bearer {paired["token"]}'},
-    ).json()
-    assert status['signed_in']
-    assert status['device']['id'] == paired['device']['id']
+def test_existing_account_can_link_email_once(client):
+    app_state.state.auth.users.create('maria', PASSWORD)
+    data = {'username': 'maria', 'password': 'wrong', 'link_email': 'Maria@example.com'}
+    assert client.post('/api/auth/login', json=data).status_code == 401
+    assert _sign_in_app(client, 'maria@example.com').status_code == 401
+    data['password'] = PASSWORD
+    assert client.post('/api/auth/login', json=data).status_code == 200
+    client.cookies.clear()
+    data['link_email'] = 'new@example.com'
+    assert client.post('/api/auth/login', json=data).status_code == 422
+    assert _sign_in_app(client, 'new@example.com').status_code == 401
+    signed_in = _sign_in_app(client, 'maria@example.com')
+    assert signed_in.status_code == 200
+    body = signed_in.json()
+    assert body['user']['username'] == 'maria'
+    assert body['server']['server_id'] == app_state.state.identity.server_id
+    status = client.get('/api/auth/status', headers={'Authorization': 'Bearer ' + body['token']}).json()
+    assert status['via'] == 'device'
+    assert status['user']['username'] == 'maria'
 
 
 def _sign_in_app(client, username='maria', password=PASSWORD):
@@ -1146,21 +1072,6 @@ def test_users_manage_only_their_own_devices(client):
     assert store.device_active(admin_device['id'])
 
 
-def test_pairing_is_rate_limited(client, monkeypatch):
-    monkeypatch.setattr(app_state.state, 'pair_limiter', RateLimiter(limit=2))
-    for _ in range(2):
-        assert (
-            client.post(
-                '/api/auth/pair', json={'code': 'AAAA-AAAA'}
-            ).status_code
-            == 401
-        )
-    assert (
-        client.post('/api/auth/pair', json={'code': 'AAAA-AAAA'}).status_code
-        == 429
-    )
-
-
 def test_signed_url_through_the_middleware(client):
     store = app_state.state.auth
     device, _token = store.create_device('Cast', user_id=1)
@@ -1215,10 +1126,12 @@ def test_websocket_rejects_a_ticket_at_its_deadline(
 
 def test_server_info_is_public_and_says_little(client):
     info = client.get('/api/server/info').json()
+    assert info['display_product'] == 'Simply Sound'
     assert set(info) == {
         'server_id',
         'name',
         'product',
+        'display_product',
         'version',
         'api_version',
         'require_sign_in',
@@ -1248,7 +1161,7 @@ def test_server_id_is_stable(tmp_path):
 
 def test_auth_routes_are_served(client):
     assert client.get('/api/auth/status').status_code == 200
-    assert client.post('/api/auth/pair', json={}).status_code == 401
+    assert client.post('/api/auth/pair', json={}).status_code == 410
 
 
 @pytest.mark.parametrize(

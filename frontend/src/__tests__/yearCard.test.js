@@ -199,7 +199,7 @@ describe('the share card', () => {
 
       expectInside(ctx, format, margin)
       const drawn = texts(ctx).map((call) => call.text)
-      expect(drawn).toContain('Downtify')
+      expect(drawn).toContain('Simply Sound')
       expect(drawn).toContain('2026')
       expect(drawn).toContain('1,233')
       expect(drawn).toContain('One More Time')
@@ -248,7 +248,7 @@ describe('the share card', () => {
     )
 
     expectInside(ctx, 'square', 72)
-    expect(withAlpha('oklch(0.7 0.2 150)', 0.5)).toBe('rgba(26, 208, 92, 0.5)')
+    expect(withAlpha('oklch(0.7 0.2 150)', 0.5)).toBe('rgba(30, 215, 96, 0.5)')
     expect(withAlpha('#abc', 1)).toBe('rgba(170, 187, 204, 1)')
   })
 })

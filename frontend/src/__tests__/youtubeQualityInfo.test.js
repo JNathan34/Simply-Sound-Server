@@ -25,7 +25,7 @@ describe('YoutubeQualityInfo', () => {
     const html = plain(await render())
     for (const heading of [
       'What YouTube downloads',
-      'After Downtify converts it to “MP3 320”',
+      'After Simply Sound converts it to “MP3 320”',
       'So',
       'Keeping the original (Opus) instead',
     ]) {

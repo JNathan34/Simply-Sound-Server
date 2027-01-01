@@ -41,7 +41,7 @@ def _default_name() -> str:
         name = socket.gethostname().strip()
     except OSError:
         name = ''
-    return (name or 'Downtify')[:MAX_NAME_LENGTH]
+    return (name or 'Simply Sound')[:MAX_NAME_LENGTH]
 
 
 def clean_name(value: Any) -> str:
@@ -150,7 +150,9 @@ def server_info(
     return {
         'server_id': identity.server_id,
         'name': identity.name,
+        # Older Android clients validate this protocol identifier exactly.
         'product': 'Downtify',
+        'display_product': 'Simply Sound',
         'version': version,
         'api_version': API_VERSION,
         'require_sign_in': require_sign_in,
@@ -158,7 +160,7 @@ def server_info(
             'transcoding': transcoding
             or {'available': False, 'formats': [], 'bitrates': []},
             'signed_urls': True,
-            'pairing': True,
+            'pairing': False,
             'password_sign_in': (
                 require_sign_in
                 if password_sign_in is None

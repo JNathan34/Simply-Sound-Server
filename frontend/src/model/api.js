@@ -803,8 +803,8 @@ function getAuthStatus() {
   return API.get('/api/auth/status')
 }
 
-function login(username, password) {
-  return API.post('/api/auth/login', { username, password })
+function login(username, password, linkEmail) {
+  return API.post('/api/auth/login', { username, password, link_email: linkEmail })
 }
 
 function logout() {
@@ -1028,18 +1028,6 @@ function revokeDevice(id) {
 
 function revokeAll() {
   return API.post('/api/auth/revoke-all')
-}
-
-function startPairing() {
-  return API.post('/api/auth/pairing')
-}
-
-function getPairing(id) {
-  return API.get(`/api/auth/pairing/${encodeURIComponent(id)}`)
-}
-
-function cancelPairing(id) {
-  return API.delete(`/api/auth/pairing/${encodeURIComponent(id)}`)
 }
 
 function getServerInfo() {
@@ -1928,9 +1916,6 @@ export default {
   renameDevice,
   revokeDevice,
   revokeAll,
-  startPairing,
-  getPairing,
-  cancelPairing,
   getServerInfo,
   renameServer,
   getServerPort,

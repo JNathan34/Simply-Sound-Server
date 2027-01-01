@@ -1330,7 +1330,7 @@
                   v-model="s.external_library.primary_folder"
                   class="rounded-lg border border-line-3 bg-surface-2 p-2"
                 >
-                  <option value="">Downtify</option>
+                  <option value="">Simply Sound</option>
                   <option
                     v-for="folder in s.external_library.folders"
                     :key="folder"
@@ -1381,9 +1381,10 @@
             >
               <AppLogo :size="56" />
               <div class="min-w-0">
-                <p class="text-display text-2xl font-bold">Downtify</p>
+                <p class="text-display text-2xl font-bold">Simply Sound</p>
                 <p class="tabular text-sm text-muted">
                   {{ t('settings.version', { version: version || '—' }) }}
+                  <a class="block text-xs hover:underline" href="https://github.com/henriquesebastiao/downtify" target="_blank" rel="noopener">Based on Downtify · AGPL-3.0</a>
                 </p>
               </div>
               <UiButton
@@ -1422,7 +1423,7 @@
                 <UiButton
                   variant="ghost"
                   icon="arrow-up-right"
-                  href="https://github.com/henriquesebastiao/downtify"
+                  href="https://github.com/JNathan34/Simply-Sound-Server"
                 >
                   GitHub
                 </UiButton>
@@ -1486,7 +1487,7 @@
                 <UiButton
                   variant="ghost"
                   icon="star"
-                  href="https://github.com/henriquesebastiao/downtify"
+                  href="https://github.com/JNathan34/Simply-Sound-Server"
                 >
                   {{ t('settings.supportStarButton') }}
                 </UiButton>
@@ -1498,7 +1499,7 @@
                 <UiButton
                   variant="ghost"
                   icon="message"
-                  href="https://github.com/henriquesebastiao/downtify/issues/new/choose"
+                  href="https://github.com/JNathan34/Simply-Sound-Server/issues"
                 >
                   {{ t('settings.supportFeedbackButton') }}
                 </UiButton>

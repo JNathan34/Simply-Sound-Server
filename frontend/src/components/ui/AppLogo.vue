@@ -1,5 +1,5 @@
 <template>
-  <img src="/simply-sound.svg" :width="size" :height="size" alt="Simply Sound" class="shrink-0" />
+  <img :src="'/simply-sound.svg?v=ss2'" :width="size" :height="size" alt="Simply Sound" class="shrink-0" />
 </template>
 
 <script setup>

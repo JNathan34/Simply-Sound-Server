@@ -13,7 +13,7 @@ export const CARD_FORMATS = {
 }
 export const DEFAULT_FORMAT = 'story'
 /** The dark theme's accent, for when the page's can't be read. */
-export const DEFAULT_ACCENT = '#1ad05c'
+export const DEFAULT_ACCENT = '#1ed760'
 
 // The dark theme's colours (styles/tokens.css): the card looks the same
 // whichever theme the page uses, only the accent follows it.
@@ -329,7 +329,7 @@ export function drawYearCard(ctx, content, format = DEFAULT_FORMAT) {
   ctx.beginPath()
   ctx.arc(layout.margin + 14, layout.brandY - 13, 14, 0, Math.PI * 2)
   ctx.fill()
-  write(ctx, 'Downtify', layout.margin + 42, layout.brandY, {
+  write(ctx, 'Simply Sound', layout.margin + 42, layout.brandY, {
     size: 40,
     weight: 700,
     family: DISPLAY,

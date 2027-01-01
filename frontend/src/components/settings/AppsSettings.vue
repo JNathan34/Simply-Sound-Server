@@ -1,43 +1,16 @@
 <template>
   <div class="flex min-w-0 flex-col gap-8">
-    <!-- What this section is for -->
-    <SettingGroup
-      :title="t('apps.androidGroup')"
-      :description="t('apps.androidHint')"
-    >
-      <div class="flex flex-col gap-4 px-5 py-4">
-        <p class="text-sm text-pretty text-fg-2">{{ t('apps.androidBody') }}</p>
-        <div
-          class="flex items-start gap-2.5 rounded-control bg-warn/10 px-3 py-2.5 text-[13px] text-pretty text-warn"
-          role="note"
-        >
-          <AppIcon name="alert" :size="16" class="mt-0.5 shrink-0" />
-          <span>{{ t('apps.androidUnreleased') }}</span>
+    <SettingGroup title="Simply Sound for Android" description="Install the app and sign in with your email address and password.">
+      <div class="flex flex-wrap items-center gap-4 px-5 py-4">
+        <img :src="'/simply-sound.svg?v=ss2'" alt="" width="52" height="52" />
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-medium text-muted">Server address</p>
+          <p class="break-all text-sm font-semibold">{{ address }}</p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <UiButton
-            :href="ANDROID_REPO"
-            icon="link"
-            icon-right="arrow-up-right"
-          >
-            {{ t('apps.androidRepo') }}
-          </UiButton>
-        </div>
+        <UiButton :href="ANDROID_REPO" icon="download">Get the app</UiButton>
       </div>
     </SettingGroup>
 
-    <SettingGroup :title="t('apps.iosGroup')" :description="t('apps.iosHint')">
-      <div class="flex flex-col gap-4 px-5 py-4">
-        <p class="text-sm text-pretty text-fg-2">{{ t('apps.iosBody') }}</p>
-        <div class="flex flex-wrap gap-2">
-          <UiButton :href="IOS_REPO" icon="link" icon-right="arrow-up-right">
-            {{ t('apps.iosRepo') }}
-          </UiButton>
-        </div>
-      </div>
-    </SettingGroup>
-
-    <!-- This server -->
     <SettingGroup
       :title="t('apps.serverGroup')"
       :description="t('apps.serverGroupHint')"
@@ -71,7 +44,7 @@
         <UiSkeleton v-else-if="!infoLoaded" class="h-4 w-40" />
         <UiSkeleton v-if="!info && !infoLoaded" class="mt-1 h-3 w-56" />
         <p v-if="info" class="text-[12px] text-faint">
-          {{ t('apps.serverId', { id: info.server_id }) }} · Downtify
+          {{ t('apps.serverId', { id: info.server_id }) }} · Simply Sound
           {{ info.version }}
         </p>
       </SettingRow>
@@ -106,9 +79,6 @@
         <p v-else class="text-sm text-muted">
           {{ t('apps.deviceCount', { count: devices.length }) }}
         </p>
-        <UiButton variant="primary" icon="plus" @click="openPairing">
-          {{ t('apps.pair') }}
-        </UiButton>
       </div>
       <UiSkeletonRows
         v-if="!devicesLoaded"
@@ -165,66 +135,14 @@
       </SettingRow>
     </SettingGroup>
 
-    <!-- Pairing -->
-    <UiModal
-      :open="pairingOpen"
-      :title="t('apps.pairTitle')"
-      :description="t('apps.pairBody')"
-      @close="closePairing"
-    >
-      <div class="flex flex-col items-center gap-4 px-5 py-5 sm:px-6">
-        <template v-if="pairing && pairingState === 'pending'">
-          <svg
-            :viewBox="`-2 -2 ${qr.size + 4} ${qr.size + 4}`"
-            class="size-56 rounded-[12px] bg-white"
-            role="img"
-            :aria-label="t('apps.qrLabel')"
-            shape-rendering="crispEdges"
-          >
-            <path :d="qr.d" fill="#000" />
-          </svg>
-          <p class="text-[13px] text-muted">{{ t('apps.orTypeCode') }}</p>
-          <p
-            class="font-mono text-3xl font-semibold tracking-[0.2em] text-fg select-all"
-          >
-            {{ pairing.code }}
-          </p>
-          <p class="text-[13px] text-muted" aria-live="polite">
-            {{ t('apps.expiresIn', { time: formatCountdown(remaining) }) }}
-          </p>
-        </template>
-        <template v-else-if="pairingState === 'paired'">
-          <span
-            class="flex size-14 items-center justify-center rounded-full bg-accent/15 text-accent"
-          >
-            <AppIcon name="check" :size="28" />
-          </span>
-          <p class="text-center text-sm font-semibold">
-            {{ t('apps.paired', { name: pairedName }) }}
-          </p>
-        </template>
-        <template v-else>
-          <p class="text-center text-sm text-muted">
-            {{ t('apps.pairExpired') }}
-          </p>
-          <UiButton icon="refresh" @click="startPairing">
-            {{ t('apps.newCode') }}
-          </UiButton>
-        </template>
-      </div>
-    </UiModal>
   </div>
 </template>
 
 <script setup>
-// Settings > Apps: the server's name (an admin changes it), your paired
-// apps - everyone's, for an admin - and pairing a new one to your
-// account, and signing out everywhere. See downtify/auth/core.py.
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
-import UiModal from '../ui/UiModal.vue'
 import UiSkeleton from '../ui/UiSkeleton.vue'
 import UiSkeletonRows from '../ui/UiSkeletonRows.vue'
 import SettingGroup from './SettingGroup.vue'
@@ -236,7 +154,6 @@ import SpotifyCompanionSettings from './SpotifyCompanionSettings.vue'
 import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
 import { useUi } from '/src/model/ui'
-import { formatCountdown, pairingUri, qrPath } from '/src/lib/auth'
 import { timeAgo } from '/src/lib/format'
 import { useI18n } from '/src/i18n'
 
@@ -244,9 +161,8 @@ const { t, locale } = useI18n()
 const ui = useUi()
 const auth = useAuth()
 
-// The Android client, still in development - no release yet.
-const ANDROID_REPO = 'https://github.com/henriquesebastiao/downtify-android'
-const IOS_REPO = 'https://github.com/michaelmoskie/Downtify-IOS-Client'
+const ANDROID_REPO = 'https://github.com/JNathan34/Simply-Sound/releases/latest'
+const address = window.location.origin
 
 const info = ref(null)
 const serverName = ref('')
@@ -327,83 +243,7 @@ async function revoke(device) {
   }
 }
 
-// ── Pairing ─────────────────────────────────────────────────────────
-const pairingOpen = ref(false)
-const pairing = ref(null)
-const pairingState = ref('pending')
-const pairedName = ref('')
-const remaining = ref(0)
-let timer = null
 let offMessage = null
-
-const qr = computed(() =>
-  qrPath(
-    pairingUri({
-      origin: window.location.origin,
-      serverId: info.value?.server_id,
-      code: pairing.value?.code,
-    })
-  )
-)
-
-function stopTimers() {
-  clearInterval(timer)
-  timer = null
-}
-
-async function poll() {
-  remaining.value = Math.max(0, remaining.value - 1)
-  if (!pairing.value || pairingState.value !== 'pending') return
-  if (remaining.value <= 0) {
-    pairingState.value = 'expired'
-    stopTimers()
-    return
-  }
-  // Every other second is enough; the WebSocket usually tells first.
-  if (remaining.value % 2) return
-  try {
-    const res = await API.getPairing(pairing.value.pairing_id)
-    if (res.data.status === 'paired') onPaired(res.data.device)
-    else if (res.data.status === 'expired') pairingState.value = 'expired'
-  } catch {
-    // Try again on the next tick.
-  }
-}
-
-function onPaired(device) {
-  if (pairingState.value === 'paired') return
-  pairingState.value = 'paired'
-  pairedName.value = device?.name || ''
-  stopTimers()
-  loadDevices()
-}
-
-async function startPairing() {
-  stopTimers()
-  pairingState.value = 'pending'
-  try {
-    const res = await API.startPairing()
-    pairing.value = res.data
-    remaining.value = res.data.expires_in
-    timer = setInterval(poll, 1000)
-  } catch (err) {
-    pairingOpen.value = false
-    ui.toast(errorOf(err), { kind: 'error' })
-  }
-}
-
-function openPairing() {
-  pairingOpen.value = true
-  startPairing()
-}
-
-function closePairing() {
-  if (pairing.value && pairingState.value === 'pending')
-    API.cancelPairing(pairing.value.pairing_id).catch(() => {})
-  pairingOpen.value = false
-  pairing.value = null
-  stopTimers()
-}
 
 async function signOutEverywhere() {
   const ok = await ui.confirm({
@@ -425,16 +265,8 @@ onMounted(() => {
   loadInfo()
   loadDevices()
   offMessage = API.onMessage((data) => {
-    if (
-      data?.type === 'device_paired' &&
-      data.pairing_id === pairing.value?.pairing_id
-    )
-      onPaired(data.device)
+    if (data?.type === 'device_paired') loadDevices()
   })
 })
-
-onBeforeUnmount(() => {
-  stopTimers()
-  offMessage?.()
-})
+onBeforeUnmount(() => offMessage?.())
 </script>

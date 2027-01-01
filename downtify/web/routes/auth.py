@@ -501,6 +501,15 @@ async def login(request: Request, response: Response) -> dict[str, Any]:
         raise HTTPException(
             status_code=401, detail='Wrong username or password'
         )
+    if 'link_email' in payload:
+        if username.casefold() != user['username'].casefold():
+            raise HTTPException(422, 'Use your original username to link an email.')
+        try:
+            await asyncio.to_thread(
+                access.link_email, store.users, user['id'], payload['link_email']
+            )
+        except UserError as exc:
+            raise HTTPException(422, str(exc)) from exc
     app_state.state.login_limiter.reset(ip)
     token = await asyncio.to_thread(
         store.create_session,
@@ -658,70 +667,12 @@ async def create_subsonic_password(request: Request) -> dict[str, Any]:
 # ── Pairing ─────────────────────────────────────────────────────────────
 
 
-def _own_pairing(request: Request, pairing_id: str) -> None:
-    me = _me(request)
-    owner = app_state.state.pairing.owner(pairing_id)
-    if owner is not None and owner != me.user_id and not me.is_admin:
-        raise HTTPException(status_code=404, detail='Pairing not found')
-
-
-@router.post('/api/auth/pairing')
-def start_pairing(request: Request) -> dict[str, Any]:
-    """Start pairing an app to the signed-in user's account:
-    ``{pairing_id, code, expires_in}``. The page shows the code (and a
-    QR code carrying it) and follows the pairing with
-    ``GET /api/auth/pairing/{pairing_id}`` or the ``device_paired``
-    WebSocket message."""
-
-    _store()
-    return app_state.state.pairing.create(_me(request).user_id)
-
-
-@router.get('/api/auth/pairing/{pairing_id}')
-def pairing_status(pairing_id: str, request: Request) -> dict[str, Any]:
-    _own_pairing(request, pairing_id)
-    return app_state.state.pairing.status(pairing_id)
-
-
-@router.delete('/api/auth/pairing/{pairing_id}')
-def cancel_pairing(pairing_id: str, request: Request) -> dict[str, Any]:
-    _own_pairing(request, pairing_id)
-    app_state.state.pairing.cancel(pairing_id)
-    return {'cancelled': True}
-
-
-@router.post('/api/auth/pair')
-async def pair(request: Request) -> dict[str, Any]:
-    """An app trades a pairing code for its device token:
-    ``{code, device_name, platform}`` -> ``{token, device, server,
-    user}``. The device belongs to the user who showed the code.
-
-    Public and rate-limited per address; a code works once and for five
-    minutes. The token is shown here once and never stored.
-    """
-
-    store = _store()
-    ip = _ip(request)
-    wait = app_state.state.pair_limiter.retry_after(ip)
-    if wait:
-        raise _too_many(wait)
-    payload = await _json(request)
-    pairing_id = app_state.state.pairing.claim(payload.get('code'))
-    owner = (
-        app_state.state.pairing.owner(pairing_id)
-        if pairing_id is not None
-        else None
-    )
-    user = None
-    if owner:
-        user = await asyncio.to_thread(store.users.get, owner)
-    if pairing_id is None or user is None:
-        app_state.state.pair_limiter.fail(ip)
-        logger.warning('Pairing: wrong or expired code from {}', ip)
-        raise HTTPException(
-            status_code=401, detail='Wrong or expired pairing code'
-        )
-    return await _new_device(payload, user, ip, pairing_id)
+@router.post('/api/auth/pairing', include_in_schema=False)
+@router.get('/api/auth/pairing/{pairing_id}', include_in_schema=False)
+@router.delete('/api/auth/pairing/{pairing_id}', include_in_schema=False)
+@router.post('/api/auth/pair', include_in_schema=False)
+def retired_pairing():
+    raise HTTPException(410, 'Pairing has been retired. Sign in with email and password.')
 
 
 _signup_limit = RateLimiter(limit=5, window=900)
@@ -787,12 +738,12 @@ def decide_request(key: str, decision: str):
 async def sign_in_device(request: Request) -> dict[str, Any]:
     """An app signs in with a username and password and gets its device
     token: ``{username, password, device_name, platform}`` -> ``{token,
-    device, server, user}``, the same answer as ``POST /api/auth/pair``.
+    device, server, user}``.
     The device belongs to that user.
 
     Public and rate-limited per address together with ``POST
     /api/auth/login``, so switching between the two doesn't buy more
-    tries. ``409`` while sign-in is turned off: pair with a code then.
+    tries. ``409`` while sign-in is turned off: contact the administrator.
     """
 
     store = _store()
@@ -845,19 +796,17 @@ async def sign_in_device(request: Request) -> dict[str, Any]:
             client=client,
             ip=ip,
         )
-    return await _new_device(payload, user, ip, None)
+    return await _new_device(payload, user, ip)
 
 
 async def _new_device(
     payload: dict[str, Any],
     user: dict[str, Any],
     ip: str,
-    pairing_id: Optional[str],
 ) -> dict[str, Any]:
     """Make the device an app asked for (``device_name``, ``platform`` in
     *payload*) for *user*, tell their pages and the activity log, and
-    answer with its token - shown here once and never stored.
-    *pairing_id* is the pairing it completes, ``None`` for a sign-in."""
+    answer with its token - shown here once and never stored."""
 
     store = _store()
     device, token = await asyncio.to_thread(
@@ -867,11 +816,9 @@ async def _new_device(
         ip,
         user['id'],
     )
-    if pairing_id is not None:
-        app_state.state.pairing.complete(pairing_id, device)
     await app_state.state.connections.send_user(
         user['id'],
-        {'type': 'device_paired', 'pairing_id': pairing_id, 'device': device},
+        {'type': 'device_paired', 'device': device},
     )
     log = app_state.state.activity
     if log is not None:

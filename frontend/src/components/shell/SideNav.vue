@@ -310,7 +310,7 @@
         class="tabular px-3 pt-2 text-[11px] text-faint"
         :class="labelClass"
       >
-        Downtify {{ version }}
+        Simply Sound {{ version }}
       </p>
     </div>
 

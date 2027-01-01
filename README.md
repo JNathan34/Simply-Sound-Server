@@ -1,6 +1,6 @@
 # Simply Sound Server
 
-Self-host music for [Simply Sound on Android](https://github.com/JNathan34/Simply-Sound). Review listener requests in the web dashboard and let approved users sign in with their email or username and password.
+Self-host music for [Simply Sound on Android](https://github.com/JNathan34/Simply-Sound). Review listener requests in the web dashboard and let approved users sign in with their email and password.
 
 This is a modified distribution of [Downtify 3.16.1](https://github.com/henriquesebastiao/downtify/tree/6bf6cf4f0fd2090b368431661c80d7fa64c5738b) by Henrique Sebastião and contributors. JNathan34 added the account and approval flows on 1 January 2027. The upstream history, [documentation](UPSTREAM.md) and [AGPL-3.0 license](LICENSE) are included.
 
@@ -10,11 +10,17 @@ Clone this repository and run `docker compose up -d --build`. The dashboard list
 
 **Upgrading a server** Stop the previous container, back up the database and configuration, and preserve all existing mounts, environment variables, network settings and user IDs. The example Compose file points at fresh local directories. Point the replacement at your existing data before starting it. Never run both containers against the same database. Startup adds five tables to the auth database. To roll back, stop the new version and restore the backup with the original image.
 
+## Existing accounts
+
+Open the server in a browser and choose **Link an existing account**. Enter your existing username, an unused email address and your current password. The address can be attached once and cannot replace an existing or pending address. This keeps your original profile, music and device sessions. Use this flow for the initial administrator too.
+
+Android and web sign-in use email and password. Code pairing is retired. Under **Settings → Apps**, copy the server address, download the Android app or revoke a connected device. The server display name and icons use Simply Sound. The API keeps the Downtify product identifier for older clients.
+
 ## Approve access
 
 1. A listener chooses **Sign up** in the Android app or browser and submits a username, email address and password. The server stores a password hash in a pending request. No account or device token exists yet.
 2. Sign in to the web dashboard as an administrator. Go to **Settings → Users → Access requests** and use **Refresh** to check for requests. Check ordinary email addresses with the applicant yourself. This build sends no verification or approval email.
-3. Choose **Approve** to create a listener or **Decline** to delete the request. Requests expire after 30 days. An approved listener can log in with email or username. Only administrators can review requests.
+3. Choose **Approve** to create a listener or **Decline** to delete the request. Requests expire after 30 days. An approved listener can log in with their email and password. Only administrators can review requests.
 4. Set `SIMPLY_ACCOUNT_REQUESTS=false` to close sign-ups. Existing accounts can still sign in. Require authentication and leave password login enabled. Keep upstream browser OIDC auto-provisioning disabled if you require administrator approval for all new accounts.
 
 ## Profiles, friends and listening rooms

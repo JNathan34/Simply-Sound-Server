@@ -296,7 +296,7 @@ describe('the Recheck panel', () => {
     expect(view.button('Recheck').props.disabled).toBe(false)
     expect(view.text()).toContain('Recheck 7 songs')
     expect(view.text()).toContain(
-      '3 songs were tried before Downtify saved settings'
+      '3 songs were tried before Simply Sound saved settings'
     )
     await pick(view, 'different')
     expect(api.youtubeRecheckCount).toHaveBeenLastCalledWith('different', null)
