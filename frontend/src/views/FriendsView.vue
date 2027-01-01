@@ -231,7 +231,15 @@
           class="aspect-[2.5] w-full rounded-2xl object-cover"
         />
         <div class="flex items-center gap-4">
-          <Avatar :person="view" :size="72" />
+          <span class="relative shrink-0">
+            <Avatar :person="view" :size="72" />
+            <span
+              v-if="activity?.online"
+              class="absolute bottom-0.5 right-0.5 size-4 rounded-full bg-[#24cf70] ring-[3px] ring-surface"
+              role="img"
+              aria-label="Online"
+            />
+          </span>
           <div class="min-w-0">
             <h2 class="truncate text-2xl font-bold">
               {{ view.name || view.handle }}
@@ -242,11 +250,48 @@
             >
           </div>
         </div>
-        <ListeningStatus
-          v-if="!owner"
-          expanded
-          :activity="friends.find((p) => p.id === view.id)?.activity"
-        />
+        <component
+          v-if="activity?.title"
+          :is="matchedSong ? 'button' : 'div'"
+          class="flex min-w-0 items-center gap-3 rounded-2xl p-3 text-left"
+          :class="[
+            activity.playing ? 'bg-accent/10' : 'bg-surface-2',
+            matchedSong && 'cursor-pointer hover:bg-surface-3',
+          ]"
+          @click="playActivity"
+        >
+          <CoverArt
+            v-if="matchedSong?.hasCover"
+            :src="matchedSong.cover"
+            :name="activity.title"
+            class="size-14 shrink-0"
+            rounded="rounded-xl"
+          />
+          <span
+            v-else
+            class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-surface-3"
+            ><AppIcon name="music" :size="23"
+          /></span>
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span
+              v-if="activity.playing"
+              class="flex items-center gap-1.5 text-xs font-bold text-accent"
+            >
+              <span class="profile-meter" aria-hidden="true"
+                ><i /><i /><i /><i
+              /></span>
+              Listening now
+            </span>
+            <span v-else class="text-xs font-semibold text-muted"
+              >Last played</span
+            >
+            <strong class="truncate">{{ activity.title }}</strong>
+            <span class="truncate text-sm text-muted">{{
+              activity.artist
+            }}</span>
+          </span>
+          <AppIcon v-if="matchedSong" name="play" :size="20" />
+        </component>
         <form v-if="editing" class="grid gap-4" @submit.prevent="saveProfile">
           <label class="grid gap-2"
             >Display name<input
@@ -273,17 +318,17 @@
             class="flex items-center gap-4 rounded-2xl bg-surface-2 p-4"
           >
             <span class="flex-1"
-              ><strong>Share live activity</strong>
+              ><strong>Share listening activity</strong>
               <span class="block text-sm text-muted"
-                >Let friends see when you’re online and what you’re listening
-                to.</span
+                >Let friends see when you’re online, what’s playing and your
+                last song.</span
               ></span
             >
             <input
               v-model="view.shareActivity"
               type="checkbox"
               role="switch"
-              aria-label="Share live activity"
+              aria-label="Share listening activity"
               class="size-5 cursor-pointer accent-accent"
             />
           </label>
@@ -313,7 +358,7 @@
   </div>
 </template>
 <script setup>
-import { computed, watch, ref, onMounted } from 'vue'
+import { computed, watch, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { social } from '/src/model/social'
 import { rooms } from '/src/model/rooms'
@@ -324,6 +369,8 @@ import { useUi } from '/src/model/ui'
 import { usePlayer } from '/src/model/player'
 import AppIcon from '/src/components/ui/AppIcon.vue'
 import UiModal from '/src/components/ui/UiModal.vue'
+import CoverArt from '/src/components/ui/CoverArt.vue'
+import { useLibrary } from '/src/model/library'
 import Avatar from '/src/components/social/Avatar.vue'
 import ListeningStatus from '/src/components/social/ListeningStatus.vue'
 import Conversation from '/src/components/social/Conversation.vue'
@@ -404,14 +451,51 @@ const view = ref(null),
   owner = ref(false),
   editing = ref(false),
   saving = ref(false)
+const library = useLibrary()
+const activity = computed(() =>
+  !owner.value &&
+  view.value &&
+  social.profileActivity.value?.id === view.value.id
+    ? social.profileActivity.value
+    : null
+)
+const matchedSong = computed(() => {
+  const song = activity.value
+  if (!song?.title) return null
+  const matches = (t) =>
+    t.title?.toLowerCase() === song.title.toLowerCase() &&
+    (t.artist || '').toLowerCase() === (song.artist || '').toLowerCase()
+  return (
+    library.tracks.value.find(matches) ||
+    [...rooms.tracks.value.values()].find(matches)
+  )
+})
+function playActivity() {
+  if (matchedSong.value)
+    player.setPlaylist([matchedSong.value], { startIndex: 0, context: null })
+}
+let profileRequest = 0
+function resetProfile() {
+  profileRequest++
+  social.watchProfile(null)
+  view.value = null
+}
+onBeforeUnmount(resetProfile)
+watch(account, resetProfile)
 const pins = computed(() =>
   (view.value?.pins || [])
     .map((id) => rooms.tracks.value.get(id))
     .filter(Boolean)
 )
 async function openProfile(p) {
+  const request = ++profileRequest
   try {
-    const r = await API.social('profile', { peer: p?.id || 0 })
+    const r = await API.social('profile', {
+      peer: p?.id || 0,
+      foreground: !!p && !document.hidden,
+    })
+    if (request !== profileRequest) return
+    social.watchProfile(p?.id, r.profileActivity)
     owner.value = !p
     view.value = { ...r.profile, id: p?.id }
     editing.value = false
@@ -421,7 +505,7 @@ async function openProfile(p) {
   }
 }
 function closeProfile() {
-  view.value = null
+  resetProfile()
   if (route.query.profile) router.replace({ name: 'Friends' })
 }
 watch(
@@ -494,3 +578,43 @@ onMounted(() => {
   if (route.query.add) adding.value = true
 })
 </script>
+
+<style scoped>
+.profile-meter {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  height: 14px;
+}
+.profile-meter i {
+  height: 12px;
+  width: 2px;
+  background: currentColor;
+  border-radius: 3px;
+}
+.profile-meter i:nth-child(odd) {
+  height: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .profile-meter i {
+    animation: beat 0.48s ease-in-out infinite alternate;
+  }
+  .profile-meter i:nth-child(2) {
+    animation-delay: -0.38s;
+  }
+  .profile-meter i:nth-child(3) {
+    animation-delay: -0.72s;
+  }
+  .profile-meter i:nth-child(4) {
+    animation-delay: -0.24s;
+  }
+}
+@keyframes beat {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+</style>

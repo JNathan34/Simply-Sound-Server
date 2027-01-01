@@ -1610,8 +1610,10 @@ def activity_clock(monkeypatch):
     return clock, players
 
 
-def test_live_friend_activity(client, activity_clock):
+def test_live_friend_activity(client, activity_clock, tmp_path, monkeypatch):
     clock, players = activity_clock
+    history = PlayHistory(tmp_path / 'friends.db')
+    monkeypatch.setattr(app_state.state, 'play_history', history)
 
     def listener(name):
         uid = app_state.state.auth.users.create(name, PASSWORD)['id']
@@ -1655,11 +1657,19 @@ def test_live_friend_activity(client, activity_clock):
             ),
         )
 
+    def card():
+        return bob('room_inbox', foreground=True, peer=a).get('profileActivity')
+
     alice('invite', peer=b)
+    assert card() is None
     play('playing')
     assert live(bob) == []
     bob('accept', peer=a)
     song = dict(id=a, title='City lights', artist='North')
+    assert card() == dict(song, online=True, playing=True)
+    assert 'profileActivity' not in stranger('room_inbox', foreground=True, peer=a)
+    assert 'profileActivity' not in bob('room_inbox', peer=a)
+    assert 'profileActivity' not in bob('room_inbox', foreground=True)
     assert live(bob) == [song]
     assert live(stranger) == []
     assert 'presence' not in bob('room_inbox')
@@ -1672,9 +1682,26 @@ def test_live_friend_activity(client, activity_clock):
     play('stopped')
     alice('room_inbox')  # A background notification check is not online.
     assert live(bob) == []
+    assert card() == dict(id=a, online=False, playing=False)
+    history.record(a, play_row(artist='North', title='/private/music/song.mp3'))
+    assert card() == dict(id=a, online=False, playing=False)
+    history.record(a, play_row(artist='North', title='Older'))
+    history.record(a, play_row(artist='North', title='Last song'))
+    history.record(b, play_row(artist='South', title='Other account'))
+    last = dict(id=a, title='Last song', artist='North', playing=False, online=False)
+    assert card() == last
+    assert bob('profile', foreground=True, peer=a)['profileActivity'] == last
     live(alice)
+    assert card() == dict(last, online=True)
     assert live(bob) == [dict(id=a)]
     clock[0] += 36
+    assert card() == last
+    alice('update_profile', profile=dict(shareActivity=False, shareStats=True))
+    assert card() is None
+    assert 'profileActivity' not in bob('profile', foreground=True, peer=a)
+    alice('update_profile', profile=dict(shareActivity=True))
+    history.clear(a)
+    assert card() == dict(id=a, online=False, playing=False)
     assert live(bob) == []
     play('playing', position=179)
     clock[0] += 2
@@ -1685,6 +1712,7 @@ def test_live_friend_activity(client, activity_clock):
     play('playing')
     live(alice)
     _check_presence_privacy(alice, bob, b, live, song)
+    assert card() is None
 
 
 def _check_presence_privacy(alice, bob, b, live, song):

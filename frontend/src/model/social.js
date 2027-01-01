@@ -11,6 +11,13 @@ const error = ref(''),
   loaded = ref(false),
   refreshing = ref(false)
 const presence = shallowRef(new Map())
+const profileActivity = shallowRef(null)
+let visiting = null
+function watchProfile(id, activity) {
+  visiting = id ? { id } : null
+  profileActivity.value =
+    id && activity?.id === id && !document.hidden ? activity : null
+}
 const friends = computed(() =>
   friendsFirst(people.value, invitations.value, presence.value)
 )
@@ -48,11 +55,15 @@ function fail(e) {
 }
 async function refresh(full = true) {
   if (!account.value) return
+  const target = visiting
   const id = ++seq
   refreshing.value = true
   try {
     const [inbox, list] = await Promise.all([
-      API.social('room_inbox', { foreground: !document.hidden }),
+      API.social('room_inbox', {
+        foreground: !document.hidden,
+        peer: target?.id || 0,
+      }),
       full ? API.social('friends') : null,
     ])
     if (id !== seq) return
@@ -62,6 +73,12 @@ async function refresh(full = true) {
       .slice(0, 100)
     // Only confirm previews that actually reached this signed-in client.
     if (receipts.length) API.social('delivered', { receipts }).catch(() => {})
+    if (target && visiting === target) {
+      profileActivity.value =
+        !document.hidden && inbox.profileActivity?.id === target.id
+          ? inbox.profileActivity
+          : null
+    }
     invitations.value = inbox.invitations
     presence.value = new Map(
       (document.hidden ? [] : inbox.presence || []).map((p) => [p.id, p])
@@ -80,6 +97,7 @@ async function refresh(full = true) {
   } catch (e) {
     if (id === seq) {
       presence.value = new Map()
+      profileActivity.value = null
       error.value = 'Could not refresh Friends. Check your connection.'
     }
   } finally {
@@ -102,8 +120,10 @@ function start(router) {
       seq++
       people.value = []
       presence.value = new Map()
+      profileActivity.value = null
       invitations.value = []
       profile.value = null
+      visiting = null
       loaded.value = false
       error.value = ''
       refreshing.value = false
@@ -122,6 +142,7 @@ function start(router) {
         if (scope !== generation) return
         if (document.hidden) {
           presence.value = new Map()
+          profileActivity.value = null
           return
         }
         const active = ['Friends', 'Rooms'].includes(
@@ -168,6 +189,8 @@ export function shareSongItem(song) {
 }
 export const social = {
   account,
+  watchProfile,
+  profileActivity,
   profile,
   friends,
   people,

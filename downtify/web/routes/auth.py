@@ -147,6 +147,10 @@ def sound_social(request: Request, response: Response, cmd: social.Command):
     # The social command has already checked reciprocal friendship.
     profile = result.get('profile')
     history = app_state.state.play_history
+    # Only presence() can grant access to this specific friend's history.
+    card = result.get('profileActivity')
+    if card and not card['playing'] and history is not None:
+        card.update(history.last_song(card['id']))
     owner = cmd.peer or me.user_id
     if (
         profile

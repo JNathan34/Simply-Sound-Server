@@ -321,6 +321,23 @@ class PlayHistory:
             for row in rows
         }
 
+    def last_song(self, user_id: int) -> dict[str, str]:
+        """Only public song labels, never file names, play times or device IDs."""
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT title, artist FROM play_history "
+                "WHERE user_id = ? AND track_key != '' AND title != '' "
+                "ORDER BY played_at DESC, id DESC LIMIT 1",
+                (user_id,),
+            ).fetchone()
+        if not row:
+            return {}
+        # Legacy history can contain a path in place of a missing title.
+        for label in (row['title'], row['artist']):
+            if label.startswith(('/', '~/')) or '\\' in label or '://' in label:
+                return {}
+        return dict(title=row['title'], artist=row['artist'])
+
     def profile_totals(self, user_id: int) -> dict[str, int]:
         """Lifetime counts only. Seconds are the duration of recorded plays."""
         with self._connect() as conn:

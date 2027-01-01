@@ -132,7 +132,7 @@ class Social:
             listening.init(conn)
             dj_chats.init(conn)
 
-    def presence(self, conn, uid, players):
+    def presence(self, conn, uid, players, result, viewed):
         # Only an open app or tab marks a user online, never a notification worker.
         with self.presence_lock:
             now = monotonic()
@@ -152,6 +152,15 @@ class Social:
             ).fetchall()
         }
         songs = players.listening_now(allowed) if allowed else {}
+        # Only a viewed, mutually accepted friend can have an offline card.
+        # Keep it out of presence so old clients never label history as live.
+        if viewed in allowed:
+            result['profileActivity'] = dict(
+                id=viewed,
+                online=viewed in online or viewed in songs,
+                playing=viewed in songs,
+                **songs.get(viewed, {}),
+            )
         return [
             dict(id=peer, **songs.get(peer, {}))
             for peer in sorted((allowed & online) | songs.keys())
@@ -176,7 +185,9 @@ class Social:
                 with self.db.connect() as conn:
                     result['people'] = chat.unread_alerts(conn, uid)
                     if cmd.foreground and players is not None:
-                        result['presence'] = self.presence(conn, uid, players)
+                        result['presence'] = self.presence(
+                            conn, uid, players, result, cmd.peer
+                        )
             return result
         if cmd.action == 'search':
             with self.db.connect() as conn:
@@ -277,7 +288,10 @@ class Social:
                         and connected(conn, peer, uid)
                     )
                 )
-                return dict(profile=profile(conn, peer, own=peer == uid))
+                result = dict(profile=profile(conn, peer, own=peer == uid))
+                if peer != uid and cmd.foreground and players is not None:
+                    self.presence(conn, uid, players, result, peer)
+                return result
             result = friends(conn, uid, cmd)
         if cmd.action == 'remove':
             # Revoking a friendship also revokes any invitation and active guest access.
