@@ -78,3 +78,13 @@ For other hosts, keep the bundled `sign-in/phone.html` and `sign-in/open.js`
 available over HTTPS so the phone browser can offer **Open Simply Sound**.
 For a custom Android build and domain, update the Android App Link filter,
 link parser and `.well-known/assetlinks.json` package and signing fingerprint.
+
+## Personal AI DJ
+
+Android 0.10.38 adds AI DJ in the profile drawer. Use a trusted HTTPS server with individual accounts and a single application worker. The included Compose file installs the official Codex CLI and mounts a dedicated private login volume. For a custom deployment mount a private writable directory outside your shared library and set `SIMPLY_DJ_HOME` to it. Leave the variable unset to disable DJ. Never expose the Codex app-server port or share a host's Codex home.
+
+Each phone connects through [OpenAI device login](https://developers.openai.com/codex/auth/). Device code login needs to be enabled in ChatGPT security or by the workspace admin. Only approve a code initiated on your own phone. The host can access the stored Codex login. Treat the volume and backups like passwords. Disconnect from the waveform button in AI DJ before changing servers. Device revocation removes that device's stored login.
+
+The first source question is local. Follow-up questions and playlist revisions use the connected listener's Codex allowance. There is no shared key or API fallback. Requests send music metadata, never audio. Personalisation adds the listener's favourite and recent songs and aggregated play history. Disabling it leaves only the conversation and candidate song metadata. Drafts and pending sign-ins are temporary. Restarting the server interrupts active requests.
+
+Only explicitly approved playlist saves can enqueue downloads through the existing download service and its permission checks. Use only music you are authorised to download. The server appends successful matches to the owned playlist when the batch finishes. Failed or unmatched songs are omitted.

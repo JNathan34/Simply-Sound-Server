@@ -24,6 +24,12 @@ RUN npm install -g npm@latest && npm ci
 COPY frontend/ ./
 RUN npm run build
 
+# The official Codex CLI is used only by listeners who explicitly link ChatGPT.
+FROM node:26-alpine AS dj-builder
+RUN npm install -g @openai/codex@0.156.1 && \
+    cp "$(find /usr/local/lib/node_modules/@openai/codex -path '*/vendor/*/bin/codex' -type f -print -quit)" /codex && \
+    /codex --version
+
 # Final minimal runtime image
 FROM python:3.13-alpine
 
@@ -86,6 +92,7 @@ COPY --chmod=755 main.py entrypoint.sh healthcheck.sh ./
 COPY downtify ./downtify
 
 COPY --from=frontend-builder /frontend/dist ./frontend/dist
+COPY --from=dj-builder /codex /usr/local/bin/codex
 
 # Normalize scripts to Unix line endings
 RUN sed -i 's/\r$//g' entrypoint.sh healthcheck.sh

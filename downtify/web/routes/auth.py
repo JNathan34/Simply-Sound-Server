@@ -16,7 +16,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
-from downtify.auth import access, browser_login, chat, recovery, social
+from downtify.auth import access, browser_login, chat, dj, recovery, social
 from downtify.auth.core import (
     SESSION_COOKIE,
     SESSION_TTL,
@@ -114,6 +114,12 @@ def message_media(request: Request, key: int):
             'Content-Disposition': 'attachment',
         },
     )
+
+
+@router.post('/api/puffdeck/dj')
+async def personal_dj(request: Request, response: Response, cmd: dj.Mix):
+    response.headers['Cache-Control'] = 'private, no-store'
+    return await dj.jobs.request(_listener(request), cmd, app_state.state.play_history)
 
 
 @router.post('/api/puffdeck')

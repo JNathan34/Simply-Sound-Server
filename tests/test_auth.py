@@ -1637,3 +1637,24 @@ def test_browser_login_deny_expire_cancel_revoke(client, monkeypatch):
     app_state.state.auth.revoke_user(app_state.state.auth.users.authenticate('listener',PASSWORD)['id'])
     assert client.post(path+'poll', json=revoked).status_code == 410
     assert not client.get('/api/auth/status').json()['signed_in']
+
+
+def test_dj_requires_linked_device_and_revokes_its_login(client, tmp_path, monkeypatch):
+    from downtify.auth import dj
+
+    store = app_state.state.auth
+    device, token = store.create_device('Phone', user_id=1)
+    endpoint = '/api/puffdeck/dj'
+    headers = {'Authorization': f'Bearer {token}'}
+    status = {'action': 'status'}
+    assert client.post(endpoint, json=status).status_code in (401, 403)
+    monkeypatch.setenv('SIMPLY_DJ_HOME', str(tmp_path / 'logins'))
+    monkeypatch.setattr(dj.shutil, 'which', lambda _: 'codex')
+    response = client.post(endpoint, json=status, headers=headers)
+    assert response.status_code == 200 and response.json() == {}
+    assert 'no-store' in response.headers['cache-control']
+    key = tmp_path / 'logins' / dj.identity(1, device['id'])
+    key.write_text('fixture')
+    store.revoke_device(device['id'])
+    assert not key.exists()
+    assert client.post(endpoint, json=status, headers=headers).status_code == 401

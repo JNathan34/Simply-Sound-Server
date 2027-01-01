@@ -14,6 +14,7 @@ services:
     volumes:
       - ./docker/downloads:/downloads
       - ./docker/data:/data
+      - dj-login:/var/lib/simply-dj
       # Existing music folders (container path goes in Settings):
       # - ./mp3:/music/collection
       # slskd's download folder, when using the slskd audio source:
@@ -23,6 +24,7 @@ services:
       # PostgreSQL connection (the opt-in `postgres` service below). Left
       # unset, Downtify keeps using the SQLite files under /data.
       # DATABASE_URL: postgresql://downtify:${POSTGRES_PASSWORD:-downtify}@postgres:5432/downtify
+      SIMPLY_DJ_HOME: /var/lib/simply-dj
       SIMPLY_ACCOUNT_REQUESTS: "${SIMPLY_ACCOUNT_REQUESTS:-true}"
       DOWNTIFY_TRASH: true
       # slskd polling: active/idle interval, shared snapshot TTL (seconds),
@@ -63,4 +65,5 @@ services:
       start_period: 10s
 
 volumes:
+  dj-login:
   pgdata:

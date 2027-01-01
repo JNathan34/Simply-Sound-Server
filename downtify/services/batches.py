@@ -247,6 +247,7 @@ async def process_batch(
     cover_url: Optional[str] = None,
     user_id: int = 0,
     as_album: bool = False,
+    append_to: Optional[str] = None,
 ) -> None:
     # Keep the original jobs so removing and re-adding an id cannot
     # make a deferred worker start the replacement with stale options.
@@ -372,6 +373,9 @@ async def process_batch(
     if wants_m3u:
         await _write_batch_m3u(songs, resolved, playlist_name, playlist_subdir)
 
+    if append_to and await asyncio.to_thread(_append_downloads, append_to, user_id, resolved):
+        await state.connections.broadcast({'type': 'playlists_changed'})
+
     await _finish_playlist_batch(
         songs,
         resolved,
@@ -381,6 +385,23 @@ async def process_batch(
         spotify_track_count=spotify_track_count,
         generate_m3u=generate_m3u,
     )
+
+
+def _append_downloads(name, uid, resolved):
+    from downtify.playlists.manual import ManualPlaylistError, edit_manual_playlist
+
+    owners = state.manual_playlist_owners
+    if not uid or owners is None or owners.owner(name) != uid:
+        return False
+    files = [resolved[i] for i in sorted(resolved) if resolved[i]]
+    if not files:
+        return False
+    try:
+        edit_manual_playlist(app_state.library_context(), name, add=files)
+    except ManualPlaylistError:
+        logger.warning('Could not append downloads to an edited or removed playlist')
+        return False
+    return True
 
 
 async def _finish_playlist_batch(
@@ -1231,6 +1252,7 @@ async def submit_playlist_batch(
     user_id: int = 0,
     as_album: bool = False,
     queued_by: str = '',
+    append_to: Optional[str] = None,
 ) -> dict[str, Any]:
     """Queue *songs* as one batch. *queued_by* is what the queue says
     put them there (``download_service.QUEUED_BY_KINDS``); by default a
@@ -1275,6 +1297,7 @@ async def submit_playlist_batch(
             cover_url=cover_url,
             user_id=user_id,
             as_album=as_album,
+            **({'append_to': append_to} if append_to else {}),
         ),
         name='playlist-batch',
     )

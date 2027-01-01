@@ -845,6 +845,12 @@ class AuthStore:
             )
             revoked = cur.rowcount > 0
         self._signed_in.clear()
+        if revoked:
+            from downtify.auth import dj
+
+            device = self.get_device(device_id)
+            if device:
+                dj.revoke(device['user_id'], device_id)
         return revoked
 
     def revoke_user(self, user_id: int, keep_session: str = '') -> list[str]:
@@ -866,14 +872,22 @@ class AuthStore:
                 (_iso(_now()), user_id),
             )
         self.end_user_sessions(user_id, keep_session)
+        if ids:
+            from downtify.auth import dj
+
+            for device_id in ids:
+                dj.revoke(user_id, device_id)
         return ids
 
     def revoke_everything(self) -> None:
         """Sign every device and browser out, and void every signed URL
         (a new signing key)."""
 
+        from downtify.auth import dj
+
         with self._lock:
             with self._connect() as conn:
+                devices = conn.execute('SELECT user_id, id FROM auth_devices WHERE revoked_at IS NULL').fetchall()
                 conn.execute(
                     'UPDATE auth_devices SET revoked_at = ? '
                     'WHERE revoked_at IS NULL',
@@ -881,6 +895,8 @@ class AuthStore:
                 )
                 conn.execute('DELETE FROM auth_sessions')
             self.signer.rotate()
+        for row in devices:
+            dj.revoke(row['user_id'], row['id'])
         self._signed_in.clear()
 
     def reset(self) -> dict[str, Any]:
@@ -1035,6 +1051,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         # (the routes check whose), and a WebSocket ticket.
         (_m('POST'), r'^/api/auth/ws-ticket$', CLIENT),
         (_m('POST'), r'^/api/puffdeck$', CLIENT),
+        (_m('POST'), r'^/api/puffdeck/dj$', CLIENT),
         (_m('POST'), r'^/api/puffdeck/upload/[0-9]+$', CLIENT),
         (_m('GET'), r'^/api/puffdeck/media/[0-9]+$', CLIENT),
         (_READ, r'^/api/me$', CLIENT),

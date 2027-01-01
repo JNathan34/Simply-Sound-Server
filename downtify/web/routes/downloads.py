@@ -534,6 +534,18 @@ async def download_batch_endpoint(request: Request) -> dict[str, Any]:
                 download_service.ALREADY_IN_LIBRARY: owned,
             }
     await quota.ensure_storage_quota(request)
+    append_to = payload.get('append_to')
+    if append_to is not None:
+        if not isinstance(append_to, str) or not append_to.strip() or len(songs) > 100:
+            raise HTTPException(400, 'Invalid playlist')
+        entry = await asyncio.to_thread(access.require_playlist_visible, append_to, request, manage=True)
+        owners = state.manual_playlist_owners
+        uid = deps.request_user_id(request)
+        if (not uid or not entry.get('manual') or owners is None
+                or await asyncio.to_thread(owners.owner, append_to) != uid):
+            raise HTTPException(403)
+        if payload.get('playlist_url') or payload.get('playlist_name'):
+            raise HTTPException(400)
     playlist_url = str(payload.get('playlist_url') or '')
     generate_m3u = bool(payload.get('generate_m3u', True))
     # No real Spotify/YouTube Music playlist id backs this batch (e.g. an
@@ -582,6 +594,7 @@ async def download_batch_endpoint(request: Request) -> dict[str, Any]:
         cover_url=cover_url,
         user_id=deps.request_user_id(request),
         as_album=as_album,
+        **({'append_to': append_to} if append_to else {}),
     )
     if payload.get('skip_if_in_library') is True:
         result[download_service.ALREADY_IN_LIBRARY] = owned
