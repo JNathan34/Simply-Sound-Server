@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from PIL import Image
 from pydantic import BaseModel, Field
 
-from downtify.auth import chat, dj_chats, listening
+from downtify.auth import chat, dj_chats, listening, preview_friend
 from downtify.auth.banner import MAX_ENCODED, BannerCrop, animated_banner
 
 
@@ -130,6 +130,7 @@ class Social:
                     enabled INTEGER NOT NULL
                 )""")
             chat.init(conn)
+            preview_friend.init(conn)
             listening.init(conn)
             dj_chats.init(conn)
 
@@ -190,7 +191,14 @@ class Social:
                         result['presence'] = self.presence(
                             conn, uid, players, result, cmd.peer
                         )
+                        preview_friend.presence(conn, uid, result, cmd.peer)
             return result
+        if cmd.peer == preview_friend.PEER and cmd.action != 'friends':
+            with self.db.transaction(lock=True) as conn:
+                result = preview_friend.command(conn, uid, cmd)
+                if result is None:
+                    return friends(conn, uid, Command(action='friends'))
+                return result
         if cmd.action == 'search':
             with self.db.connect() as conn:
                 return search(conn, uid, cmd.query)
@@ -332,7 +340,7 @@ def profile(conn, uid, *, own=False):
                     ON l.sender=r.recipient AND l.recipient=r.sender WHERE l.sender=?""",
         (uid,),
     ).fetchone()
-    result = dict(row, friends=count['n'])
+    result = dict(row, friends=count['n'] + int(own and preview_friend.enabled(conn, uid)))
     result['pins'] = list(
         filter(
             None,
@@ -432,9 +440,9 @@ def friends(conn, uid, cmd):
         WHERE i.recipient=? ORDER BY i.sent DESC LIMIT 100""",
         (uid,),
     ).fetchall()
-    return dict(
-        people=chat.previews(conn, uid, people), inbox=[dict(r) for r in inbox]
-    )
+    entries = chat.previews(conn, uid, people)
+    preview_friend.friend(conn, uid, entries)
+    return dict(people=entries, inbox=[dict(r) for r in inbox])
 
 
 def search(conn, uid, query):

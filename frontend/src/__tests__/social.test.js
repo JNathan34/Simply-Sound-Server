@@ -1,12 +1,28 @@
 import { describe, expect, it } from 'vitest'
 import {
   friendsFirst,
+  sharedCollection,
   readSocial,
   roomSnapshot,
   messagePage,
   avatar,
 } from '../lib/social'
 import { entryScript } from '../lib/webUpdate'
+
+it('opens only same-server album and playlist cards with their original names', () => {
+  const server = 'https://music.test'
+  const parse = (link) => sharedCollection('Listen\n' + link, server)
+  expect(parse(server + '/library/playlist?name=A%20%26%20B').to).toEqual({
+    name: 'Playlist',
+    query: { name: 'A & B' },
+  })
+  expect(
+    parse(server + '/library/album?artist=North&title=Lights&albumId=a').to.name
+  ).toBe('Album')
+  expect(parse(server + '.invalid/library/playlist?name=Bad')).toBeNull()
+  expect(parse('javascript:alert(1)')).toBeNull()
+  expect(parse(server + '/library/playlist')).toBeNull()
+})
 
 describe('Simply Sound web and mobile social contract', () => {
   it('keeps the exact server identifiers for media, unsend and chat pagination', () => {

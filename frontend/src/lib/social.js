@@ -9,6 +9,42 @@ export function readSocial(raw) {
   )
 }
 
+// Android shares collections as a human label followed by a same-server URL.
+// Rebuild a local route from known fields only. Other URLs stay ordinary text.
+export function sharedCollection(text, origin) {
+  const lines = text.split('\n')
+  let url
+  try {
+    url = new URL(lines.pop())
+  } catch {
+    return null
+  }
+  if (url.origin !== origin || url.username || url.password) return null
+  const label = lines[0]?.trim()
+  const params = url.searchParams
+  const name = params.get('name')
+  if (url.pathname === '/library/playlist' && name?.trim())
+    return {
+      label: label || name,
+      type: 'playlist',
+      to: { name: 'Playlist', query: { name } },
+    }
+  const artist = params.get('artist')
+  const title = params.get('title')
+  if (
+    url.pathname === '/library/album' &&
+    artist?.trim() &&
+    title?.trim() &&
+    params.get('albumId')
+  )
+    return {
+      label: label || title,
+      type: 'album',
+      to: { name: 'Album', query: { artist, title } },
+    }
+  return null
+}
+
 export function avatar(value) {
   if (!value) return ''
   const type = value.startsWith('R0lG')

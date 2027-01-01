@@ -84,7 +84,38 @@
         :class="{ mine: message.mine }"
       >
         <div class="bubble">
-          <p v-if="message.kind === 'text'" class="whitespace-pre-wrap">
+          <RouterLink
+            v-if="message.collection"
+            :to="message.collection.to"
+            class="flex items-center gap-3 text-left"
+          >
+            <AppIcon
+              :name="message.collection.type === 'album' ? 'music' : 'playlist'"
+              :size="23"
+            />
+            <span class="min-w-0">
+              <strong class="block line-clamp-2">{{
+                message.collection.label
+              }}</strong>
+              <span class="text-sm">Open {{ message.collection.type }}</span>
+            </span>
+          </RouterLink>
+          <button
+            v-else-if="message.look"
+            type="button"
+            class="flex items-center gap-3 text-left"
+            @click="copyLook(message.body)"
+          >
+            <span
+              class="size-9 rounded-full"
+              :style="{ background: message.look }"
+            />
+            <span
+              ><strong class="block">Simply Sound look</strong
+              ><span class="text-sm">Copy code</span></span
+            >
+          </button>
+          <p v-else-if="message.kind === 'text'" class="whitespace-pre-wrap">
             {{ message.body }}
           </p>
           <template v-else-if="message.kind === 'song'">
@@ -244,7 +275,7 @@ import MessageMedia from './MessageMedia.vue'
 import SongPicker from './SongPicker.vue'
 import { social } from '/src/model/social'
 import { rooms } from '/src/model/rooms'
-import { messagePage } from '/src/lib/social'
+import { messagePage, sharedCollection } from '/src/lib/social'
 import API from '/src/model/api'
 import { usePlayer } from '/src/model/player'
 import { useUi } from '/src/model/ui'
@@ -265,6 +296,42 @@ const draft = ref(''),
   upload = ref(null),
   working = ref(false)
 const { tracks, session } = rooms
+function chatCard(message) {
+  if (message.kind !== 'text') return message
+  const collection = sharedCollection(message.body, window.location.origin)
+  if (collection) return { ...message, collection }
+  if (message.body.startsWith('SS1:') && message.body.length <= 1024) {
+    try {
+      const look = JSON.parse(message.body.slice(4))
+      if (
+        look &&
+        typeof look === 'object' &&
+        !Array.isArray(look) &&
+        !look.photo
+      ) {
+        const color = (v, fallback) =>
+          Number.isInteger(v)
+            ? '#' + (v & 0xffffff).toString(16).padStart(6, '0')
+            : fallback
+        return {
+          ...message,
+          look: `linear-gradient(135deg, ${color(look.accent, '#1ed760')}, ${color(look.secondary, '#254333')})`,
+        }
+      }
+    } catch {
+      // Leave malformed shares visible as their original text.
+    }
+  }
+  return message
+}
+async function copyLook(code) {
+  try {
+    await navigator.clipboard.writeText(code)
+    ui.toast('Theme code copied.')
+  } catch {
+    ui.toast('Clipboard access is unavailable.')
+  }
+}
 const invitation = computed(() =>
   social.invitations.value.find((i) => i.sender.id === peer)
 )
@@ -371,7 +438,11 @@ async function read(older = false) {
     const first = !ready.value
     const latestChanged = data.messages[0]?.id !== messages.value.at(-1)?.id
     if (older || first || messages.value.length <= 50) more.value = data.more
-    messages.value = messagePage(messages.value, data.messages, older)
+    messages.value = messagePage(
+      messages.value,
+      data.messages.map(chatCard),
+      older
+    )
     ready.value = true
     error.value = false
     if (data.messages.some((m) => m.kind === 'song'))

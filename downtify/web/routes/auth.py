@@ -16,7 +16,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
-from downtify.auth import access, browser_login, chat, dj, dj_chats, listening, recovery, social
+from downtify.auth import access, browser_login, chat, dj, dj_chats, listening, preview_friend, recovery, social
 from downtify.auth.core import (
     SESSION_COOKIE,
     SESSION_TTL,
@@ -92,19 +92,19 @@ def _listener(request: Request) -> Principal:
 async def upload_message(request: Request, peer: int):
     uid = _listener(request).user_id
     db = _store().users.db
-    await asyncio.to_thread(chat.check_upload, db, uid, peer)
+    await asyncio.to_thread(preview_friend.check_upload, db, uid, peer)
     payload = bytearray()
     async for chunk in request.stream():
         if len(payload) + len(chunk) > chat.MAX_FILE:
             raise HTTPException(413)
         payload.extend(chunk)
-    return await asyncio.to_thread(chat.upload, db, uid, peer, bytes(payload))
+    return await asyncio.to_thread(preview_friend.upload, db, uid, peer, bytes(payload))
 
 
 @router.get('/api/puffdeck/media/{key}')
 def message_media(request: Request, key: int):
     uid = _listener(request).user_id
-    media, content = chat.download(_store().users.db, uid, key)
+    media, content = preview_friend.download(_store().users.db, uid, key)
     return Response(
         content,
         media_type=media,
@@ -149,11 +149,12 @@ def sound_social(request: Request, response: Response, cmd: social.Command):
     history = app_state.state.play_history
     # Only presence() can grant access to this specific friend's history.
     card = result.get('profileActivity')
-    if card and not card['playing'] and history is not None:
+    if card and not card['playing'] and card['id'] != preview_friend.PEER and history is not None:
         card.update(history.last_song(card['id']))
     owner = cmd.peer or me.user_id
     if (
         profile
+        and owner != preview_friend.PEER
         and history is not None
         and (owner == me.user_id or profile['shareStats'])
     ):

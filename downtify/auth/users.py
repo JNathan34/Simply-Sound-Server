@@ -659,6 +659,12 @@ class UserStore:
                 )
                 # SQLite connections do not all enforce ON DELETE CASCADE.
                 conn.execute(
+                    'DELETE FROM sound_preview_messages WHERE owner=?', (user_id,)
+                )
+                conn.execute(
+                    'DELETE FROM sound_preview_friend WHERE owner=?', (user_id,)
+                )
+                conn.execute(
                     'DELETE FROM sound_video_links WHERE user_id = ?', (user_id,)
                 )
                 conn.execute(

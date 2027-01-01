@@ -10,6 +10,7 @@ import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from io import BytesIO
 from ipaddress import ip_network
 from pathlib import Path
 from types import SimpleNamespace
@@ -22,12 +23,14 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute, APIWebSocketRoute
 from joserfc import jwt
 from joserfc.jwk import RSAKey
+from PIL import Image
 from starlette.routing import Mount, Route
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
 from downtify.auth import activity, social, video_links
 from downtify.auth import core as auth
+from downtify.auth import preview_friend as bot
 from downtify.auth.core import (
     ADMIN,
     CLIENT,
@@ -1608,6 +1611,200 @@ def activity_clock(monkeypatch):
         activity, 'time', SimpleNamespace(monotonic=lambda: clock[0])
     )
     return clock, players
+
+
+@pytest.fixture
+def preview_contact(client, activity_clock, tmp_path, monkeypatch):
+    history = PlayHistory(tmp_path / 'preview.db')
+    monkeypatch.setattr(app_state.state, 'play_history', history)
+    users = app_state.state.auth.users
+    path = '/api/puffdeck'
+    clock = [1_700_000_000]
+    monkeypatch.setattr(bot, 'time_ns', lambda: clock[0] * bot.SECOND)
+
+    def login(name):
+        uid = users.create(name, PASSWORD)['id']
+        token = _sign_in_app(client, name).json()['token']
+        return uid, {'Authorization': 'Bearer ' + token}
+
+    uid, owner = login('previewOwner')
+    _, stranger = login('otherListener')
+
+    def call(actor, action, status=200, **kwargs):
+        r = client.post(
+            path, headers=actor, json=dict(action=action, **kwargs)
+        )
+        assert r.status_code == status, r.text[:100]
+        if status == 200:
+            assert 'no-store' in r.headers['cache-control']
+        return r.json()
+
+    def send(action, **kwargs):
+        return call(owner, action, peer=bot.PEER, **kwargs)
+
+    buf = BytesIO()
+    Image.new('RGB', (20, 20), 'orange').save(buf, 'JPEG')
+    picture = buf.getvalue()
+    catalog = dict(
+        songs=[
+            dict(
+                id=str(i),
+                title=f'Song {i}',
+                artist='Artist',
+                album='LP',
+                album_id='lp',
+                duration=80,
+            )
+            for i in range(4)
+        ],
+        lists=[dict(name='A & B', count=12)],
+        base='https://example.test',
+    )
+
+    def install():
+        with users.db.transaction(lock=True) as conn:
+            bot.install(
+                conn,
+                uid,
+                catalog,
+                'avatar',
+                'thumb',
+                'banner',
+                [('photo', 'image/jpeg', picture)],
+            )
+
+    assert not call(owner, 'friends')['people']
+    install()
+    assert not users.get(bot.PEER)
+    return SimpleNamespace(
+        call=call,
+        send=send,
+        install=install,
+        uid=uid,
+        users=users,
+        history=history,
+        picture=picture,
+        clock=clock,
+        owner=owner,
+        stranger=stranger,
+        path=path,
+    )
+
+
+def test_private_preview_access(preview_contact):
+    c = preview_contact
+    call, send, owner, stranger = c.call, c.send, c.owner, c.stranger
+    (person,) = call(owner, 'friends')['people']
+    assert person['state'] == 'friend'
+    assert person['id'] == bot.PEER
+    assert person['avatar'] == 'thumb'
+    assert call(owner, 'profile')['profile']['friends'] == 1
+    profile = send('profile', foreground=True)
+    assert profile['profile']['friends'] == 1
+    assert profile['profile']['pins'] == ['0', '1', '2']
+    assert profile['profile']['totals']['plays'] > 4
+    assert profile['profileActivity']['playing']
+    assert profile['profileActivity']['title'] == 'Song 0'
+    assert send('room_inbox', foreground=True)['presence'][0]['id'] == bot.PEER
+    assert not call(stranger, 'friends')['people']
+    assert not call(stranger, 'search', query='echo')['people']
+    assert not call(
+        stranger, 'room_inbox', foreground=True, peer=bot.PEER
+    ).get('profileActivity')
+    assert not call(stranger, 'room_inbox', foreground=True)['presence']
+    for action in (
+        'profile',
+        'invite',
+        'accept',
+        'remove',
+        'send',
+        'message',
+        'messages',
+        'read',
+        'unsend',
+    ):
+        call(stranger, action, 403, peer=bot.PEER, text='test', track='test')
+
+
+def test_private_preview_messages(client, preview_contact):
+    c = preview_contact
+    send, owner, stranger = c.send, c.owner, c.stranger
+    path, picture = c.path, c.picture
+    messages = send('messages')['messages']
+    assert {m['mine'] for m in messages} == {False, True}
+    assert any(m['kind'] == 'song' and not m['mine'] for m in messages)
+    assert any(
+        '/library/playlist?name=A%20%26%20B' in m['body'] for m in messages
+    )
+    assert any(
+        '/library/album?' in m['body'] and 'albumId=lp' in m['body']
+        for m in messages
+    )
+    assert any(m['body'].startswith('SS1:') for m in messages)
+    photo = next(m for m in messages if m['kind'] == 'photo')
+    media = f'{path}/media/{photo["id"]}'
+    assert client.get(media, headers=owner).content == picture
+    assert client.get(media, headers=stranger).status_code == 404
+    upload = f'{path}/upload/{bot.PEER}'
+    assert (
+        client.post(upload, headers=stranger, content=picture).status_code
+        == 403
+    )
+    assert (
+        client.post(upload, headers=owner, content=picture).status_code == 200
+    )
+    send('send', track='2')
+    sent = send('message', text='hello')['messages'][0]
+    assert sent['status'] == 'seen'
+    before = send('messages')['messages']
+    c.install()
+    assert send('messages')['messages'] == before
+    send('unsend', before=sent['id'])
+    assert sent not in send('messages')['messages']
+    for _ in range(8):
+        send('message', text='/samples')
+    page = send('messages')
+    assert page['more']
+    assert len(page['messages']) == 50
+    assert send('messages', before=page['messages'][-1]['id'])['messages']
+    assert not c.history.profile_totals(c.uid)['plays']
+    assert not send('remove')['people']
+    assert client.get(media, headers=owner).status_code == 404
+    c.call(owner, 'messages', 403, peer=bot.PEER)
+    c.install()
+    uid, users = c.uid, c.users
+    users.delete(uid)
+    with users.db.connect() as conn:
+        assert not bot.enabled(conn, uid)
+        assert not conn.execute(
+            'SELECT 1 FROM sound_preview_messages WHERE owner=?', (uid,)
+        ).fetchone()
+
+
+def test_private_preview_activity(preview_contact):
+    send, clock = preview_contact.send, preview_contact.clock
+    send('message', text='/last')
+    clock[0] += 155
+    offline = send('room_inbox', foreground=True)
+    assert not offline['presence']
+    assert offline['profileActivity']['title'] == 'Song 0'
+    assert not offline['profileActivity']['online']
+    send('message', text='/next')
+    assert (
+        send('profile', foreground=True)['profileActivity']['title']
+        == 'Song 1'
+    )
+    send('message', text='/history')
+    assert [m['body'] for m in send('messages')['messages'][:3]][::-1] == [
+        '0',
+        '3',
+        '2',
+    ]
+    send('message', text='/auto')
+    clock[0] += 240
+    assert not send('profile', foreground=True)['profileActivity']['playing']
+    clock[0] += bot.BREAK
+    assert send('profile', foreground=True)['profileActivity']['playing']
 
 
 def test_live_friend_activity(client, activity_clock, tmp_path, monkeypatch):
