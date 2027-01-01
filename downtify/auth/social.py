@@ -33,6 +33,10 @@ class Profile(BaseModel):
 class Command(BaseModel):
     action: str = Field(max_length=20)
     foreground: bool = False
+    manualRead: bool = False
+    receipts: list[Annotated[int, Field(gt=0, le=2**63 - 1)]] = Field(
+        default_factory=list, max_length=100
+    )
     roomId: str = Field(default='', max_length=32)
     roster: int = Field(default=0, ge=0)
     peer: int = Field(default=0, ge=0, le=2147483647)
@@ -178,7 +182,9 @@ class Social:
             with self.db.connect() as conn:
                 return search(conn, uid, cmd.query)
         if cmd.action == 'messages':
-            return chat.history(self.db, uid, cmd.peer, cmd.before)
+            return chat.history(self.db, uid, cmd.peer, cmd.before, cmd.manualRead)
+        if cmd.action in {'read', 'delivered'}:
+            return chat.acknowledge(self.db, uid, cmd)
         if cmd.action == 'update_profile':
             data = cmd.profile
             require(data and not cmd.peer, 422)

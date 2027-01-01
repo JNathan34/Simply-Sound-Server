@@ -8,6 +8,8 @@ from time import time_ns
 from fastapi import HTTPException
 from PIL import Image
 
+from downtify.core.db.config import Dialect
+
 MAX_FILE = 20 * 1024 * 1024
 MAX_TOTAL = 256 * 1024 * 1024
 
@@ -24,6 +26,17 @@ def init(conn):
     conn.execute("""
         CREATE INDEX IF NOT EXISTS sound_thread ON sound_messages(sender, recipient, sent)
     """)
+    if conn.dialect is Dialect.POSTGRES:
+        conn.execute(
+            'ALTER TABLE sound_messages ADD COLUMN IF NOT EXISTS delivered INTEGER NOT NULL DEFAULT 0'
+        )
+    elif not any(
+        row['name'] == 'delivered'
+        for row in conn.execute('PRAGMA table_info(sound_messages)').fetchall()
+    ):
+        conn.execute(
+            'ALTER TABLE sound_messages ADD COLUMN delivered INTEGER NOT NULL DEFAULT 0'
+        )
 
     conn.execute("""
         CREATE INDEX IF NOT EXISTS sound_unread ON sound_messages(recipient, sender, sent)
@@ -35,7 +48,7 @@ def unread_alerts(conn, uid):
     """One summary per mutual friend. Reading alerts never marks messages seen."""
     rows = conn.execute(
         """
-        SELECT m.sender, m.kind, m.body, m.sent, unread.n,
+        SELECT m.sender, m.kind, m.body, m.sent, unread.n, m.delivered,
                COALESCE(NULLIF(p.name,''),u.username) AS name
         FROM (
             SELECT sender, max(sent) AS latest, count(*) AS n
@@ -55,6 +68,7 @@ def unread_alerts(conn, uid):
             name=row['name'],
             state='friend',
             latest=row['sent'] // 1000000,
+            delivery=0 if row['delivered'] else row['sent'],
             unread=row['n'],
             preview=preview(row),
         )
@@ -113,8 +127,43 @@ def previews(conn, uid, people):
     return sorted(results, key=lambda entry: -entry.get('latest', 0))
 
 
-def message(key, mine, kind, body):
-    return dict(id=key, mine=mine, kind=kind, body=body, time=key // 1000000)
+def message(key, mine, kind, body, status='sent'):
+    return dict(
+        id=key,
+        mine=mine,
+        kind=kind,
+        body=body,
+        time=key // 1000000,
+        status=status,
+    )
+
+
+def acknowledge(db, uid, cmd):
+    """A client confirms receipt of an inbox preview or viewing a thread.
+
+    Only acknowledge up to an actual incoming message, never a newer send
+    racing the response or a message belonging to a different recipient.
+    """
+    with db.transaction(lock=True) as conn:
+        if cmd.action == 'read':
+            check(conn, uid, cmd.peer)
+            conn.execute(
+                """UPDATE sound_messages SET seen=1
+                   WHERE sender=? AND recipient=? AND seen=0 AND sent<=?
+                   AND EXISTS (SELECT 1 FROM sound_messages
+                               WHERE sender=? AND recipient=? AND sent=?)""",
+                (cmd.peer, uid, cmd.before, cmd.peer, uid, cmd.before),
+            )
+        else:
+            for key in set(cmd.receipts):
+                conn.execute(
+                    """UPDATE sound_messages SET delivered=1
+                       WHERE recipient=? AND seen=0 AND delivered=0 AND sent<=?
+                       AND sender=(SELECT sender FROM sound_messages
+                                   WHERE recipient=? AND sent=?)""",
+                    (uid, key, uid, key),
+                )
+    return {}
 
 
 def save(conn, uid, peer, kind, body='', mime='', content=None):
@@ -139,17 +188,23 @@ def save(conn, uid, peer, kind, body='', mime='', content=None):
     return dict(messages=[message(key, True, kind, body)])
 
 
-def history(db, uid, peer, before):
+def history(db, uid, peer, before, manual_read=False):
     with db.connect() as conn:
         check(conn, uid, peer)
         rows = conn.execute(
             """
-            SELECT sent,sender,kind,body,seen FROM sound_messages WHERE sent<? AND (
+            SELECT sent,sender,kind,body,seen,delivered FROM sound_messages WHERE sent<? AND (
                (sender=? AND recipient=?) OR (sender=? AND recipient=?))
             ORDER BY sent DESC LIMIT 51""",
             (before or 2**63 - 1, uid, peer, peer, uid),
         ).fetchall()
-    if not before and any(r['sender'] == peer and not r['seen'] for r in rows):
+    # Older clients mark read by opening the latest page. New clients
+    # acknowledge only after rendering an incoming message in the viewport.
+    if (
+        not manual_read
+        and not before
+        and any(r['sender'] == peer and not r['seen'] for r in rows)
+    ):
         with db.transaction(lock=True) as conn:
             check(conn, uid, peer)
             conn.execute(
@@ -159,7 +214,17 @@ def history(db, uid, peer, before):
             )
     return dict(
         messages=[
-            message(r['sent'], r['sender'] == uid, r['kind'], r['body'])
+            message(
+                r['sent'],
+                r['sender'] == uid,
+                r['kind'],
+                r['body'],
+                'seen'
+                if r['seen']
+                else 'delivered'
+                if r['delivered']
+                else 'sent',
+            )
             for r in rows[:50]
         ],
         more=len(rows) > 50,

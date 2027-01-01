@@ -1,5 +1,5 @@
 <template>
-  <div class="chat-column">
+  <div class="chat-column" @keydown.esc="attachments = false" :style="viewport">
     <header class="flex items-center gap-3 border-b border-line-2 px-4 py-3">
       <RouterLink
         :to="{ name: 'Friends' }"
@@ -33,7 +33,12 @@
         ><span class="sm:hidden">{{ invited ? 'Sent' : 'Invite' }}</span>
       </button>
     </header>
-    <div ref="list" class="chat-scroll" @scroll="scrolled">
+    <div
+      ref="list"
+      class="chat-scroll"
+      @scroll="scrolled"
+      @click="attachments = false"
+    >
       <button
         v-if="more"
         class="sound-btn quiet mx-auto"
@@ -64,6 +69,11 @@
         v-for="message in messages"
         :key="message.id"
         class="chat-row group"
+        :data-incoming="
+          !message.mine && message.status && message.status !== 'seen'
+            ? message.id
+            : undefined
+        "
         :class="{ mine: message.mine }"
       >
         <div class="bubble">
@@ -98,12 +108,42 @@
             <span v-else>Song unavailable</span>
           </template>
           <MessageMedia v-else :message="message" />
-          <time :title="new Date(message.time).toLocaleString()">{{
-            new Date(message.time).toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit',
-            })
-          }}</time>
+          <div class="message-stamp">
+            <time :title="new Date(message.time).toLocaleString()">{{
+              new Date(message.time).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+            }}</time>
+            <span
+              v-if="message.mine"
+              class="receipt"
+              :class="{ seen: message.status === 'seen' }"
+              role="img"
+              :aria-label="receiptLabel(message)"
+              :title="receiptLabel(message)"
+            >
+              <svg
+                viewBox="0 0 20 14"
+                width="19"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path
+                  v-if="
+                    message.status === 'seen' || message.status === 'delivered'
+                  "
+                  d="m1 7 4 4 8-9 M9 9l2 2 8-9"
+                />
+                <path v-else d="m5 7 4 4 8-9" />
+              </svg>
+            </span>
+          </div>
         </div>
         <button
           v-if="message.mine"
@@ -117,41 +157,59 @@
       </div>
     </div>
     <Invitation v-if="invitation" :invite="invitation" class="mx-3" />
-    <form class="flex items-end gap-2 p-3 sm:p-4" @submit.prevent="send()">
+    <div
+      v-if="attachments"
+      class="chat-tools"
+      role="group"
+      aria-label="Attachments"
+    >
       <button
         type="button"
-        title="Share a song"
-        aria-label="Share a song"
-        class="round-action"
-        @click="picker = true"
+        @click="choose('image/jpeg,image/png,image/webp,image/gif')"
       >
-        <AppIcon name="music" :size="19" />
+        <AppIcon name="image" />Photo or GIF
       </button>
-      <button
-        type="button"
-        title="Send a photo, GIF or video"
-        aria-label="Send a photo, GIF or video"
-        class="round-action"
-        @click="upload.click()"
-      >
-        <AppIcon name="image" :size="19" />
+      <button type="button" @click="choose('video/mp4')">
+        <AppIcon name="film" />Video
       </button>
-      <input
-        ref="upload"
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif,video/mp4"
-        class="hidden"
-        @change="attach"
-      />
-      <textarea
-        v-model="draft"
-        aria-label="Message"
-        placeholder="Message"
-        rows="1"
-        maxlength="2000"
-        class="message-input"
-        @keydown.enter.exact="onEnter"
-      />
+      <button type="button" aria-label="Share a song" @click="openSongs">
+        <AppIcon name="music" />Song
+      </button>
+    </div>
+    <form class="chat-form" @submit.prevent="send()">
+      <div class="composer">
+        <button
+          type="button"
+          :title="attachments ? 'Close attachments' : 'Attach'"
+          :aria-label="attachments ? 'Close attachments' : 'Attach'"
+          :aria-expanded="attachments"
+          class="round-action"
+          @click="attachments = !attachments"
+        >
+          <AppIcon
+            name="plus"
+            :size="22"
+            :class="{ 'rotate-45': attachments }"
+          />
+        </button>
+        <input
+          ref="upload"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4"
+          class="hidden"
+          @change="attach"
+        />
+        <textarea
+          v-model="draft"
+          aria-label="Message"
+          placeholder="Message"
+          rows="1"
+          maxlength="2000"
+          class="message-input"
+          @focus="attachments = false"
+          @keydown.enter.exact="onEnter"
+        />
+      </div>
       <button
         class="round-action primary"
         aria-label="Send message"
@@ -193,6 +251,8 @@ const messages = ref([]),
   loading = ref(false),
   more = ref(false)
 const draft = ref(''),
+  attachments = ref(false),
+  viewport = ref({}),
   picker = ref(false),
   list = ref(null),
   upload = ref(null),
@@ -213,6 +273,80 @@ let atEnd = true,
 function scrolled() {
   const el = list.value
   atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 70
+  scheduleSeen()
+}
+function receiptLabel(message) {
+  return message.status === 'seen'
+    ? 'Seen'
+    : message.status === 'delivered'
+      ? 'Delivered'
+      : 'Sent'
+}
+function openSongs() {
+  attachments.value = false
+  picker.value = true
+}
+function choose(accept) {
+  attachments.value = false
+  upload.value.accept = accept
+  upload.value.click()
+}
+let lastSeen = 0n,
+  seenTimer,
+  confirming = false
+function scheduleSeen() {
+  clearTimeout(seenTimer)
+  if (alive) seenTimer = setTimeout(confirmSeen, 250)
+}
+async function confirmSeen() {
+  const el = list.value
+  if (
+    !alive ||
+    !el ||
+    document.hidden ||
+    !document.hasFocus() ||
+    confirming ||
+    picker.value ||
+    document.querySelector('[role="dialog"],dialog[open]')
+  )
+    return
+  const bounds = el.getBoundingClientRect()
+  const row = Array.from(el.querySelectorAll('[data-incoming]'))
+    .reverse()
+    .find((r) => {
+      const box = r.getBoundingClientRect()
+      const top = Math.max(bounds.top, box.top, 0),
+        bottom = Math.min(bounds.bottom, box.bottom, window.innerHeight)
+      if (bottom - top < Math.min(20, box.height)) return false
+      return r.contains(
+        document.elementFromPoint(box.left + 12, (top + bottom) / 2)
+      )
+    })
+  if (!row || BigInt(row.dataset.incoming) <= lastSeen) return
+  const key = row.dataset.incoming
+  confirming = true
+  try {
+    await API.social('read', { peer, before: key })
+    lastSeen = BigInt(key)
+    if (alive) social.refresh()
+  } catch {
+    /* Retry on the next refresh. */
+  } finally {
+    confirming = false
+  }
+}
+function adjustViewport() {
+  const v = window.visualViewport
+  if (v)
+    viewport.value = {
+      '--chat-height': v.height + 'px',
+      '--chat-top': v.offsetTop + 'px',
+    }
+  if (atEnd && list.value)
+    nextTick(() => {
+      if (list.value) list.value.scrollTop = list.value.scrollHeight
+    })
+  scheduleSeen()
 }
 async function read(older = false) {
   const ticket = ++request
@@ -221,6 +355,7 @@ async function read(older = false) {
   try {
     const data = await API.social('messages', {
       peer,
+      manualRead: true,
       before: older ? messages.value[0].id : 0,
     })
     if (!alive || ticket !== request) return
@@ -239,6 +374,7 @@ async function read(older = false) {
     if (!list.value) return
     if (older) list.value.scrollTop += list.value.scrollHeight - oldHeight
     else if (first || stick) list.value.scrollTop = list.value.scrollHeight
+    scheduleSeen()
   } catch (e) {
     if (ticket === request) error.value = true
   } finally {
@@ -255,6 +391,7 @@ async function send(id = null, file = null) {
   if (working.value) return
   const text = draft.value.trim()
   if (!id && !file && !text) return
+  attachments.value = false
   working.value = true
   try {
     if (file) await API.socialUpload(peer, file)
@@ -322,7 +459,17 @@ async function invite() {
     working.value = false
   }
 }
+let resize
 onMounted(() => {
+  resize = new ResizeObserver(() => {
+    if (atEnd && list.value) list.value.scrollTop = list.value.scrollHeight
+    scheduleSeen()
+  })
+  resize.observe(list.value)
+  adjustViewport()
+  window.visualViewport?.addEventListener('resize', adjustViewport)
+  window.visualViewport?.addEventListener('scroll', adjustViewport)
+  window.addEventListener('focus', scheduleSeen)
   read()
   timer = setInterval(() => {
     if (!document.hidden && !working.value && !loading.value) read()
@@ -330,6 +477,11 @@ onMounted(() => {
 })
 onUnmounted(() => {
   alive = false
+  resize?.disconnect()
+  clearTimeout(seenTimer)
+  window.visualViewport?.removeEventListener('resize', adjustViewport)
+  window.visualViewport?.removeEventListener('scroll', adjustViewport)
+  window.removeEventListener('focus', scheduleSeen)
   clearInterval(timer)
 })
 </script>

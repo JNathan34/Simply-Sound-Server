@@ -56,6 +56,12 @@ async function refresh(full = true) {
       full ? API.social('friends') : null,
     ])
     if (id !== seq) return
+    const receipts = inbox.people
+      .map((p) => p.delivery)
+      .filter(Boolean)
+      .slice(0, 100)
+    // Only confirm previews that actually reached this signed-in client.
+    if (receipts.length) API.social('delivered', { receipts }).catch(() => {})
     invitations.value = inbox.invitations
     presence.value = new Map(
       (document.hidden ? [] : inbox.presence || []).map((p) => [p.id, p])

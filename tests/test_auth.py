@@ -1664,6 +1664,28 @@ def test_deleting_listener_removes_social_data(client):
     assert command(second, 'profile')['profile']['friends'] == 0
 
 
+def _check_receipts(send, alice, bob, other, a, b, key):
+    def status():
+        return send(alice, 'messages', peer=b, manualRead=True)['messages'][0]['status']
+
+    send(other, 'delivered', receipts=[key])
+    send(alice, 'delivered', receipts=[key])
+    send(other, 'read', 403, peer=a, before=key)
+    assert status() == 'sent'
+    send(bob, 'delivered', receipts=[str(key)])
+    assert status() == 'delivered'
+    assert not send(bob, 'room_inbox')['people'][0]['delivery']
+    send(bob, 'messages', peer=a, manualRead=True)
+    assert status() == 'delivered'
+    newest = send(alice, 'message', peer=b, text='Later')['messages'][0]['id']
+    send(bob, 'read', peer=a, before=str(key))
+    send(bob, 'delivered', receipts=[key])
+    page = send(alice, 'messages', peer=b)['messages']
+    assert [m['status'] for m in page] == ['sent', 'seen']
+    assert send(bob, 'room_inbox')['people'][0]['unread'] == 1
+    send(alice, 'unsend', peer=b, before=newest)
+
+
 def test_listener_chat(client, monkeypatch):
     from io import BytesIO
 
@@ -1713,6 +1735,7 @@ def test_listener_chat(client, monkeypatch):
     assert not send(alice, 'room_inbox')['people']
     assert not send(other, 'room_inbox')['people']
     assert send(bob, 'friends')['people'][0]['unread'] == 1
+    _check_receipts(send, alice, bob, other, a, b, alert['delivery'])
     reply = send(bob, 'messages', peer=a)['messages'][0]
     assert reply['body'] == 'Hi 🎵'
     assert not reply['mine']
