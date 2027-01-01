@@ -118,6 +118,13 @@ class Social:
             else:
                 banner, _ = picture(data.banner, 1200, 480)
         with self.db.transaction(lock=True) as conn:
+            # A profile upload can finish decoding after the account was removed.
+            require(
+                conn.execute(
+                    'SELECT 1 FROM users WHERE id=?', (uid,)
+                ).fetchone(),
+                401,
+            )
             conn.execute(
                 'INSERT INTO sound_people (id,code) VALUES (?,?) ON CONFLICT(id) DO NOTHING',
                 (uid, new_code()),

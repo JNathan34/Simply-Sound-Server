@@ -181,6 +181,7 @@ def get_server_info() -> dict[str, Any]:
     )
     result['capabilities']['playlist_editing'] = True
     result['capabilities']['playlist_delete'] = True
+    result['capabilities']['social'] = result['require_sign_in']
     if result['capabilities'].get('password_sign_in'):
         result['capabilities']['account_requests'] = requests_enabled()
     return result

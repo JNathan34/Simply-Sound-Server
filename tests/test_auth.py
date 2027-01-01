@@ -1334,6 +1334,7 @@ def test_sound_decline(client, monkeypatch):
 
 def test_sound_shared_open_identity_has_no_profile(client, monkeypatch):
     monkeypatch.setattr(app_state.state.auth, 'auth_disabled', True)
+    assert not client.get('/api/server/info').json()['capabilities']['social']
     response = client.post('/api/puffdeck', json={'action': 'profile'})
     assert response.status_code == 403
 
@@ -1343,6 +1344,7 @@ def test_sound_listeners_can_socialise(client):
     from io import BytesIO
     from PIL import Image
 
+    assert client.get('/api/server/info').json()['capabilities']['social']
     url = '/api/puffdeck'
     assert client.post(url, json={'action': 'friends'}).status_code == 401
 
@@ -1413,3 +1415,30 @@ def test_sound_listeners_can_socialise(client):
     alice('leave', code=key)
     bob('poll', 404, code=key)
     assert bob('host')['host']
+
+
+def test_deleting_listener_removes_social_data(client):
+    from downtify.auth.social import Command
+
+    users = app_state.state.auth.users
+    first = users.create('first', PASSWORD)['id']
+    second = users.create('second', PASSWORD)['id']
+
+    def command(uid, action, **params):
+        return users.social.command(
+            uid, 'listener', Command(action=action, **params)
+        )
+
+    code = command(first, 'friends')['code']
+    command(second, 'invite', code=code)
+    command(first, 'accept', peer=second)
+    command(first, 'send', peer=second, track='track')
+    command(second, 'send', peer=first, track='other')
+    users.delete(first)
+    with users.db.connect() as conn:
+        for table in ('sound_inbox', 'sound_links'):
+            assert not conn.execute(f'SELECT 1 FROM {table}').fetchone()
+        assert not conn.execute(
+            'SELECT 1 FROM sound_people WHERE id=?', (first,)
+        ).fetchone()
+    assert command(second, 'profile')['profile']['friends'] == 0
