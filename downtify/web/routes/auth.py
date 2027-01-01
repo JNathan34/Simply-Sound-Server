@@ -16,7 +16,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
-from downtify.auth import access, browser_login, chat, dj, listening, recovery, social
+from downtify.auth import access, browser_login, chat, dj, dj_chats, listening, recovery, social
 from downtify.auth.core import (
     SESSION_COOKIE,
     SESSION_TTL,
@@ -123,6 +123,12 @@ def sound_account(
     response.headers['Cache-Control'] = 'private, no-store'
     uid = _listener(request).user_id
     return listening.command(_store().users.db, app_state.state, uid, cmd)
+
+
+@router.post('/api/puffdeck/dj/chats')
+def dj_archive(request: Request, response: Response, cmd: dj_chats.Command):
+    response.headers['Cache-Control'] = 'private, no-store'
+    return dj_chats.command(_store().users.db, _listener(request), cmd)
 
 
 @router.post('/api/puffdeck/dj')

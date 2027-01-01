@@ -1812,3 +1812,53 @@ def test_account_playback_survives_device_change(client, tmp_path, monkeypatch):
     page = again()
     assert page['more'] and len(page['plays']) == 500
     assert len(again(after=page['plays'][-1]['id'])['plays']) == 2
+
+
+def test_dj_chats_private_and_resumable(client, tmp_path, monkeypatch):
+    from downtify.auth import dj
+
+    monkeypatch.setenv('SIMPLY_DJ_HOME', str(tmp_path))
+    url = '/api/puffdeck/dj/chats'
+    for name in ('listener1', 'listener2'):
+        app_state.state.auth.users.create(name, PASSWORD)
+    a, b, other = [_sign_in_app(client, name).json()
+                   for name in ('listener1', 'listener2', 'listener1')]
+    uid = a['accountId']
+    assert client.post(url, json=dict(action='start', accountId=uid)).status_code == 401
+
+    def send(login, action, status=200, **kw):
+        headers = {'Authorization': 'Bearer ' + login['token']}
+        body = {'action': action, 'accountId': login['accountId'], **kw}
+        r = client.post(url, headers=headers, json=body)
+        assert r.status_code == status, r.text[:100]
+        if status == 200:
+            assert 'no-store' in r.headers['cache-control']
+        return r.json()
+
+    send(b, 'list', 403, accountId=uid)
+    assert not send(a, 'start')['connected']
+    (tmp_path / dj.identity(uid, a['device']['id'])).write_text('fake')
+    assert send(a, 'start')['connected']
+    assert not send(other, 'start')['connected']
+    send(a, 'options', options=dict(personal=False, likes=False))
+    assert not send(other, 'start')['options']['personal']
+    assert send(b, 'start')['options']['personal']
+    key = 'a' * 36
+    chat = dict(lines=[dict(text='Late  drive', mine=True),
+                       dict(text='Try this', cards=[dict(title='A', artist='B')])],
+                draftIndex=1, title='Friday', choices=['More'])
+    send(a, 'save', 422, id=key, chat={**chat, 'code': 'never'})
+    send(a, 'save', 422, id=key, chat={**chat, 'draftIndex': 2})
+    entry = send(a, 'save', id=key, chat=chat)['entry']
+    assert entry['title'] == 'Late drive'
+    assert send(other, 'list')['chats'] == [entry]
+    assert not send(b, 'list')['chats']
+    send(b, 'read', 404, id=key)
+    send(b, 'delete', 409, id=key, revision=1)
+    assert send(other, 'read', id=key)['chat']['lines'][1]['cards'][0]['artist'] == 'B'
+    send(other, 'save', id=key, chat=chat, revision=1)
+    send(a, 'save', 409, id=key, chat=chat, revision=1)
+    send(a, 'delete', 409, id=key, revision=1)
+    send(a, 'delete', id=key, revision=2)
+    send(other, 'save', 409, id=key, chat=chat, revision=2)
+    assert send(other, 'list')['chats'] == []
