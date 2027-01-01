@@ -133,7 +133,11 @@ class Social:
             'poll',
         }:
             with self.lock:
-                return room(self.rooms, self.db, uid, cmd)
+                result = room(self.rooms, self.db, uid, cmd)
+            if cmd.action == 'room_inbox':
+                with self.db.connect() as conn:
+                    result['people'] = chat.unread_alerts(conn, uid)
+            return result
         if cmd.action == 'search':
             with self.db.connect() as conn:
                 return search(conn, uid, cmd.query)
@@ -233,7 +237,7 @@ class Social:
                 for session in self.rooms.values():
                     if session['host'] in {uid, cmd.peer}:
                         guest = cmd.peer if session['host'] == uid else uid
-                        session['invited'].discard(guest)
+                        session['invited'].pop(guest, None)
                         if (
                             guest != session['host']
                             and guest in session['members']
@@ -437,10 +441,14 @@ def room(rooms, db, uid, cmd):
             with db.connect() as conn:
                 host_id = session['host']
                 if not friends_with(conn, uid, host_id):
-                    session['invited'].discard(uid)
+                    session['invited'].pop(uid, None)
                     continue
                 invites.append(
-                    dict(roomId=key, sender=room_person(conn, host_id, 'host'))
+                    dict(
+                        roomId=key,
+                        sender=room_person(conn, host_id, 'host'),
+                        eventId=session['invited'][uid],
+                    )
                 )
         return dict(invitations=invites)
 
@@ -456,7 +464,7 @@ def room(rooms, db, uid, cmd):
             pending=[],
             serial=0,
             updated=now,
-            invited=set(),
+            invited={},
             roster=1,
         )
     state = rooms.get(key)
@@ -468,16 +476,16 @@ def room(rooms, db, uid, cmd):
             del members[member]
             state['roster'] += 1
     if action == 'room_decline':
-        invited.discard(uid)
+        invited.pop(uid, None)
         return {}
     if action == 'room_join':
         require(uid in invited and not host)
         with db.connect() as conn:
             if not friends_with(conn, state['host'], uid):
-                invited.discard(uid)
+                invited.pop(uid, None)
                 raise HTTPException(403)
         require(len(members) < 24, 409)
-        invited.remove(uid)
+        invited.pop(uid)
         state['roster'] += 1
     elif action != 'room_host':
         require(uid in members)
@@ -487,9 +495,9 @@ def room(rooms, db, uid, cmd):
             with db.connect() as conn:
                 require(friends_with(conn, uid, cmd.peer))
             require(cmd.peer not in members and len(members) < 24, 409)
-            invited.add(cmd.peer)
+            invited.setdefault(cmd.peer, secrets.token_hex(8))
         else:
-            invited.discard(cmd.peer)
+            invited.pop(cmd.peer, None)
         return dict(invited=sorted(invited))
     if action == 'leave':
         members.pop(uid)

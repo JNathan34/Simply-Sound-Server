@@ -25,6 +25,50 @@ def init(conn):
         CREATE INDEX IF NOT EXISTS sound_thread ON sound_messages(sender, recipient, sent)
     """)
 
+    conn.execute("""
+        CREATE INDEX IF NOT EXISTS sound_unread ON sound_messages(recipient, sender, sent)
+        WHERE seen=0
+    """)
+
+
+def unread_alerts(conn, uid):
+    """One summary per mutual friend. Reading alerts never marks messages seen."""
+    rows = conn.execute(
+        """
+        SELECT m.sender, m.kind, m.body, m.sent, unread.n,
+               COALESCE(NULLIF(p.name,''),u.username) AS name
+        FROM (
+            SELECT sender, max(sent) AS latest, count(*) AS n
+            FROM sound_messages WHERE recipient=? AND seen=0 GROUP BY sender
+        ) unread
+        JOIN sound_messages m ON m.sent=unread.latest
+        JOIN users u ON u.id=m.sender
+        LEFT JOIN sound_people p ON p.id=m.sender
+        JOIN sound_links a ON a.sender=m.sender AND a.recipient=m.recipient
+        JOIN sound_links b ON b.recipient=m.sender AND b.sender=m.recipient
+        ORDER BY m.sent DESC""",
+        (uid,),
+    ).fetchall()
+    return [
+        dict(
+            id=row['sender'],
+            name=row['name'],
+            state='friend',
+            latest=row['sent'] // 1000000,
+            unread=row['n'],
+            preview=preview(row),
+        )
+        for row in rows
+    ]
+
+
+def preview(row):
+    if row['kind'] == 'text':
+        return row['body'][:100]
+    return {'song': 'Song', 'photo': 'Photo', 'gif': 'GIF', 'video': 'Video'}[
+        row['kind']
+    ]
+
 
 def check(conn, uid, peer):
     if (
@@ -54,16 +98,7 @@ def previews(conn, uid, people):
                 (uid, peer, peer, uid),
             ).fetchone()
             if last:
-                label = (
-                    last['body'][:100]
-                    if last['kind'] == 'text'
-                    else {
-                        'song': 'Song',
-                        'photo': 'Photo',
-                        'gif': 'GIF',
-                        'video': 'Video',
-                    }[last['kind']]
-                )
+                label = preview(last)
                 entry['preview'] = (
                     'You · ' if last['sender'] == uid else ''
                 ) + label

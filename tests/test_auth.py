@@ -1455,12 +1455,15 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     bob('accept', peer=a)
     assert alice('room_invite', roomId=key, peer=b)['invited'] == [b]
     assert not alice('room_inbox')['invitations']
-    assert bob('room_inbox')['invitations'] == [
-        dict(roomId=key, sender=room['members'][0])
-    ]
+    invitation, = bob('room_inbox')['invitations']
+    assert invitation['roomId'] == key
+    assert invitation['sender'] == room['members'][0]
+    assert invitation['eventId']
+    assert bob('room_inbox')['invitations'] == [invitation]
     bob('room_decline', roomId=key)
     bob('room_join', 403, roomId=key)
     alice('room_invite', roomId=key, peer=b)
+    assert bob('room_inbox')['invitations'][0]['eventId'] != invitation['eventId']
     alice('room_cancel', roomId=key, peer=b)
     assert not bob('room_inbox')['invitations']
     alice('room_invite', roomId=key, peer=b)
@@ -1600,12 +1603,18 @@ def test_listener_chat(client, monkeypatch):
     send(bob, 'message', 422, peer=a, text='  ')
     send(bob, 'message', 422, peer=a, text='a' * 2001)
     send(alice, 'message', peer=b, text='Hi 🎵')
+    alert, = send(bob, 'room_inbox')['people']
+    assert alert['id'] == a and alert['preview'] == 'Hi 🎵' and alert['unread'] == 1
+    assert not send(alice, 'room_inbox')['people']
+    assert not send(other, 'room_inbox')['people']
     assert send(bob, 'friends')['people'][0]['unread'] == 1
     reply = send(bob, 'messages', peer=a)['messages'][0]
     assert reply['body'] == 'Hi 🎵'
     assert not reply['mine']
+    assert not send(bob, 'room_inbox')['people']
     assert not send(bob, 'friends')['people'][0]['unread']
     send(bob, 'send', peer=a, track='one')
+    assert send(alice, 'room_inbox')['people'][0]['preview'] == 'Song'
     assert send(alice, 'messages', peer=b)['messages'][0]['kind'] == 'song'
     for fmt, kind in [('PNG', 'photo'), ('GIF', 'gif')]:
         img = BytesIO()
