@@ -154,14 +154,16 @@ def _write_special(path: Path, changes: dict[str, Any]) -> None:
         audio = MutagenFile(str(path))
         if audio is None or audio.tags is None:
             raise ValueError('Unsupported audio format')
-        if 'artist' in changes:
-            audio.tags.pop('artists', None)
+        # Vorbis comments also implement list.pop, which takes only an index.
+        if 'artist' in changes and 'artists' in audio.tags:
+            del audio.tags['artists']
         for field, key in (
             ('explicit', 'ITUNESADVISORY'),
             ('compilation', 'compilation'),
         ):
             if field in changes:
-                audio.tags.pop(key, None)
+                if key in audio.tags:
+                    del audio.tags[key]
                 if changes[field] is not None:
                     audio.tags[key] = '1' if changes[field] else '0'
         audio.save()

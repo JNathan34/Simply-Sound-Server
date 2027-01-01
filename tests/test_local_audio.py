@@ -2,6 +2,7 @@
 
 import io
 import shutil
+import subprocess
 import wave
 
 import pytest
@@ -124,6 +125,52 @@ def test_oversize(client, monkeypatch):
     collection(monkeypatch)
     monkeypatch.setattr('downtify.services.local_audio.MAX_SIZE', 100)
     assert post(client).status_code == 413
+
+
+def test_paired_user_owns_uploaded_track(client, monkeypatch):
+    collection(monkeypatch)
+    auth = state.auth
+    owner = auth.users.create('audio-owner', 'correct horse battery')
+    _, token = auth.create_device('test-device', user_id=owner['id'])
+    client.cookies.clear()
+    client.headers['Authorization'] = f'Bearer {token}'
+    result = post(client)
+    assert result.status_code == 200, result.text
+    key = state.playlist_catalog.list_tracks('My list')[0]['content_key']
+    assert state.track_owners.owners(key) == [owner['id']]
+    assert (
+        state.playlist_catalog.playlist_owner_map()['My list'] == owner['id']
+    )
+
+
+@pytest.mark.skipif(not shutil.which('ffmpeg'), reason='needs ffmpeg')
+@pytest.mark.parametrize('ext', ['flac', 'ogg', 'opus', 'm4a', 'mp3'])
+def test_tagged_audio(client, monkeypatch, tmp_path, ext):
+    collection(monkeypatch)
+    original = tmp_path / ('source.' + ext)
+    subprocess.run(
+        [
+            'ffmpeg',
+            '-nostdin',
+            '-loglevel',
+            'error',
+            '-f',
+            'lavfi',
+            '-i',
+            'anullsrc=r=44100:cl=mono',
+            '-t',
+            '1',
+            '-metadata',
+            'ARTISTS=Old Artist',
+            str(original),
+        ],
+        check=True,
+    )
+    res = post(client, original.read_bytes())
+    assert res.status_code == 200, res.text
+    track = client.get('/api/v1/library').json()['tracks'][0]
+    assert track['title'] == 'Demo: One'
+    assert track['artist'] == 'Test Artist'
 
 
 def test_invalid_and_foreign(client, app_dirs, monkeypatch):
