@@ -27,7 +27,7 @@
       >
         <AppLogo :size="28" />
         <span class="text-display text-[19px] font-bold" :class="labelClass"
-          >Downtify</span
+          >Simply Sound</span
         >
       </RouterLink>
     </div>

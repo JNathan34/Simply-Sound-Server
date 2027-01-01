@@ -6,8 +6,6 @@ updates:
       interval: "cron"
       cronjob: "0 1 1 * *"
       timezone: "America/Sao_Paulo"
-    assignees:
-      - "henriquesebastiao"
 
   - package-ecosystem: "docker-compose"
     directory: "/"
@@ -15,8 +13,6 @@ updates:
       interval: "cron"
       cronjob: "0 1 1 * *"
       timezone: "America/Sao_Paulo"
-    assignees:
-      - "henriquesebastiao"
 
   - package-ecosystem: "docker"
     directory: "/"
@@ -24,8 +20,6 @@ updates:
       interval: "cron"
       cronjob: "0 1 1 * *"
       timezone: "America/Sao_Paulo"
-    assignees:
-      - "henriquesebastiao"
 
   - package-ecosystem: "uv"
     directory: "/"
@@ -33,7 +27,5 @@ updates:
       interval: "cron"
       cronjob: "0 1 1 * *"
       timezone: "America/Sao_Paulo"
-    assignees:
-      - "henriquesebastiao"
     exclude-paths:
        - "requirements.txt"

@@ -4,11 +4,11 @@
       class="flex w-full max-w-sm flex-col gap-6 rounded-panel border border-line-2 bg-surface p-6 sm:p-8"
     >
       <div class="flex flex-col items-center gap-3 text-center">
-        <AppLogo :size="48" />
+        <AppLogo :size="64" />
         <h1 class="text-display text-2xl font-semibold">
-          {{ t('auth.signInTitle') }}
+          {{ signup ? 'Sign up' : 'Simply Sound' }}
         </h1>
-        <p class="text-sm text-muted">{{ signInBody }}</p>
+        <p class="text-sm text-muted">{{ signup ? 'The server owner will review your request before you can log in.' : sent ? 'Request sent. Log in once the server owner approves your account.' : signInBody }}</p>
       </div>
       <form
         v-if="localLoginEnabled"
@@ -16,8 +16,15 @@
         @submit.prevent="submit"
       >
         <UiInput
+          v-if="signup"
+          v-model="email"
+          label="Email address"
+          type="email"
+          autocomplete="email"
+        />
+        <UiInput
           v-model="username"
-          :label="t('auth.username')"
+          :label="signup ? t('auth.username') : 'Email or username'"
           icon="user"
           autocomplete="username"
         />
@@ -26,7 +33,7 @@
           type="password"
           :label="t('auth.password')"
           icon="lock"
-          autocomplete="current-password"
+          :autocomplete="signup ? 'new-password' : 'current-password'"
           :error="error"
         />
         <UiButton
@@ -34,10 +41,19 @@
           variant="primary"
           size="lg"
           :loading="busy"
-          :disabled="!username.trim() || !password"
+          :disabled="!username.trim() || !password || (signup && !email.trim())"
         >
-          {{ t('auth.signIn') }}
+          {{ signup ? 'Request approval' : t('auth.signIn') }}
         </UiButton>
+        <button
+          v-if="auth.status.value?.account_requests"
+          type="button"
+          class="cursor-pointer py-2 text-sm font-semibold text-accent"
+          :disabled="busy"
+          @click="toggleSignup"
+        >
+          {{ signup ? 'Back to login' : 'Sign up' }}
+        </button>
       </form>
       <div
         v-if="localLoginEnabled && oidcEnabled"
@@ -110,11 +126,15 @@ import AppLogo from '../ui/AppLogo.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
 import UiModal from '../ui/UiModal.vue'
+import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
 import { useI18n } from '/src/i18n'
 
 const { t } = useI18n()
 const auth = useAuth()
+const signup = ref(false)
+const email = ref('')
+const sent = ref(false)
 const username = ref('')
 const password = ref('')
 const busy = ref(false)
@@ -149,10 +169,33 @@ function useNotice() {
   noticeOpen.value = false
 }
 
+function toggleSignup() {
+  signup.value = !signup.value
+  error.value = ''
+  sent.value = false
+  password.value = ''
+}
+
 async function submit() {
   if (!username.value.trim() || !password.value || busy.value) return
   busy.value = true
   error.value = ''
+  if (signup.value) {
+    try {
+      await API.requestAccount({
+        username: username.value.trim(),
+        email: email.value.trim(),
+        password: password.value,
+      })
+      toggleSignup()
+      sent.value = true
+    } catch (err) {
+      error.value = err?.response?.data?.detail || 'Could not send your request.'
+    } finally {
+      busy.value = false
+    }
+    return
+  }
   const result = await auth.signIn(username.value.trim(), password.value)
   if (result !== true) {
     if (result === 'Wrong username or password')

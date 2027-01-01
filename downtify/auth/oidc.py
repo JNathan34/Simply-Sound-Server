@@ -162,8 +162,6 @@ def verify_id_token(
     jwks: Mapping[str, Any],
     config: OIDCConfig,
     expected_nonce: str,
-    *,
-    android_client: str = '',
 ) -> dict[str, Any]:
     """Verify the ID token signature, standard claims, audience and nonce."""
 
@@ -191,11 +189,7 @@ def verify_id_token(
     authorized_party = claims.get('azp')
     if len(audiences) > 1 and authorized_party != config.client_id:
         raise OIDCError('The ID token has an invalid authorized party')
-    if (
-        authorized_party is not None
-        and authorized_party != config.client_id
-        and not (android_client and authorized_party == android_client)
-    ):
+    if authorized_party is not None and authorized_party != config.client_id:
         raise OIDCError('The ID token has an invalid authorized party')
     nonce = claims.get('nonce')
     if not isinstance(nonce, str) or not hmac.compare_digest(

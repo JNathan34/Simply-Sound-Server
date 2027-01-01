@@ -12,12 +12,11 @@ import os
 from ipaddress import ip_address
 from typing import Any, Optional
 
-import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
-from downtify.auth import access, google_login
+from downtify.auth import access
 from downtify.auth.core import (
     SESSION_COOKIE,
     SESSION_TTL,
@@ -31,7 +30,7 @@ from downtify.auth.core import (
     session_cookie,
     trusted_proxies_from_env,
 )
-from downtify.auth.oidc import OIDCError, clean_oidc_username
+from downtify.auth.oidc import clean_oidc_username
 from downtify.auth.users import MIN_PASSWORD_LENGTH, ROLE_ADMIN, UserError
 from downtify.core.server_identity import server_info
 from downtify.core.server_port import (
@@ -175,7 +174,6 @@ def get_server_info() -> dict[str, Any]:
     result['capabilities']['playlist_delete'] = True
     if result['capabilities'].get('password_sign_in'):
         result['capabilities']['account_requests'] = requests_enabled()
-        result['capabilities']['google_client_id'] = google_login.client_id()
     return result
 
 
@@ -332,6 +330,9 @@ async def auth_status(request: Request) -> dict[str, Any]:
         'oidc_enabled': bool(
             getattr(app_state.state, 'oidc', None) and not store.auth_disabled
         ),
+        'account_requests': requests_enabled()
+        and not store.auth_disabled
+        and getattr(app_state.state, 'local_login_enabled', True),
         'min_password_length': MIN_PASSWORD_LENGTH,
         'signed_in': principal is not None,
         'via': principal.kind if principal else None,
@@ -714,7 +715,6 @@ async def pair(request: Request) -> dict[str, Any]:
 
 
 _signup_limit = RateLimiter(limit=5, window=900)
-_google_limit = RateLimiter(limit=30, window=300)
 
 
 def requests_enabled():
@@ -740,13 +740,6 @@ def _limit(request, limiter):
     limiter.fail(ip)
 
 
-def _google_ticket(payload):
-    try:
-        return google_login.take('link', payload['google_ticket'])
-    except OIDCError as exc:
-        raise HTTPException(410, 'Choose your Google account again') from exc
-
-
 @router.post('/api/auth/signup', status_code=202)
 async def request_account(request: Request):
     _require_accounts()
@@ -754,11 +747,8 @@ async def request_account(request: Request):
         raise HTTPException(403, 'Requests are closed')
     _limit(request, _signup_limit)
     payload = await _json(request)
-    google = _google_ticket(payload) if payload.get('google_ticket') else None
     try:
-        await asyncio.to_thread(
-            access.request_access, _store().users, payload, google
-        )
+        await asyncio.to_thread(access.request_access, _store().users, payload)
     except UserError as exc:
         raise HTTPException(422, str(exc)) from exc
     return {'pending': True}
@@ -781,36 +771,6 @@ def decide_request(key: str, decision: str):
         raise HTTPException(409, str(exc)) from exc
     logger.info('Account request {}: {}', key, decision)
     return {'ok': True}
-
-
-@router.post('/api/auth/google/nonce')
-def google_nonce(request: Request):
-    _require_accounts()
-    if not google_login.client_id():
-        raise HTTPException(403, 'Google sign-in is not configured')
-    _limit(request, _google_limit)
-    try:
-        return {'nonce': google_login.issue('nonce', True)}
-    except OIDCError as exc:
-        raise HTTPException(503, 'Busy') from exc
-
-
-@router.post('/api/auth/google')
-async def verify_google(request: Request):
-    _require_accounts()
-    _limit(request, _google_limit)
-    try:
-        identity = await google_login.exchange(await _json(request))
-        uid = await asyncio.to_thread(
-            access.linked_id, _store().users, identity['subject']
-        )
-        return {
-            'ticket': google_login.issue('link', identity),
-            'linked': uid is not None,
-            'email': identity['email'],
-        }
-    except (OIDCError, ValueError, TypeError, httpx.HTTPError) as exc:
-        raise HTTPException(401, 'Could not verify Google account') from exc
 
 
 @router.post('/api/auth/token')
@@ -844,18 +804,9 @@ async def sign_in_device(request: Request) -> dict[str, Any]:
     payload = await _json(request)
     username = str(payload.get('username') or '').strip()[:254]
     password = str(payload.get('password') or '')
-    if payload.get('google_ticket'):
-        google = _google_ticket(payload)
-        try:
-            user = await asyncio.to_thread(
-                access.google_login, store.users, google, username, password
-            )
-        except UserError as exc:
-            raise HTTPException(422, str(exc)) from exc
-    else:
-        user = await asyncio.to_thread(
-            store.users.authenticate, username, password
-        )
+    user = await asyncio.to_thread(
+        store.users.authenticate, username, password
+    )
     log = app_state.state.activity
     client = clean_device_name(payload.get('device_name'))
     if user is None:
@@ -926,9 +877,7 @@ async def _new_device(
         )
     logger.info('Paired device {} ({})', device.get('name'), device.get('id'))
     identity = app_state.state.identity
-    profile = await asyncio.to_thread(access.profile, store.users, user['id'])
     return {
-        **profile,
         'token': token,
         'device': {'id': device.get('id'), 'name': device.get('name')},
         'server': {

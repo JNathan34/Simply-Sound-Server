@@ -9,7 +9,7 @@
         <div class="min-w-0 flex-1 basis-48">
           <p class="break-all text-sm font-semibold">{{ item.username }}</p>
           <p class="break-all text-sm text-muted">{{ item.email }}</p>
-          <p class="text-xs text-muted">{{ item.verified ? 'Google verified' : 'Unverified email' }} &middot; {{ new Date(item.requested * 1000).toLocaleDateString() }}</p>
+          <p class="text-xs text-muted">Unverified email &middot; {{ new Date(item.requested * 1000).toLocaleDateString() }}</p>
         </div>
         <UiButton variant="ghost" :disabled="reviewing" @click="review(item, false)">Decline</UiButton>
         <UiButton variant="primary" :disabled="reviewing" @click="review(item, true)">Approve</UiButton>
