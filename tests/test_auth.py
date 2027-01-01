@@ -1451,3 +1451,42 @@ def test_sound_google_approval(client, monkeypatch):
         ).status_code
         == 200
     )
+
+
+def test_google_verified_android_credential(client, monkeypatch):
+    from downtify.auth import google_login
+
+    monkeypatch.setenv('SIMPLY_GOOGLE_WEB_CLIENT_ID', 'web')
+    monkeypatch.setenv('SIMPLY_GOOGLE_ANDROID_CLIENT_ID', 'android')
+    key = RSAKey.generate_key(2048)
+    monkeypatch.setattr(
+        google_login, '_keys', {'keys': [key.as_dict(private=False)]}
+    )
+    monkeypatch.setattr(google_login, '_expiry', time.monotonic() + 900)
+    nonce = client.post('/api/auth/google/nonce').json()['nonce']
+    now = int(time.time())
+    token = jwt.encode(
+        {'alg': 'RS256'},
+        {
+            'iss': 'https://accounts.google.com',
+            'sub': 'test-subject',
+            'aud': 'web',
+            'azp': 'android',
+            'exp': now + 300,
+            'iat': now,
+            'nonce': nonce,
+            'email': 'lee@example.com',
+            'email_verified': True,
+            'name': 'Lee',
+            'picture': 'https://lh3.googleusercontent.com/p',
+        },
+        key,
+    )
+    payload = {'nonce': nonce, 'credential': token}
+    response = client.post('/api/auth/google', json=payload)
+    assert response.status_code == 200
+    assert response.json()['linked'] is False
+    assert client.post('/api/auth/google', json=payload).status_code == 401
+    identity = google_login.take('link', response.json()['ticket'])
+    assert identity['display_name'] == 'Lee'
+    assert identity['picture'] == 'https://lh3.googleusercontent.com/p'
