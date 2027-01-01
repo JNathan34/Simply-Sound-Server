@@ -503,7 +503,12 @@ def download_playlist_cover(
     if not settings.get('download_cover_art_playlists'):
         return None
     try:
-        cover_url = fetch_playlist_cover_url(source, playlist_id)
+        # Reuse the image from the playlist metadata just resolved by the batch.
+        cover_url = (
+            spotify.seen_playlist_cover(playlist_id)
+            if source == SOURCE_SPOTIFY
+            else ''
+        ) or fetch_playlist_cover_url(source, playlist_id)
     except Exception:
         logger.opt(exception=True).warning(
             'Failed to resolve playlist cover art for {} ({})',

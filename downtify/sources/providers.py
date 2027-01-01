@@ -3739,6 +3739,20 @@ def playlist_info_and_tracks_from_id(
     the whole list); unavailable (deleted/private) entries are dropped.
     """
 
+    title, _, songs = playlist_page_from_id(playlist_id)
+    return title, songs
+
+
+def _playlist_image(data: dict[str, Any]) -> str:
+    thumbs = data.get('thumbnails') or []
+    cover = thumbs[-1].get('url', '') if thumbs else ''
+    return _resize_thumbnail(cover, _PLAYLIST_COVER_SIZE)
+
+
+def playlist_page_from_id(
+    playlist_id: str,
+) -> tuple[str, str, list[dict[str, Any]]]:
+    """Resolve the playlist header and tracks together, without a separate header request."""
     data = _ytm().get_playlist(playlist_id, limit=None)
     _log_ytm_response(f'get_playlist {playlist_id}', data)
     _prefetch_artist_channel_names(data.get('tracks'))
@@ -3747,7 +3761,7 @@ def playlist_info_and_tracks_from_id(
         for track in (data.get('tracks') or [])
         if (song := _playlist_track_song(track)) is not None
     ]
-    return str(data.get('title') or playlist_id), songs
+    return str(data.get('title') or playlist_id), _playlist_image(data), songs
 
 
 def playlist_tracks_from_id(playlist_id: str) -> list[dict[str, Any]]:
@@ -3765,9 +3779,7 @@ def playlist_cover_url_from_id(playlist_id: str) -> str:
     tracks are requested.
     """
     data = _ytm().get_playlist(playlist_id, limit=0)
-    thumbs = data.get('thumbnails') or []
-    cover = thumbs[-1].get('url', '') if thumbs else ''
-    return _resize_thumbnail(cover, _PLAYLIST_COVER_SIZE)
+    return _playlist_image(data)
 
 
 # ── Music videos (downtify/downloads/music_video.py) ──────────────────────────────

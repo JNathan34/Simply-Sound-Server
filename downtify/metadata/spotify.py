@@ -339,6 +339,12 @@ def _cover_url(entity: dict[str, Any]) -> str:
     visual = entity.get('visualIdentity') or {}
     if isinstance(visual, dict):
         candidates += visual.get('image') or []
+    for key in ('images', 'imageV2'):
+        images = entity.get(key)
+        if isinstance(images, dict):
+            images = images.get('sources')
+        if isinstance(images, list):
+            candidates += images
     album = entity.get('album') or {}
     if isinstance(album, dict):
         nested = album.get('coverArt') or {}
@@ -861,6 +867,9 @@ def album_tracks_from_id(album_id: str) -> list[dict[str, Any]]:
             fallback_cover=cover,
             fallback_release_date=album_release_date,
         )
+        # The release's own image wins over thumbnails of individual singles.
+        if cover:
+            row['cover_url'] = cover
         row['track_number'] = tracklist_slot
         row['album_track_total'] = album_track_total
         row['preview_url'] = _track_preview_url(track)
@@ -1245,28 +1254,38 @@ def playlist_info_and_tracks(
     playlist_id: str,
 ) -> tuple[str, list[dict[str, Any]]]:
     """Return ``(playlist_name, tracks)`` fetching all tracks via partner GraphQL."""
+    name, _, tracks = playlist_page_from_id(playlist_id)
+    return name, tracks
+
+
+def playlist_page_from_id(
+    playlist_id: str,
+) -> tuple[str, str, list[dict[str, Any]]]:
+    """Read the playlist name, original cover and tracks from the same page."""
     personal = spotify_companion.personal_playlist(playlist_id)
     if personal is not None:
-        return personal[0] or playlist_id, personal[1]
+        return personal[0] or playlist_id, '', personal[1]
     payload = _playlist_embed_or_companion(playlist_id)
     if isinstance(payload, tuple):
-        return payload[0] or playlist_id, payload[1]
+        return payload[0] or playlist_id, '', payload[1]
     entity = _entity_from(payload)
     embed_name = entity.get('name') or entity.get('title') or playlist_id
-    _note_playlist_cover(playlist_id, entity)
+    cover = _note_playlist_cover(playlist_id, entity)
     token = _token_from_embed_payload(payload)
     if token:
         try:
             graphql_name, tracks = _graphql_all_tracks(playlist_id, token)
-            return graphql_name or embed_name, _with_embed_previews(
-                tracks, entity
+            return (
+                graphql_name or embed_name,
+                cover,
+                _with_embed_previews(tracks, entity),
             )
         except Exception:
             logger.opt(exception=True).warning(
                 'GraphQL pagination failed for {}; using embed data (limited)',
                 playlist_id,
             )
-    return embed_name, _parse_playlist_tracks(entity)
+    return embed_name, cover, _parse_playlist_tracks(entity)
 
 
 def playlist_name_from_id(playlist_id: str) -> str:
@@ -1299,13 +1318,16 @@ _seen_playlist_covers: dict[str, tuple[float, str]] = {}
 _SEEN_COVER_SECONDS = 10 * 60
 
 
-def _note_playlist_cover(playlist_id: str, entity: dict[str, Any]) -> None:
+def _note_playlist_cover(playlist_id: str, entity: dict[str, Any]) -> str:
     try:
         url = _cover_url(entity)
     except Exception:
-        return
+        return ''
     if url:
         _seen_playlist_covers[playlist_id] = (time.monotonic(), url)
+    else:
+        _seen_playlist_covers.pop(playlist_id, None)
+    return url
 
 
 def seen_playlist_cover(playlist_id: str) -> str:

@@ -6,6 +6,7 @@ import pytest
 from fastapi import HTTPException
 
 from downtify.metadata import deezer, spotify
+from downtify.monitor import core as monitor
 from downtify.services import downloads as download_service
 from downtify.sources import providers
 from downtify.web.routes import search as search_routes
@@ -44,8 +45,8 @@ _SONG = {
 def test_url_resolve_names_a_spotify_playlist(monkeypatch):
     monkeypatch.setattr(
         spotify,
-        'playlist_info_and_tracks',
-        lambda sid: ('Weekend Coastline', [_SONG]),
+        'playlist_page_from_id',
+        lambda sid: ('Weekend Coastline', '', [_SONG]),
     )
 
     result = search_routes.url_resolve_endpoint(_PLAYLIST)
@@ -280,3 +281,91 @@ def test_url_resolve_reports_upstream_failures_as_bad_gateway(monkeypatch):
     with pytest.raises(HTTPException) as info:
         search_routes.url_resolve_endpoint(_TRACK)
     assert info.value.status_code == 502
+
+
+def test_playlist_page_preserves_original_image_through_import(
+    monkeypatch, tmp_path
+):
+    image = 'https://example.test/playlist.jpg'
+    entity = {
+        'name': 'Coastline',
+        'images': [{'url': image, 'width': 640}],
+        'trackList': [],
+    }
+    payload = {'props': {'pageProps': {'state': {'data': {'entity': entity}}}}}
+    monkeypatch.setattr(
+        spotify.spotify_companion, 'personal_playlist', lambda _: None
+    )
+    monkeypatch.setattr(
+        spotify, '_playlist_embed_or_companion', lambda _: payload
+    )
+    monkeypatch.setattr(spotify, '_parse_playlist_tracks', lambda _: [_SONG])
+    monkeypatch.setattr(spotify, '_seen_playlist_covers', {})
+    result = search_routes.url_resolve_endpoint(_PLAYLIST)
+    assert result['cover_url'] == image
+    assert result['tracks'][0]['cover_url'] == _SONG['cover_url']
+    monkeypatch.setattr(
+        monitor,
+        'fetch_playlist_cover_url',
+        lambda *_: pytest.fail('duplicate fetch'),
+    )
+    captured = []
+    monkeypatch.setattr(
+        monitor,
+        'save_playlist_cover',
+        lambda url, path: captured.append((url, path)),
+    )
+    path = tmp_path / 'Coastline.m3u'
+    monitor.download_playlist_cover(
+        monitor.SOURCE_SPOTIFY,
+        _PLAYLIST.rsplit('/', 1)[-1],
+        path,
+        {'download_cover_art_playlists': True},
+    )
+    assert captured == [(image, path)]
+
+
+def test_album_cover_beats_single_thumbnail(monkeypatch):
+    image = 'https://example.test/album.jpg'
+    entity = {
+        'name': 'Album',
+        'coverArt': {'sources': [{'url': image, 'width': 640}]},
+        'trackList': [
+            {
+                'id': 't1',
+                'title': 'Track',
+                'coverArt': {'sources': [{'url': 'single'}]},
+            }
+        ],
+    }
+    payload = {'props': {'pageProps': {'state': {'data': {'entity': entity}}}}}
+    monkeypatch.setattr(spotify, '_fetch_embed_json', lambda *_: payload)
+    monkeypatch.setattr(
+        spotify, '_album_release_date_from_open_page', lambda _: ''
+    )
+    result = search_routes.url_resolve_endpoint(_ALBUM)
+    assert result['cover_url'] == image
+    assert result['tracks'][0]['cover_url'] == image
+
+
+def test_mixed_track_covers_leave_room_for_collage():
+    tracks = [_SONG, dict(_SONG, cover_url='https://example.test/b.jpg')]
+    assert not search_routes._collection_details('album', tracks)['cover_url']
+    assert not search_routes._collection_details('playlist', tracks)[
+        'cover_url'
+    ]
+
+
+def test_youtube_playlist_page_keeps_header_image(monkeypatch):
+    class Client:
+        @staticmethod
+        def get_playlist(pid, limit):
+            return {
+                'title': pid,
+                'tracks': [],
+                'thumbnails': [{'url': 'https://example.test/header.jpg'}],
+            }
+
+    monkeypatch.setattr(providers, '_ytm', Client)
+    result = search_routes._youtube_details('playlist', 'PLtest')
+    assert result['cover_url'] == 'https://example.test/header.jpg'

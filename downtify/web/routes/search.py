@@ -302,17 +302,21 @@ def _artists_label(song: dict[str, Any]) -> str:
 
 
 def _collection_details(
-    kind: str, tracks: list[dict[str, Any]], name: str = ''
+    kind: str, tracks: list[dict[str, Any]], name: str = '', cover: str = ''
 ) -> dict[str, Any]:
     first = tracks[0] if tracks else {}
     is_album = kind == 'album'
+    if is_album and not cover:
+        # A shared image is album art. Mixed track covers belong in the mosaic.
+        images = {str(t.get('cover_url') or '').strip() for t in tracks}
+        images.discard('')
+        if len(images) == 1:
+            cover = images.pop()
     return {
         'kind': kind,
         'name': name or str(first.get('album_name') or ''),
         'subtitle': _artists_label(first) if is_album else '',
-        # A playlist has no single cover in the track rows; the client
-        # builds a mosaic from the tracks' own covers instead.
-        'cover_url': str(first.get('cover_url') or '') if is_album else '',
+        'cover_url': cover,
         'year': str(first.get('year') or '') if is_album else '',
         'tracks': tracks,
         'albums': [],
@@ -337,8 +341,8 @@ def _spotify_details(kind: str, sid: str) -> dict[str, Any]:
     if kind == 'album':
         return _collection_details('album', spotify.album_tracks_from_id(sid))
     if kind == 'playlist':
-        name, tracks = spotify.playlist_info_and_tracks(sid)
-        return _collection_details('playlist', tracks, name)
+        name, cover, tracks = spotify.playlist_page_from_id(sid)
+        return _collection_details('playlist', tracks, name, cover)
     if kind == 'artist':
         # The embed has no discography (see spotify.artist_name_from_id);
         # the releases come from the player's artist overview. The client
@@ -366,8 +370,8 @@ def _youtube_details(kind: str, yid: str) -> dict[str, Any]:
             'album', providers.album_tracks_from_browse_id(yid)
         )
     if kind == 'playlist':
-        name, tracks = providers.playlist_info_and_tracks_from_id(yid)
-        return _collection_details('playlist', tracks, name)
+        name, cover, tracks = providers.playlist_page_from_id(yid)
+        return _collection_details('playlist', tracks, name, cover)
     if kind == 'artist':
         channel_id = providers.resolve_artist_channel_id(yid)
         info = providers.artist_info_from_channel_id(channel_id)
@@ -392,9 +396,7 @@ def _deezer_details(kind: str, did: str) -> dict[str, Any]:
         return _collection_details('album', deezer.album_from_id(did))
     if kind == 'playlist':
         name, cover, tracks = deezer.playlist_page_from_id(did)
-        details = _collection_details('playlist', tracks, name)
-        details['cover_url'] = cover
-        return details
+        return _collection_details('playlist', tracks, name, cover)
     if kind == 'artist':
         # Deezer has a real discography endpoint (unlike Spotify's embed),
         # so - like YouTube Music - the releases come straight from it,
