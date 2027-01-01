@@ -13,6 +13,7 @@ from PIL import Image
 from pydantic import BaseModel, Field
 
 from downtify.auth import chat
+from downtify.auth.banner import MAX_ENCODED, BannerCrop, animated_banner
 
 
 class Profile(BaseModel):
@@ -23,7 +24,8 @@ class Profile(BaseModel):
     )
     shareStats: bool | None = None
     avatar: str = Field(default='', max_length=120000)
-    banner: str = Field(default='', max_length=580000)
+    banner: str = Field(default='', max_length=MAX_ENCODED)
+    bannerCrop: BannerCrop | None = None
     anthem: str = Field(default='', max_length=256)
 
 
@@ -132,7 +134,7 @@ class Social:
                     and all(pin.strip() for pin in data.pins),
                     422,
                 )
-            # Preserve existing JPEGs when editing text without another lossy encode.
+            # Preserve saved JPEGs and animations on text-only edits.
             with self.db.connect() as read:
                 old = read.execute(
                     'SELECT avatar,thumb,banner FROM sound_people WHERE id=?',
@@ -142,9 +144,12 @@ class Social:
                 avatar, thumb = old['avatar'], old['thumb']
             else:
                 avatar, thumb = picture(data.avatar, 256, 256)
-            if old and data.banner == old['banner']:
+            if data.bannerCrop is not None:
+                banner = animated_banner(data.banner, data.bannerCrop)
+            elif old and data.banner == old['banner']:
                 banner = old['banner']
             else:
+                require(len(data.banner) <= 580000, 413)
                 banner, _ = picture(data.banner, 1200, 480)
         with self.db.transaction(lock=True) as conn:
             # A profile upload can finish decoding after the account was removed.

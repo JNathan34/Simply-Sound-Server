@@ -1322,6 +1322,22 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     assert own['shareStats'] is False
     history = PlayHistory(tmp_path / 'listens.db')
     monkeypatch.setattr(app_state.state, 'play_history', history)
+    from tests.test_banner import crop, fixture
+
+    animated = dict(data, banner=fixture(), bannerCrop=crop().model_dump())
+    alice('update_profile', 422, profile=dict(data, avatar=animated['banner']))
+    alice('update_profile', 422, profile=dict(animated, banner=img))
+    saved = alice('update_profile', profile=animated)['profile']
+    assert 'bannerCrop' not in saved
+    seen = bob('profile', peer=a)['profile']
+    with Image.open(BytesIO(base64.b64decode(seen['banner']))) as gif:
+        assert gif.n_frames == 2
+        assert gif.size == (20, 8)
+    edited = alice('update_profile', profile=dict(saved, bio='New bio'))
+    assert edited['profile']['banner'] == seen['banner']
+    alice('update_profile', profile=dict(data, banner=''))
+    assert not bob('profile', peer=a)['profile']['banner']
+    alice('update_profile', profile=data)
     _check_friend_profile(alice, bob, a, b, data, history)
     bob('send', peer=a, track='one')
     assert alice('friends')['inbox'] == [dict(name='bob', track='one')]

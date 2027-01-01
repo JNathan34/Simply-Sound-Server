@@ -88,3 +88,7 @@ Each phone connects through [OpenAI device login](https://developers.openai.com/
 The first source question is local. Follow-up questions and playlist revisions use the connected listener's Codex allowance. There is no shared key or API fallback. Requests send music metadata, never audio. Personalisation adds the listener's favourite and recent songs and aggregated play history. Disabling it leaves only the conversation and candidate song metadata. Drafts and pending sign-ins are temporary. Restarting the server interrupts active requests.
 
 Only explicitly approved playlist saves can enqueue downloads through the existing download service and its permission checks. Use only music you are authorised to download. The server appends successful matches to the owned playlist when the batch finishes. Failed or unmatched songs are omitted.
+
+## Animated profile banners
+
+Android 0.10.39 supports uploading animated GIFs through the profile editor. The server applies the selected crop to every frame, removes metadata, normalises very short delays to 20 ms and loops the result. The maximum upload size is 8 MiB. To limit decoding work, GIFs can have up to 180 frames, 2,048 pixels per side, 2,097,152 pixels per frame and 60 million pixels across all frames. Saved animations are scaled to fit within 2 MiB. Existing JPEG banners and avatars need no migration.
