@@ -76,7 +76,9 @@ export function pairingUri({ origin, serverId, code }) {
  * dark modules only. Drawn by the page itself: no image, no `v-html`.
  */
 export function qrPath(text) {
-  const { size, data } = encode(String(text || ''), { ecc: 'M', border: 0 })
+  // Leave room for the centred icon while keeping modules large enough
+  // to scan on the compact login screen. The SVG adds the quiet zone.
+  const { size, data } = encode(String(text || ''), { ecc: 'Q', border: 0 })
   let d = ''
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {

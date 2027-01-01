@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { encode } from 'uqr'
 import {
   formatCountdown,
   needsSignIn,
@@ -127,6 +128,16 @@ describe('pairingUri', () => {
 })
 
 describe('qrPath', () => {
+  it('keeps the whole login link under the logo with Q error correction', () => {
+    const url = 'https://spotify.plexpoint.uk/sign-in/phone.html#' + 'aB-9_'.repeat(8) + 'xyz'
+    const { size, d } = qrPath(url)
+    const matrix = encode(url, { ecc: 'Q', border: 0 })
+    expect(size).toBe(matrix.size)
+    const modules = Array.from({ length: size }, () => Array(size).fill(false))
+    for (const [, x, y] of d.matchAll(/M(\d+) (\d+)h1v1h-1z/g)) modules[y][x] = true
+    expect(modules).toEqual(matrix.data)
+  })
+
   it('draws one square per dark module on a square grid', () => {
     const { size, d } = qrPath('downtify://pair?code=K7QM-2XPD')
     expect(size).toBeGreaterThanOrEqual(21)

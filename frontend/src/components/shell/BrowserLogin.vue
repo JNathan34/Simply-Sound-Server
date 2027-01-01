@@ -4,6 +4,7 @@
       <svg :viewBox="'-4 -4 ' + (qr.size + 8) + ' ' + (qr.size + 8)" shape-rendering="crispEdges" role="img" aria-label="Simply Sound sign-in QR code">
         <path :d="qr.d" fill="#101613" />
       </svg>
+      <AppLogo class="qr-logo" alt="" aria-hidden="true" />
     </div>
     <div aria-live="polite">
       <h2 class="text-display text-2xl font-bold">{{ title }}</h2>
@@ -22,6 +23,7 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import AppLogo from '../ui/AppLogo.vue'
 import UiButton from '../ui/UiButton.vue'
 import API from '/src/model/api'
 import config from '/src/config.js'
@@ -107,10 +109,26 @@ onUnmounted(() => {
 
 <style scoped>
 .qr-tile {
+  display: grid;
+  place-items: center;
   background: white;
-  padding: 6px;
+  padding: 8px;
   border-radius: 22px;
   width: min(248px, 72vw);
+}
+.qr-tile > svg, .qr-logo {
+  grid-area: 1 / 1;
+}
+.qr-tile > svg {
+  width: 100%;
+}
+.qr-logo {
+  width: 18%;
+  height: auto;
+  padding: 1.6%;
+  background: white;
+  border-radius: 25%;
+  pointer-events: none;
 }
 .match-number {
   padding: 6px 15px 6px 21px;
@@ -122,6 +140,6 @@ onUnmounted(() => {
   background: var(--color-surface);
 }
 @media (max-height: 740px) {
-  .qr-tile { width: 208px; }
+  .qr-tile { width: min(208px, 72vw); padding: 6px; }
 }
 </style>
