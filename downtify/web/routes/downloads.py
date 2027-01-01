@@ -27,6 +27,8 @@
   url, crop, video_id}`` for its saved music video, ``404`` when it has
   none) and ``GET /api/music-video/file`` (``?file=``: that video,
   seekable) - see ``downtify/downloads/music_video.py``
+* ``GET /api/music-video/link?file=...`` and ``POST /api/music-video/link``
+  (body ``{file, url}``) read or update the listener's own direct video link.
 * ``GET  /api/music-videos`` (the Library's Videos tab: every saved
   music video whose song the caller can see, most recently added first,
   as ``{videos: [{file, video, video_id, added_at, url, poster,
@@ -59,6 +61,7 @@ from __future__ import annotations
 
 import asyncio
 import mimetypes
+import re
 import uuid
 from typing import (
     Any,
@@ -74,13 +77,15 @@ from fastapi import (
     Query,
     Request,
 )
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from loguru import logger
 
+from downtify.auth import video_links
 from downtify.auth.storage_quota import (
     QUOTA_STATUS_CODE,
     QuotaExceededError,
 )
+from downtify.auth.users import UserError
 from downtify.downloads import music_video
 from downtify.downloads.downloader import (
     NoAudioMatchError,
@@ -107,6 +112,54 @@ from downtify.sources import providers
 from downtify.web import deps
 
 router = APIRouter(dependencies=[Depends(deps.library_only_guard)])
+_PRIVATE_VIDEO = {'Cache-Control': 'private, no-store'}
+
+
+@router.get('/api/music-video/link')
+@router.post('/api/music-video/link')
+async def music_video_link(request: Request) -> JSONResponse:
+    """Keep a personal link separate from the library's shared videos."""
+    principal = deps.principal_of(request)
+    if (
+        state.auth is None
+        or not principal
+        or not principal.user_id
+        or principal.kind not in {'session', 'device'}
+    ):
+        raise HTTPException(
+            403, 'Sign in with your own account', headers=_PRIVATE_VIDEO
+        )
+    users = state.auth.users
+    data = (
+        await deps.json_object(request) if request.method == 'POST' else None
+    )
+    raw = (data if data is not None else request.query_params).get('file')
+    file = raw.strip().replace('\\', '/') if isinstance(raw, str) else ''
+
+    def lookup() -> str:
+        if (
+            not file
+            or re.search(r'[\ud800-\udfff]', file)
+            or len(file.encode('utf-8')) > 2048
+            or any(part in {'', '.', '..'} for part in file.split('/'))
+            or resolve_library_file(file, app_state.library_context()) is None
+            or not access.filter_paths_for_request([file], request)
+        ):
+            raise HTTPException(
+                404, 'Song unavailable', headers=_PRIVATE_VIDEO
+            )
+        if data is None:
+            return video_links.read(users, principal.user_id, file)
+        try:
+            return video_links.save(
+                users, principal.user_id, file, data.get('url')
+            )
+        except UserError as exc:
+            raise HTTPException(400, str(exc), headers=_PRIVATE_VIDEO) from exc
+
+    return JSONResponse(
+        {'url': await asyncio.to_thread(lookup)}, headers=_PRIVATE_VIDEO
+    )
 
 
 @router.get('/api/music-video')
@@ -147,10 +200,11 @@ def stream_music_video(file: str = Query(...)) -> FileResponse:
     video = store.get(file) if store is not None else None
     full = resolve_library_video(video, ctx) if video else None
     if full is None or resolve_library_file(file, ctx) is None:
-        raise HTTPException(status_code=404, detail='No music video')
+        raise HTTPException(404, 'No music video', headers=_PRIVATE_VIDEO)
     return FileResponse(
         full,
         media_type=mimetypes.guess_type(str(full))[0] or 'video/mp4',
+        headers=_PRIVATE_VIDEO,
     )
 
 

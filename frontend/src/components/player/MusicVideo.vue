@@ -3,21 +3,25 @@
        lyrics all follow it); the picture is kept in step with it. -->
   <video
     ref="video"
-    :src="src"
     class="size-full"
     muted
     playsinline
-    preload="auto"
+    preload="none"
     disablepictureinpicture
     :aria-label="label || undefined"
-    @loadeddata="onReady"
-    @error="emit('failed')"
+    @loadedmetadata="sync(true)"
+    @loadeddata="onFrameAvailable"
+    @seeked="onSeeked"
+    @playing="onFrameAvailable"
+    @pause="stopFrames"
+    @ended="onEnded"
+    @error="fail"
   />
 </template>
 
 <script setup>
 // A song's music video in Now playing (issue #680, lib/musicVideo.js).
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import { videoSyncAction } from '/src/lib/musicVideo'
 
 const props = defineProps({
@@ -25,49 +29,154 @@ const props = defineProps({
   // The app's player (model/player.js): its time, state and speed.
   player: { type: Object, required: true },
   label: { type: String, default: '' },
+  ambient: Boolean,
 })
-const emit = defineEmits(['ready', 'failed'])
-const video = ref(null)
+const emit = defineEmits(['ready', 'failed', 'idle', 'frame'])
+const video = shallowRef(null)
+let attached = false
+let failed = false
 let ready = false
+let playRequest, idleTimer, frameTimer
 
-function sync() {
+function stopFrames() {
+  clearTimeout(frameTimer)
+  frameTimer = undefined
+}
+
+function onEnded() {
+  playRequest = undefined
+  stopFrames()
+}
+
+// The backdrop samples this same muted stream. No second player or fetch.
+function sampleFrame() {
   const el = video.value
-  if (!el || !ready) return
-  el.playbackRate = props.player.playbackRate?.value || 1
+  if (!ready || !props.ambient || frameTimer != null) return
+  if (el.readyState >= 2 && !el.seeking) emit('frame', el)
+  if (props.player.isPlaying.value && !el.paused && !el.ended) {
+    frameTimer = setTimeout(() => {
+      frameTimer = undefined
+      sampleFrame()
+    }, 200)
+  }
+}
+
+function onFrameAvailable() {
+  const el = video.value
+  if (!attached || el.readyState < 2 || el.seeking) return
+  if (!ready) {
+    ready = true
+    emit('ready')
+  }
+  sampleFrame()
+}
+
+function onSeeked() {
+  // A scrub may finish after the song has already paused at another point.
+  // Also restart when seeking backwards from the end of a short video.
+  if (attached && video.value.paused) sync()
+  onFrameAvailable()
+}
+
+function release() {
+  if (!attached) return
+  attached = false
+  ready = false
+  playRequest = undefined
+  clearTimeout(idleTimer)
+  idleTimer = undefined
+  stopFrames()
+  const el = video.value
+  el.pause()
+  // pause() alone lets browsers keep buffering the file.
+  el.removeAttribute('src')
+  el.load()
+}
+
+function fail() {
+  if (!attached) return
+  failed = true
+  release()
+  emit('failed')
+}
+
+function sync(initial = false) {
+  const el = video.value
+  if (!el || !props.src || failed) return
+  const player = props.player
+  const playing = player.isPlaying.value && !player.isBuffering?.value
+  if (!attached) {
+    if (!playing) return
+    el.muted = true
+    el.src = props.src
+    attached = true
+  }
+  if (playing) {
+    clearTimeout(idleTimer)
+    idleTimer = undefined
+  } else if (idleTimer == null) {
+    idleTimer = setTimeout(() => {
+      release()
+      emit('idle')
+    }, 15000)
+  }
+  const rate = player.playbackRate?.value || 1
+  if (el.playbackRate !== rate) el.playbackRate = rate
+  const audioTime = player.lyricTime?.() ?? player.currentTime.value
   const action = videoSyncAction({
-    audioTime: props.player.currentTime.value,
+    audioTime,
     videoTime: el.currentTime,
     duration: el.duration,
-    playing: props.player.isPlaying.value,
+    playing,
     videoPaused: el.paused,
   })
-  if (action.seek !== null) el.currentTime = action.seek
-  if (action.play) el.play().catch(() => {})
-  if (action.pause) el.pause()
+  const target = initial && audioTime < el.duration ? audioTime : action.seek
+  if (
+    el.readyState >= 1 &&
+    !el.seeking &&
+    target != null &&
+    target !== el.currentTime
+  ) {
+    el.currentTime = target
+  }
+  if (!playing || action.pause) {
+    playRequest = undefined
+    stopFrames()
+    if (!el.paused) el.pause()
+  } else if (action.play && !playRequest && !el.ended) {
+    // play() initiates loading with preload=none. Ignore any rejection
+    // from an earlier play interrupted by pause(), load() or a new source.
+    const request = el.play()
+    playRequest = request
+    request.catch(() => {
+      if (playRequest === request) fail()
+    })
+  }
 }
 
-function onReady() {
-  ready = true
-  sync()
-  emit('ready')
-}
-
+onMounted(() => sync())
 watch(
   () => [
     props.player.currentTime.value,
     props.player.isPlaying.value,
+    props.player.isBuffering?.value,
     props.player.playbackRate?.value,
   ],
-  sync
+  () => sync()
 )
 watch(
   () => props.src,
   () => {
-    ready = false
+    release()
+    failed = false
+    emit('idle')
+    sync()
   }
 )
+watch(
+  () => props.ambient,
+  (enabled) => (enabled ? sampleFrame() : stopFrames())
+)
 
-onBeforeUnmount(() => {
-  video.value?.pause()
-})
+onBeforeUnmount(release)
 </script>

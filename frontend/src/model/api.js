@@ -1946,6 +1946,10 @@ export default {
   deleteUser,
   getUserStats,
   getMusicVideo,
+  getVideoLink: (file) =>
+    API.get('/api/music-video/link', { params: { file }, quiet: true }),
+  setVideoLink: (file, url) =>
+    API.post('/api/music-video/link', { file, url }, { quiet: true }),
   searchMusicVideos,
   getMusicVideos,
   musicVideoPreviewURL,

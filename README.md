@@ -15,6 +15,14 @@ Run your own music library in a browser and take it with you on [Simply Sound fo
 
 [Browse the full album grid](docs/showcase/albums.png) · Screenshots from a self-hosted library. Cover art belongs to the respective rights holders.
 
+### Video beside lyrics
+
+Open **Now playing → Lyrics → Video** to choose a file on this device or enter a direct HTTPS link to a video you have permission to use (MP4, WebM, MOV or M4V in a browser-supported codec). The picture follows the song from the same starting point. The expand button opens full screen.
+
+Local files stay on the device for this view. A signed-in listener can remember a link privately for that song. Links with a query string are temporary. The browser streams from the host, which sees the request and may buffer or cache data according to its own settings. Simply Sound stores only the link. If no link is selected, an existing library video can play, with cover art as the fallback.
+
+Turn off **Settings → General → Play music videos** to save bandwidth. Mobile layouts, reduced motion and detected cellular or data-saving connections start with art. Choose **Video** to opt in for the current song.
+
 ## Run the server
 
 Clone this repository and run `docker compose up -d --build`. The dashboard listens on port 8000. Change the initial administrator password before exposing the server and put it behind HTTPS. Use the same HTTPS address in Simply Sound 0.9.0 or newer. New installations use the upstream first-run account described in [the original documentation](UPSTREAM.md).

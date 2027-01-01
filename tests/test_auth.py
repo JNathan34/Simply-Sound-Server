@@ -26,7 +26,7 @@ from starlette.routing import Mount, Route
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from downtify.auth import activity, social
+from downtify.auth import activity, social, video_links
 from downtify.auth import core as auth
 from downtify.auth.core import (
     ADMIN,
@@ -46,10 +46,12 @@ from downtify.auth.core import (
     rule_for,
 )
 from downtify.auth.oidc import OIDCConfig, OIDCProvider
-from downtify.auth.users import hash_password, verify_password
+from downtify.auth.users import UserError, hash_password, verify_password
 from downtify.core import paths as core_paths
 from downtify.core.server_identity import ServerIdentity
+from downtify.library.catalog import LibraryContext
 from downtify.player.play_history import PlayHistory, play_row
+from downtify.services import access
 from downtify.services import state as app_state
 from downtify.web import app as web_app
 from downtify.web import routers
@@ -916,6 +918,135 @@ def test_disabling_local_login_keeps_pairing_available(client, monkeypatch):
 
 def test_usernames_are_case_insensitive_at_sign_in(client):
     assert _sign_in(client, username='ADMIN').status_code == 200
+
+
+def test_video_links_are_private_and_persist_across_devices(
+    client, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(
+        app_state, 'library_context', lambda: LibraryContext(tmp_path)
+    )
+    (tmp_path / 'song.mp3').write_bytes(b'test')
+    users = app_state.state.auth.users
+    maria = users.create('maria', PASSWORD)['id']
+    path = '/api/music-video/link'
+    song = {'file': 'song.mp3'}
+    url = 'https://media.example:8443/a%20clip.MP4'
+    assert client.get(path, params=song).status_code == 401
+    assert client.post(path, json={**song, 'url': url}).status_code == 401
+
+    assert _sign_in(client, 'maria', PASSWORD).status_code == 200
+    assert client.get(path, params=song).json() == {'url': ''}
+    saved = client.post(path, json={**song, 'url': f'  {url}  '})
+    assert saved.json() == {'url': url}
+    assert saved.headers['cache-control'] == 'private, no-store'
+    for invalid in (song, {**song, 'url': url + '?key=private'}):
+        assert client.post(path, json=invalid).status_code == 400
+
+    other = TestClient(client.app, base_url='http://testserver')
+    token = _sign_in_app(other).json()['token']
+    device = {'Authorization': f'Bearer {token}'}
+    same_owner = other.get(path, params=song, headers=device)
+    assert same_owner.json() == {'url': url}
+    assert same_owner.headers['cache-control'] == 'private, no-store'
+    assert _sign_in(other).status_code == 200
+    forged = {**song, 'user_id': maria}
+    assert other.get(path, params=forged).json() == {'url': ''}
+    own_url = 'https://media.example/admin.webm'
+    assert other.post(path, json={**forged, 'url': own_url}).json() == {
+        'url': own_url
+    }
+    assert client.get(path, params=song).json() == {'url': url}
+    assert other.post(path, json={**song, 'url': ''}).json() == {'url': ''}
+    assert other.get(path, params=song).json() == {'url': ''}
+    users.delete(maria)
+    assert not video_links.read(users, maria, 'song.mp3')
+
+
+def test_video_link_requires_a_personal_account(client, monkeypatch):
+    monkeypatch.setattr(app_state.state.auth, 'auth_disabled', True)
+    path = '/api/music-video/link'
+    assert client.get(path, params={'file': 'song.mp3'}).status_code == 403
+    assert (
+        client.post(path, json={'file': 'song.mp3', 'url': ''}).status_code
+        == 403
+    )
+
+
+def test_video_link_requires_a_visible_song(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        app_state, 'library_context', lambda: LibraryContext(tmp_path)
+    )
+    (tmp_path / 'song.mp3').write_bytes(b'test')
+    app_state.state.auth.users.create('maria', PASSWORD)
+    assert _sign_in(client, 'maria', PASSWORD).status_code == 200
+    path = '/api/music-video/link'
+    payload = {'file': 'song.mp3', 'url': 'https://media.example/movie.mov'}
+    assert client.post(path, json=payload).status_code == 200
+    monkeypatch.setattr(access, 'allowed_entry_keys', lambda request: set())
+    monkeypatch.setattr(access, 'listing_for_request', lambda ctx: [])
+    for file in ('song.mp3', 'missing.mp3', './song.mp3', '../song.mp3'):
+        assert client.get(path, params={'file': file}).status_code == 404
+        assert (
+            client.post(path, json={'file': file, 'url': ''}).status_code
+            == 404
+        )
+    monkeypatch.setattr(access, 'allowed_entry_keys', lambda request: None)
+    assert client.get(path, params={'file': 'song.mp3'}).json() == {
+        'url': payload['url']
+    }
+
+
+def test_video_link_library_stream_is_seekable_and_not_cached(
+    client, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(
+        app_state, 'library_context', lambda: LibraryContext(tmp_path)
+    )
+    (tmp_path / 'song.mp3').write_bytes(b'test')
+    (tmp_path / 'video.webm').write_bytes(b'fixture')
+    monkeypatch.setattr(
+        app_state.state,
+        'music_videos',
+        SimpleNamespace(get=lambda file: 'video.webm'),
+    )
+    assert _sign_in(client).status_code == 200
+    response = client.get(
+        '/api/music-video/file',
+        params={'file': 'song.mp3'},
+        headers={'Range': 'bytes=2-4'},
+    )
+    assert response.status_code == 206
+    assert response.content == b'xtu'
+    assert response.headers['cache-control'] == 'private, no-store'
+
+
+@pytest.mark.parametrize(
+    'url',
+    [
+        None,
+        {},
+        7,
+        'http://media.example/a.m4v',
+        'file:///a.mp4',
+        'https:///a.mp4',
+        'https://user:pass@media.example/a.mp4',
+        'https://@media.example/a.mp4',
+        'https://media.example/a.mp4#',
+        'https://media.example/a.mp4?token=sensitive',
+        'https://youtu.be/link.mp4',
+        'https://www.youtube.com/watch.mp4',
+        'https://media.example/not-a-video',
+        'https://media.example:99999/a.mp4',
+        'https://media.example/a\nb.mp4',
+        'https://[::1]example/a.mp4',
+        'https://media.example/\ud800.mp4',
+        'https://media.example/' + 'x' * 2048 + '.mp4',
+    ],
+)
+def test_video_link_rejects_invalid_or_temporary_sources(url):
+    with pytest.raises(UserError):
+        video_links.clean_url(url)
 
 
 def test_a_normal_user_is_not_an_admin(client):

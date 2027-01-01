@@ -111,7 +111,11 @@
             ? 'py-[calc(50dvh-140px)] lg:py-[calc(50dvh-66px)]'
             : 'py-[min(30vh,9rem)]',
         { 'pointer-events-none': readonly },
-        wide && !karaoke ? 'xl:mx-auto xl:w-full xl:max-w-[46rem]' : '',
+        cinematic
+          ? 'pr-[6vw]'
+          : wide && !karaoke
+            ? 'xl:mx-auto xl:w-full xl:max-w-[46rem]'
+            : '',
       ]"
       @wheel.passive="userScrolled"
       @touchmove.passive="userScrolled"
@@ -144,14 +148,22 @@
     <div
       v-else-if="plain"
       class="flex-1 overflow-y-auto px-2 py-6 [scrollbar-width:thin]"
-      :class="wide && !karaoke ? 'xl:mx-auto xl:w-full xl:max-w-[46rem]' : ''"
+      :class="
+        cinematic
+          ? 'pr-[6vw]'
+          : wide && !karaoke
+            ? 'xl:mx-auto xl:w-full xl:max-w-[46rem]'
+            : ''
+      "
     >
       <p
         class="text-display leading-relaxed font-medium whitespace-pre-line text-white/80"
         :class="
           karaoke
             ? 'now-playing-karaoke-plain text-center'
-            : 'now-playing-lyric'
+            : cinematic
+              ? 'cinematic-line'
+              : 'now-playing-lyric'
         "
       >
         {{ plain }}
@@ -197,6 +209,7 @@ const MAX_OFFSET = 60
 
 const props = defineProps({
   compact: { type: Boolean, default: false },
+  cinematic: Boolean,
   immersive: { type: Boolean, default: false },
   // Stage layout: huge centred lines, the sung part filling in as it goes.
   karaoke: { type: Boolean, default: false },
@@ -327,13 +340,15 @@ const countIn = computed(() =>
 function lineClass(i) {
   return [
     'origin-left py-2 text-left leading-tight font-semibold',
-    props.immersive
-      ? 'text-[clamp(1.65rem,3vw,3.5rem)] font-bold tracking-tight'
-      : props.compact
-        ? 'now-playing-lyric-compact'
-        : props.wide
-          ? 'now-playing-lyric now-playing-lyric--wide'
-          : 'now-playing-lyric',
+    props.cinematic
+      ? 'cinematic-line'
+      : props.immersive
+        ? 'text-[clamp(1.65rem,3vw,3.5rem)] font-bold tracking-tight'
+        : props.compact
+          ? 'now-playing-lyric-compact'
+          : props.wide
+            ? 'now-playing-lyric now-playing-lyric--wide'
+            : 'now-playing-lyric',
     i === active.value
       ? 'scale-100 text-white'
       : i < active.value
@@ -390,3 +405,13 @@ watch([scroller, () => props.karaoke, () => props.immersive], () => {
   centerActive()
 })
 </script>
+
+<style scoped>
+.cinematic-line {
+  font-size: clamp(1.45rem, min(2.45vw, 4.3vh), 3.5rem);
+  letter-spacing: -0.025em;
+  font-weight: 720;
+  line-height: 1.2;
+  padding-block: 0.19em;
+}
+</style>

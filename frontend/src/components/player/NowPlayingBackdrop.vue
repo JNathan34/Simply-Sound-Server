@@ -2,7 +2,6 @@
   <!-- The artwork, blown up and blurred. Clipped, or what sticks out lets
        the whole view scroll. -->
   <div
-    ref="root"
     class="pointer-events-none absolute inset-0 overflow-hidden"
     aria-hidden="true"
   >
@@ -16,14 +15,30 @@
       alt=""
       class="absolute inset-0 size-full scale-125 object-cover opacity-55 blur-[90px] saturate-150"
     />
-    <!-- The song's music video (issue #680): the whole background, muted
-         and in step with the song, faded in once it can play, under a
-         dark veil so the cover and the lyrics stay readable. -->
-    <template v-if="video">
-      <!-- Covers the whole view, never letterboxed: the frame itself is
-           cropped like a cover image, and black bars burnt into the
-           picture (measured on the server) are zoomed out of view. -->
+    <!-- A tiny, blurred sample from the visible player gives the lyrics
+         their colour without opening a second stream. -->
+    <canvas
+      v-if="split && video"
+      ref="wash"
+      width="48"
+      height="30"
+      class="absolute inset-0 size-full scale-125 blur-[65px] saturate-125 transition-opacity duration-500"
+      :class="videoReady ? 'opacity-100' : 'opacity-0'"
+    />
+    <div
+      ref="root"
+      class="absolute inset-y-0 left-0 overflow-hidden"
+      :class="split ? ['lyrics-picture', { narrow }] : 'w-full'"
+    >
+      <img
+        v-if="split && track?.hasCover"
+        :src="track.cover"
+        alt=""
+        class="absolute inset-0 size-full object-cover"
+      />
       <MusicVideo
+        v-if="video"
+        :ambient="split"
         :key="video"
         :src="video"
         :player="player"
@@ -33,16 +48,17 @@
           placement ? '' : 'inset-0 object-cover',
         ]"
         :style="placementStyle"
+        @frame="paint"
+        @idle="videoReady = false"
         @ready="videoReady = true"
         @failed="onFailed"
       />
-      <div
-        class="absolute inset-0 bg-black/55 transition-opacity duration-(--dur-sheet) ease-out-soft"
-        :class="videoReady ? 'opacity-100' : 'opacity-0'"
-      />
-    </template>
+    </div>
+    <div v-if="split" class="absolute inset-0 lyrics-shade" />
     <div
-      class="absolute inset-0 bg-gradient-to-b from-black/25 via-black/45 to-black/80"
+      v-else
+      class="absolute inset-0 bg-linear-to-b from-black/25 via-black/45 to-black/80"
+      :class="{ 'bg-black/45': videoReady }"
     />
     <Transition name="fade">
       <KaraokeSmoke v-if="karaoke" :palette="palette" :playing="playing" />
@@ -61,6 +77,8 @@ import { hueFor } from '/src/lib/format'
 const props = defineProps({
   track: { type: Object, default: null },
   palette: { type: Object, default: null },
+  split: Boolean,
+  narrow: Boolean,
   karaoke: { type: Boolean, default: false },
   playing: { type: Boolean, default: false },
   // The playing song's music video URL ('' for none), and the player it
@@ -73,6 +91,13 @@ const props = defineProps({
 const emit = defineEmits(['video-failed'])
 
 const videoReady = ref(false)
+const wash = ref(null)
+function paint(frame) {
+  // Drawing is sufficient. Never read pixels from cross-origin streams.
+  const canvas = wash.value
+  if (canvas && frame.videoWidth && frame.readyState >= 2)
+    canvas.getContext('2d')?.drawImage(frame, 0, 0, canvas.width, canvas.height)
+}
 const root = ref(null)
 const { width: boxWidth, height: boxHeight } = useElementSize(root)
 const placement = computed(() =>
@@ -105,3 +130,32 @@ const tint = computed(
     `oklch(0.3 0.06 ${hueFor(props.track?.album || props.track?.title)})`
 )
 </script>
+
+<style scoped>
+.lyrics-picture {
+  width: 50%;
+  mask-image: linear-gradient(
+    to right,
+    black 50%,
+    rgb(0 0 0 / 90%) 60%,
+    transparent 99%
+  );
+}
+@media (min-width: 1280px) {
+  .lyrics-picture.narrow {
+    width: 39%;
+  }
+}
+.lyrics-shade {
+  background:
+    linear-gradient(
+      to bottom,
+      #0009,
+      #0001 17%,
+      transparent 55%,
+      #0002 68%,
+      #000c
+    ),
+    linear-gradient(to right, #0001 24%, rgb(0 0 0 / 62%) 45%, rgb(0 0 0 / 48%));
+}
+</style>

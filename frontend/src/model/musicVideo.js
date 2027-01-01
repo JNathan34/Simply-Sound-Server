@@ -83,6 +83,10 @@ export function useMusicVideo(track, enabled) {
     },
     { immediate: true }
   )
-  if (getCurrentScope()) onScopeDispose(stop)
+  if (getCurrentScope())
+    onScopeDispose(() => {
+      lookup++
+      stop()
+    })
   return url
 }

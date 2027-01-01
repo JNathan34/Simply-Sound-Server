@@ -2472,7 +2472,7 @@ export default {
       'Turn off to hide the lyrics panel, its button and its shortcut. Your files keep their lyrics, and downloads still fetch them.',
     playVideos: 'Play music videos',
     playVideosHint:
-      'When a song has a music video, Now playing shows it as the background, darkened and without sound — the cover, the lyrics and the song stay as they are.',
+      'Stream available videos silently alongside desktop lyrics. Choose Cover art to save data or use Video to select a file or link.',
     musicVideosGroup: 'Music videos',
     musicVideos: 'Download music videos',
     musicVideosHint:

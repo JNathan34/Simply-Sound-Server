@@ -19,10 +19,14 @@ export function videoSyncAction({
 }) {
   const end = Number(duration) || 0
   const target = Math.max(0, Number(audioTime) || 0)
+  const position = Number(videoTime) || 0
   if (end && target >= end) {
-    return { seek: null, play: false, pause: !videoPaused }
+    // A seek can jump straight past the clip, before its final frame was
+    // reached. Seek once just inside the end, and hold there until rewind.
+    const seek = end - position > DRIFT_LIMIT ? end - 0.05 : null
+    return { seek, play: false, pause: !videoPaused }
   }
-  const drift = Math.abs(target - (Number(videoTime) || 0))
+  const drift = Math.abs(target - position)
   return {
     seek: drift > DRIFT_LIMIT ? target : null,
     play: playing && videoPaused,

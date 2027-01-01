@@ -15,65 +15,41 @@
         <NowPlayingBackdrop
           :track="track"
           :palette="palette"
-          :karaoke="isKaraoke"
+          :karaoke="isKaraoke && !splitLyrics"
+          :split="splitLyrics"
+          :narrow="splitLyrics && sideUpNext && !immersive"
           :playing="player.isPlaying.value"
-          :video="videoURL"
-          :crop="videoCrop"
+          :video="video.src"
+          :crop="video.crop"
           :player="player"
-          @video-failed="videoURL = ''"
+          @video-failed="video.failed = true"
         />
 
-        <div
-          v-if="immersive"
-          class="absolute inset-0 bg-black/35"
-          :class="
-            !track.hasCover &&
-            'bg-[radial-gradient(ellipse_at_top_left,#226c6099,transparent_72%)]'
-          "
-        >
+        <div v-if="immersive" class="pointer-events-none absolute inset-0 z-20">
           <div
-            v-if="track.hasCover"
-            class="absolute inset-y-0 left-0 hidden w-[50%] [mask-image:linear-gradient(to_right,black_60%,transparent)] lg:block"
-          >
-            <CoverArt
-              :src="track.cover"
-              :name="track.album || track.title"
-              rounded=""
-              class="size-full"
-            />
-          </div>
-          <div
-            class="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/20"
-          ></div>
-          <div
-            class="absolute inset-x-0 top-0 z-10 flex items-center gap-4 px-5 pt-[max(1rem,env(safe-area-inset-top))]"
-            :class="
-              track.hasCover
-                ? 'lg:top-auto lg:bottom-10 lg:w-[40%] lg:px-10'
-                : 'mx-auto w-full max-w-[50rem]'
-            "
+            class="pointer-events-auto absolute top-[max(1rem,env(safe-area-inset-top))] left-5 flex items-center gap-0.5 rounded-full bg-black/35 p-1 shadow-lg backdrop-blur-xl lg:top-7 lg:left-9"
           >
             <button
               ref="shrinkButton"
               type="button"
-              class="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+              class="stage-button"
               :aria-label="t('videos.exitFullscreen')"
               :title="t('videos.exitFullscreen')"
               @click="leaveFull"
             >
-              <AppIcon name="shrink" :size="21" />
+              <AppIcon name="shrink" :size="20" />
             </button>
-            <div class="min-w-0 flex-1">
-              <p class="truncate text-lg font-bold lg:text-2xl">
-                {{ track.title }}
-              </p>
-              <p class="truncate text-sm text-white/75 lg:text-base">
-                {{ track.artist }}
-              </p>
-            </div>
             <button
               type="button"
-              class="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-black"
+              class="stage-button"
+              :aria-label="t('player.previous')"
+              @click="player.prev()"
+            >
+              <AppIcon name="prev" :size="19" />
+            </button>
+            <button
+              type="button"
+              class="stage-button"
               :aria-label="
                 player.isPlaying.value ? t('player.pause') : t('player.play')
               "
@@ -84,6 +60,31 @@
                 :size="22"
               />
             </button>
+            <button
+              type="button"
+              class="stage-button"
+              :aria-label="t('player.next')"
+              @click="player.next()"
+            >
+              <AppIcon name="next" :size="19" />
+            </button>
+            <LyricsVideoControls
+              v-if="video.file"
+              :source="video"
+              :title="track.title"
+            />
+          </div>
+          <div
+            class="absolute inset-x-5 top-[calc(5rem+env(safe-area-inset-top))] flex flex-col-reverse gap-1 drop-shadow-md lg:inset-x-auto lg:top-auto lg:bottom-10 lg:left-10 lg:w-[36%] lg:flex-col"
+          >
+            <p class="truncate text-sm font-medium text-white/80 lg:text-base">
+              {{ [track.year, track.artist].filter(Boolean).join(' · ') }}
+            </p>
+            <p
+              class="text-display truncate text-lg font-bold tracking-tight lg:text-[clamp(1.5rem,2vw,2.5rem)]"
+            >
+              {{ track.title }}
+            </p>
           </div>
         </div>
         <div
@@ -91,8 +92,8 @@
           :class="
             immersive
               ? [
-                  'pointer-events-none pt-[calc(5rem+env(safe-area-inset-top))]',
-                  track.hasCover
+                  'pointer-events-none pt-[calc(8rem+env(safe-area-inset-top))]',
+                  splitLyrics
                     ? 'lg:ml-[40%] lg:pt-0'
                     : 'mx-auto w-full max-w-[52rem]',
                 ]
@@ -171,6 +172,11 @@
                 }}</span>
               </span>
             </component>
+            <LyricsVideoControls
+              v-if="!immersive && video.file"
+              :source="video"
+              :title="track.title"
+            />
             <button
               v-if="
                 (panel === 'lyrics' || isKaraoke) && (!isMobile || mobilePanel)
@@ -271,18 +277,27 @@
             :class="
               isKaraoke || immersive
                 ? 'grid-rows-[minmax(0,1fr)] py-1'
-                : sideUpNext
-                  ? 'gap-6 py-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-stretch lg:gap-10 lg:py-4 xl:grid-cols-[auto_minmax(0,1fr)_minmax(220px,340px)] xl:gap-12'
-                  : 'gap-6 py-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-stretch lg:gap-10 lg:py-4 xl:gap-16'
+                : splitLyrics
+                  ? ['lyrics-layout', { 'lyrics-layout--queue': sideUpNext }]
+                  : sideUpNext
+                    ? 'gap-6 py-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-stretch lg:gap-10 lg:py-4 xl:grid-cols-[auto_minmax(0,1fr)_minmax(220px,340px)] xl:gap-12'
+                    : 'gap-6 py-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-stretch lg:gap-10 lg:py-4 xl:gap-16'
             "
           >
             <!-- Artwork + title (hidden on phones while a panel is open) -->
             <div
               v-if="!isKaraoke && !immersive"
-              class="now-playing-stage flex h-full min-h-0 w-full min-w-0 max-w-full flex-col justify-center gap-4 overflow-hidden lg:gap-5"
-              :class="mobilePanel ? 'max-lg:hidden' : ''"
+              class="flex h-full min-h-0 w-full min-w-0 max-w-full flex-col gap-4 overflow-hidden lg:gap-5"
+              :class="
+                splitLyrics
+                  ? 'justify-end pr-6 pb-3 drop-shadow-md'
+                  : [
+                      'now-playing-stage justify-center',
+                      mobilePanel ? 'max-lg:hidden' : '',
+                    ]
+              "
             >
-              <div class="now-playing-cover mx-auto">
+              <div v-if="!splitLyrics" class="now-playing-cover mx-auto">
                 <CoverArt
                   :src="track.hasCover ? track.cover : ''"
                   :name="track.album || track.title"
@@ -346,6 +361,7 @@
               <LyricsPanel
                 v-if="panel === 'lyrics' || isKaraoke"
                 :immersive="immersive"
+                :cinematic="splitLyrics && (immersive || !sideUpNext)"
                 :compact="isMobile && !immersive"
                 :karaoke="isKaraoke"
                 :wide="!sideUpNext"
@@ -658,7 +674,7 @@
 
 <script setup>
 import { sleepTimerMenuItems } from './playerControls'
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useMediaQuery, useNow } from '@vueuse/core'
 import AppIcon from '../ui/AppIcon.vue'
@@ -674,7 +690,8 @@ import NowPlayingTrackInfo from '../player/NowPlayingTrackInfo.vue'
 import EqualizerPanel from '../player/EqualizerPanel.vue'
 import KaraokeUpNext from '../player/KaraokeUpNext.vue'
 import NowPlayingBackdrop from '../player/NowPlayingBackdrop.vue'
-import { musicVideoCrop, useMusicVideo } from '/src/model/musicVideo'
+import LyricsVideoControls from '../player/LyricsVideoControls.vue'
+import { useLyricsVideo } from '/src/model/lyricsVideo'
 import { usePlayer } from '/src/model/player'
 import { useKaraokeStage } from '/src/model/karaokeStage'
 import { useDownloadManager, useProgressTracker } from '/src/model/download'
@@ -703,7 +720,7 @@ const library = useLibrary()
 const dm = useDownloadManager()
 const tracker = useProgressTracker()
 const ui = useUi()
-const { showLyrics, showUpNext, playVideos } = usePlayerPrefs()
+const { showLyrics, showUpNext: regularQueue, playVideos } = usePlayerPrefs()
 const nowPlaying = useNowPlaying()
 const buyLinks = useBuyLinks()
 const route = useRoute()
@@ -736,12 +753,6 @@ function goSimilar() {
   router.push({ name: 'Similar', query: { artist, track: title } })
 }
 const palette = useCoverPalette(track)
-// The playing song's music video (Settings > General > Play music videos).
-// Shown as the view's background, behind a dark veil (NowPlayingBackdrop).
-const videoURL = useMusicVideo(track, () => playVideos.value !== false)
-const videoCrop = computed(() =>
-  videoURL.value ? musicVideoCrop(track.value?.file) : null
-)
 
 const PANEL_TABS = {
   lyrics: { icon: 'lyrics', label: 'player.lyrics' },
@@ -786,6 +797,27 @@ const immersive = ref(false)
 const expandButton = ref(null)
 const shrinkButton = ref(null)
 
+const lyricsView = computed(
+  () =>
+    nowPlaying.isOpen.value &&
+    (panel.value === 'lyrics' || (isKaraoke.value && immersive.value)) &&
+    (!isMobile.value || mobilePanel.value || immersive.value)
+)
+const splitLyrics = computed(() => lyricsView.value && !isMobile.value)
+const video = reactive(
+  useLyricsVideo(track, { active: lyricsView, mobile: isMobile, playVideos })
+)
+
+// Lyrics opens with two columns. Its queue toggle leaves other panels alone.
+const lyricsQueue = ref(false)
+const showUpNext = computed({
+  get: () => (splitLyrics.value ? lyricsQueue.value : regularQueue.value),
+  set(value) {
+    if (splitLyrics.value) lyricsQueue.value = value
+    else regularQueue.value = value
+  },
+})
+
 function enterFull() {
   immersive.value = true
   // The in-app layout also works on phones without a fullscreen API.
@@ -802,7 +834,7 @@ function syncFullscreen() {
   if (immersive.value && !document.fullscreenElement) leaveFull()
 }
 function onEscape(event) {
-  if (event.key !== 'Escape') return
+  if (event.key !== 'Escape' || video.dialog) return
   event.stopImmediatePropagation()
   leaveFull()
 }
@@ -1027,3 +1059,28 @@ onBeforeUnmount(() => {
   document.documentElement.style.overflow = ''
 })
 </script>
+
+<style scoped>
+.stage-button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.stage-button:hover {
+  background: rgb(255 255 255 / 14%);
+}
+.lyrics-layout {
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  padding-block: 16px;
+  gap: 2vw;
+}
+@media (min-width: 1280px) {
+  .lyrics-layout--queue {
+    grid-template-columns: minmax(0, 30%) minmax(0, 1fr) minmax(215px, 23vw);
+  }
+}
+</style>
