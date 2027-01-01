@@ -1,5 +1,20 @@
 <template>
   <div class="flex min-w-0 flex-col gap-8">
+    <SettingGroup title="Access requests" description="Only approved listeners can sign in. Check unverified email addresses with the person before approving.">
+      <div class="flex items-center justify-between gap-3 px-5 py-4">
+        <p class="text-sm text-muted">{{ requests.length }} waiting for approval</p>
+        <UiButton variant="ghost" @click="loadRequests">Refresh</UiButton>
+      </div>
+      <div v-for="item in requests" :key="item.id" class="flex flex-wrap items-center gap-3 px-5 py-4">
+        <div class="min-w-0 flex-1 basis-48">
+          <p class="break-all text-sm font-semibold">{{ item.username }}</p>
+          <p class="break-all text-sm text-muted">{{ item.email }}</p>
+          <p class="text-xs text-muted">{{ item.verified ? 'Google verified' : 'Unverified email' }} &middot; {{ new Date(item.requested * 1000).toLocaleDateString() }}</p>
+        </div>
+        <UiButton variant="ghost" :disabled="reviewing" @click="review(item, false)">Decline</UiButton>
+        <UiButton variant="primary" :disabled="reviewing" @click="review(item, true)">Approve</UiButton>
+      </div>
+    </SettingGroup>
     <SettingGroup :title="t('users.title')" :description="t('users.hint')">
       <div class="flex items-center justify-between gap-3 px-5 py-4">
         <UiSkeleton v-if="!loaded" class="h-4 w-24" />
@@ -540,7 +555,37 @@ async function signOutAll() {
   }
 }
 
+const requests = ref([])
+const reviewing = ref(false)
+async function loadRequests() {
+  try {
+    requests.value = (await API.listRequests()).data || []
+  } catch (err) {
+    ui.toast(errorOf(err), { kind: 'error' })
+  }
+}
+async function review(item, approve) {
+  const label = approve ? 'Approve' : 'Decline'
+  if (!(await ui.confirm({
+    title: label + ' ' + item.username + '?',
+    body: approve ? 'Give ' + item.email + ' listener access to this server?' : 'Remove this request without creating an account?',
+    confirmLabel: label,
+    danger: !approve,
+  }))) return
+  reviewing.value = true
+  try {
+    await API.decideRequest(item.id, approve ? 'approve' : 'decline')
+    await Promise.all([loadRequests(), load()])
+    ui.toast(approve ? 'Account approved' : 'Request declined', { kind: 'success' })
+  } catch (err) {
+    ui.toast(errorOf(err), { kind: 'error' })
+  } finally {
+    reviewing.value = false
+  }
+}
+
 onMounted(() => {
+  loadRequests()
   load()
   loadStorage()
 })

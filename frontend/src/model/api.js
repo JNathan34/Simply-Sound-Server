@@ -836,6 +836,14 @@ function signOutEverywhere() {
 }
 
 // ── Users and activity (admins) ───────────────────────────────────────
+function listRequests() {
+  return API.get('/api/users/requests')
+}
+
+function decideRequest(id, decision) {
+  return API.post('/api/users/requests/' + encodeURIComponent(id) + '/' + decision, {})
+}
+
 function listUsers() {
   return API.get('/api/users')
 }
@@ -1880,6 +1888,8 @@ export default {
   setPreferences,
   signOutEverywhere,
   listUsers,
+  listRequests,
+  decideRequest,
   createUser,
   updateUser,
   deleteUser,

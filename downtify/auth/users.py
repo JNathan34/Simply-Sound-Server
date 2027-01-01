@@ -195,6 +195,9 @@ class UserStore:
         self._dummy: Optional[str] = None
         if self.db.dialect is Dialect.SQLITE:
             self._init_db()
+        from downtify.auth.access import init_accounts  # noqa: PLC0415 - uses the helpers above
+
+        init_accounts(self)
 
     def add_change_listener(self, fn: Callable[[], None]) -> None:
         """Call *fn* after an account's name, role or password changes,
@@ -381,8 +384,9 @@ class UserStore:
 
         with self._connect() as conn:
             row = conn.execute(
-                'SELECT * FROM users WHERE lower(username) = lower(?)',
-                (str(username or '').strip(),),
+                'SELECT * FROM users WHERE lower(username) = lower(?) OR id IN '
+                '(SELECT user_id FROM sound_profiles WHERE email = lower(?))',
+                (str(username or '').strip(), str(username or '').strip()),
             ).fetchone()
         stored = row['password_hash'] if row else self._dummy_hash
         ok = verify_password(str(password or ''), stored)
@@ -609,6 +613,9 @@ class UserStore:
                 conn.execute(
                     'DELETE FROM auth_oidc_identities WHERE user_id = ?',
                     (user_id,),
+                )
+                conn.execute(
+                    'DELETE FROM sound_profiles WHERE user_id = ?', (user_id,)
                 )
                 conn.execute('DELETE FROM users WHERE id = ?', (user_id,))
         self._changed()

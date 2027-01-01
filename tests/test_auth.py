@@ -1279,3 +1279,175 @@ def test_session_cookie_survives_malformed_sibling_cookie() -> None:
         ]
     }
     assert auth.session_cookie(scope) == 'valid_session_token'
+
+
+def test_sound_signup_requires_approval(client, monkeypatch):
+    monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter())
+    assert client.get('/api/server/info').json()['capabilities'][
+        'account_requests'
+    ]
+    payload = dict(
+        username='radio',
+        email='radio@example.com',
+        password=PASSWORD,
+        role='admin',
+    )
+    assert client.post('/api/auth/signup', json=payload).status_code == 202
+    assert client.get('/api/users/requests').status_code == 401
+    assert _sign_in_app(client, 'radio').status_code == 401
+    assert _sign_in(client, 'radio@example.com', PASSWORD).status_code == 401
+    assert _sign_in(client).status_code == 200
+    (item,) = client.get('/api/users/requests').json()
+    assert 'password_hash' not in item and not item['verified']
+    url = '/api/users/requests/' + item['id'] + '/approve'
+    assert client.post(url, json={}).status_code == 200
+    assert client.post(url, json={}).status_code == 409
+    client.cookies.clear()
+    assert (
+        _sign_in_app(client, 'RADIO@example.com').json()['user']['role']
+        == 'user'
+    )
+    assert _sign_in(client, 'radio@example.com', PASSWORD).status_code == 200
+    assert client.get('/api/users/requests').status_code == 403
+    assert client.post(url, json={}).status_code == 403
+
+
+def test_sound_decline(client, monkeypatch):
+    monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter(limit=2))
+    payload = dict(
+        username='radio', email='radio@example.com', password=PASSWORD
+    )
+    assert client.post('/api/auth/signup', json=payload).status_code == 202
+    assert client.post('/api/auth/signup', json=payload).status_code == 422
+    assert client.post('/api/auth/signup', json=payload).status_code == 429
+    _sign_in(client)
+    (item,) = client.get('/api/users/requests').json()
+    assert (
+        client.post(
+            '/api/users/requests/' + item['id'] + '/decline', json={}
+        ).status_code
+        == 200
+    )
+    assert client.get('/api/users/requests').json() == []
+    assert _sign_in_app(client, 'radio').status_code == 401
+
+
+def test_sound_google_link(client, monkeypatch):
+    from downtify.auth import google_login
+
+    monkeypatch.setenv('SIMPLY_GOOGLE_WEB_CLIENT_ID', 'web')
+    app_state.state.auth.users.create('radio', PASSWORD)
+    identity = dict(
+        subject='one',
+        display_name='Lee',
+        email='lee@example.com',
+        picture='https://lh3.googleusercontent.com/photo',
+    )
+
+    def ticket():
+        return google_login.issue('link', identity)
+
+    token = ticket()
+    assert (
+        client.post(
+            '/api/auth/token',
+            json=dict(
+                google_ticket=token, username='radio', password='incorrect'
+            ),
+        ).status_code
+        == 401
+    )
+    assert (
+        client.post(
+            '/api/auth/token', json=dict(google_ticket=token)
+        ).status_code
+        == 410
+    )
+    assert (
+        client.post(
+            '/api/auth/token',
+            json=dict(
+                google_ticket=ticket(), username='radio', password=PASSWORD
+            ),
+        ).status_code
+        == 200
+    )
+    result = client.post(
+        '/api/auth/token', json=dict(google_ticket=ticket())
+    ).json()
+    assert (
+        result['user']['username'] == 'radio'
+        and result['display_name'] == 'Lee'
+        and result['picture'] == identity['picture']
+    )
+    assert _sign_in_app(client, 'lee@example.com').status_code == 200
+
+
+def test_sound_google_approval(client, monkeypatch):
+    from downtify.auth import google_login
+
+    monkeypatch.setattr(auth_routes, '_signup_limit', RateLimiter())
+    monkeypatch.setenv('SIMPLY_GOOGLE_WEB_CLIENT_ID', 'web')
+    nonce = client.post('/api/auth/google/nonce').json()['nonce']
+    monkeypatch.setattr(google_login, '_expiry', time.monotonic() + 900)
+    assert (
+        client.post(
+            '/api/auth/google', json=dict(nonce=nonce, credential='bad')
+        ).status_code
+        == 401
+    )
+    monkeypatch.setattr(
+        google_login,
+        'verify_id_token',
+        lambda *a, **kw: dict(
+            sub='g', name='Music', email='m@example.org', email_verified=True
+        ),
+    )
+    assert (
+        client.post(
+            '/api/auth/google', json=dict(nonce=nonce, credential='bad')
+        ).status_code
+        == 401
+    )
+
+    def google():
+        n = client.post('/api/auth/google/nonce').json()['nonce']
+        return client.post(
+            '/api/auth/google', json=dict(nonce=n, credential='fixture')
+        ).json()
+
+    assert (
+        client.post(
+            '/api/auth/signup',
+            json=dict(
+                username='music',
+                password=PASSWORD,
+                google_ticket=google()['ticket'],
+            ),
+        ).status_code
+        == 202
+    )
+    assert not google()['linked']
+    assert (
+        client.post(
+            '/api/auth/token', json=dict(google_ticket=google()['ticket'])
+        ).status_code
+        == 401
+    )
+    _sign_in(client)
+    (item,) = client.get('/api/users/requests').json()
+    assert item['verified']
+    assert (
+        client.post(
+            '/api/users/requests/' + item['id'] + '/approve', json={}
+        ).status_code
+        == 200
+    )
+    client.cookies.clear()
+    assert google()['linked']
+    assert (
+        client.post(
+            '/api/auth/token', json=dict(google_ticket=google()['ticket'])
+        ).status_code
+        == 200
+    )

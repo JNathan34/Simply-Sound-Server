@@ -1,7 +1,7 @@
 services:
   downtify:
     container_name: downtify
-    image: 'downtify:${TAG-latest}'
+    image: 'simply-sound-server:${TAG-latest}'
     restart: unless-stopped
     build: .
     # To use PostgreSQL, uncomment this block and DATABASE_URL below, then
@@ -23,6 +23,9 @@ services:
       # PostgreSQL connection (the opt-in `postgres` service below). Left
       # unset, Downtify keeps using the SQLite files under /data.
       # DATABASE_URL: postgresql://downtify:${POSTGRES_PASSWORD:-downtify}@postgres:5432/downtify
+      SIMPLY_ACCOUNT_REQUESTS: "${SIMPLY_ACCOUNT_REQUESTS:-true}"
+      SIMPLY_GOOGLE_WEB_CLIENT_ID: "${SIMPLY_GOOGLE_WEB_CLIENT_ID:-}"
+      SIMPLY_GOOGLE_ANDROID_CLIENT_ID: "${SIMPLY_GOOGLE_ANDROID_CLIENT_ID:-}"
       DOWNTIFY_TRASH: true
       # slskd polling: active/idle interval, shared snapshot TTL (seconds),
       # and recursive fallback scan cadence (ticks).
