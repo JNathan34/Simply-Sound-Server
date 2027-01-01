@@ -5,6 +5,8 @@
     <Transition name="now-playing" appear>
       <div
         v-if="nowPlaying.isOpen.value && track"
+        ref="stage"
+        @fullscreenchange="syncFullscreen"
         class="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#07080b] text-white"
         role="dialog"
         aria-modal="true"
@@ -22,15 +24,88 @@
         />
 
         <div
+          v-if="immersive"
+          class="absolute inset-0 bg-black/35"
+          :class="
+            !track.hasCover &&
+            'bg-[radial-gradient(ellipse_at_top_left,#226c6099,transparent_72%)]'
+          "
+        >
+          <div
+            v-if="track.hasCover"
+            class="absolute inset-y-0 left-0 hidden w-[50%] [mask-image:linear-gradient(to_right,black_60%,transparent)] lg:block"
+          >
+            <CoverArt
+              :src="track.cover"
+              :name="track.album || track.title"
+              rounded=""
+              class="size-full"
+            />
+          </div>
+          <div
+            class="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/20"
+          ></div>
+          <div
+            class="absolute inset-x-0 top-0 z-10 flex items-center gap-4 px-5 pt-[max(1rem,env(safe-area-inset-top))]"
+            :class="
+              track.hasCover
+                ? 'lg:top-auto lg:bottom-10 lg:w-[40%] lg:px-10'
+                : 'mx-auto w-full max-w-[50rem]'
+            "
+          >
+            <button
+              ref="shrinkButton"
+              type="button"
+              class="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+              :aria-label="t('videos.exitFullscreen')"
+              :title="t('videos.exitFullscreen')"
+              @click="leaveFull"
+            >
+              <AppIcon name="shrink" :size="21" />
+            </button>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-lg font-bold lg:text-2xl">
+                {{ track.title }}
+              </p>
+              <p class="truncate text-sm text-white/75 lg:text-base">
+                {{ track.artist }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-black"
+              :aria-label="
+                player.isPlaying.value ? t('player.pause') : t('player.play')
+              "
+              @click="player.toggle()"
+            >
+              <AppIcon
+                :name="player.isPlaying.value ? 'pause' : 'play'"
+                :size="22"
+              />
+            </button>
+          </div>
+        </div>
+        <div
           class="relative flex h-full flex-col px-5 lg:px-10"
           :class="
-            isKaraoke
-              ? 'pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:pt-3 lg:pb-2'
-              : 'pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:pt-6 lg:pb-8'
+            immersive
+              ? [
+                  'pointer-events-none pt-[calc(5rem+env(safe-area-inset-top))]',
+                  track.hasCover
+                    ? 'lg:ml-[40%] lg:pt-0'
+                    : 'mx-auto w-full max-w-[52rem]',
+                ]
+              : isKaraoke
+                ? 'pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:pt-3 lg:pb-2'
+                : 'pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:pt-6 lg:pb-8'
           "
         >
           <!-- Header -->
-          <header class="relative z-10 flex h-12 shrink-0 items-center gap-3">
+          <header
+            v-show="!immersive"
+            class="relative z-10 flex h-12 shrink-0 items-center gap-3"
+          >
             <button
               ref="closeButton"
               type="button"
@@ -96,6 +171,19 @@
                 }}</span>
               </span>
             </component>
+            <button
+              v-if="
+                (panel === 'lyrics' || isKaraoke) && (!isMobile || mobilePanel)
+              "
+              ref="expandButton"
+              type="button"
+              class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+              :aria-label="t('player.fullscreen')"
+              :title="t('player.fullscreen')"
+              @click="enterFull"
+            >
+              <AppIcon name="expand" :size="20" />
+            </button>
             <KaraokeUpNext
               v-if="isKaraoke && nextTrack"
               :track="nextTrack"
@@ -181,7 +269,7 @@
           <div
             class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] overflow-hidden"
             :class="
-              isKaraoke
+              isKaraoke || immersive
                 ? 'grid-rows-[minmax(0,1fr)] py-1'
                 : sideUpNext
                   ? 'gap-6 py-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-stretch lg:gap-10 lg:py-4 xl:grid-cols-[auto_minmax(0,1fr)_minmax(220px,340px)] xl:gap-12'
@@ -190,7 +278,7 @@
           >
             <!-- Artwork + title (hidden on phones while a panel is open) -->
             <div
-              v-if="!isKaraoke"
+              v-if="!isKaraoke && !immersive"
               class="now-playing-stage flex h-full min-h-0 w-full min-w-0 max-w-full flex-col justify-center gap-4 overflow-hidden lg:gap-5"
               :class="mobilePanel ? 'max-lg:hidden' : ''"
             >
@@ -247,11 +335,18 @@
             <!-- Main panel -->
             <div
               class="min-h-0 lg:h-full"
-              :class="mobilePanel ? '' : 'max-lg:hidden'"
+              :class="
+                immersive
+                  ? 'pointer-events-auto'
+                  : mobilePanel
+                    ? ''
+                    : 'max-lg:hidden'
+              "
             >
               <LyricsPanel
                 v-if="panel === 'lyrics' || isKaraoke"
-                :compact="isMobile"
+                :immersive="immersive"
+                :compact="isMobile && !immersive"
                 :karaoke="isKaraoke"
                 :wide="!sideUpNext"
                 :player="player"
@@ -266,7 +361,7 @@
 
             <!-- Up next always visible on wide screens -->
             <aside
-              v-if="sideUpNext"
+              v-if="sideUpNext && !immersive"
               class="hidden h-full min-h-0 max-h-full rounded-panel border border-white/10 bg-white/6 p-3 backdrop-blur-xl xl:block"
             >
               <UpNextPanel />
@@ -275,6 +370,7 @@
 
           <!-- Transport -->
           <footer
+            v-show="!immersive"
             class="relative z-10 shrink-0"
             :class="{ 'now-playing-footer--karaoke': isKaraoke }"
           >
@@ -684,6 +780,39 @@ const panel = computed(
 )
 const mobilePanel = computed(() => isMobile.value && !!requested.value)
 const isKaraoke = computed(() => panel.value === 'karaoke')
+const stage = ref(null)
+const immersive = ref(false)
+const expandButton = ref(null)
+const shrinkButton = ref(null)
+
+function enterFull() {
+  immersive.value = true
+  // The in-app layout also works on phones without a fullscreen API.
+  stage.value?.requestFullscreen?.().catch(() => {})
+  nextTick(() => shrinkButton.value?.focus())
+}
+function leaveFull() {
+  immersive.value = false
+  if (stage.value && document.fullscreenElement === stage.value)
+    document.exitFullscreen().catch(() => {})
+  nextTick(() => expandButton.value?.focus())
+}
+function syncFullscreen() {
+  if (immersive.value && !document.fullscreenElement) leaveFull()
+}
+function onEscape(event) {
+  if (event.key !== 'Escape') return
+  event.stopImmediatePropagation()
+  leaveFull()
+}
+watch(immersive, (full, _, cleanup) => {
+  if (!full) return
+  window.addEventListener('keydown', onEscape, true)
+  cleanup(() => window.removeEventListener('keydown', onEscape, true))
+})
+watch([panel, () => nowPlaying.isOpen.value], () => {
+  if (immersive.value) leaveFull()
+})
 // The Up next column beside the main panel (wide screens only), unless
 // the main panel is the queue itself, karaoke, or the viewer hid it.
 const canHideUpNext = computed(() => canShowUpNextBeside(panel.value))

@@ -105,9 +105,11 @@
       ref="scroller"
       class="relative flex-1 overflow-y-auto overscroll-contain px-2 [mask-image:linear-gradient(transparent,#000_18%,#000_82%,transparent)] [scrollbar-width:none]"
       :class="[
-        karaoke
-          ? 'py-[calc(50dvh-140px)] lg:py-[calc(50dvh-66px)]'
-          : 'py-[min(30vh,9rem)]',
+        immersive
+          ? 'py-[46dvh] [overflow-anchor:none]'
+          : karaoke
+            ? 'py-[calc(50dvh-140px)] lg:py-[calc(50dvh-66px)]'
+            : 'py-[min(30vh,9rem)]',
         { 'pointer-events-none': readonly },
         wide && !karaoke ? 'xl:mx-auto xl:w-full xl:max-w-[46rem]' : '',
       ]"
@@ -124,10 +126,15 @@
         :tabindex="readonly ? -1 : undefined"
         @click="player.seek(Math.max(0, line.time + offset))"
       >
+        <WordFlow
+          v-if="i === active && line.text"
+          :line="line"
+          :next-time="lines[i + 1]?.time ?? player.duration?.value"
+          :clock="readClock"
+        />
         <span
-          v-if="karaoke"
-          class="now-playing-karaoke-fill"
-          :style="{ '--karaoke-fill': `${fillPercent(i)}%` }"
+          v-else-if="karaoke"
+          :class="i > active ? 'text-white/55' : 'text-white'"
           >{{ line.text || '♪' }}</span
         >
         <template v-else>{{ line.text || '♪' }}</template>
@@ -171,13 +178,14 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch, watchEffect } from 'vue'
+import WordFlow from './WordFlow.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiSkeleton from '../ui/UiSkeleton.vue'
 import { loadLyrics, shiftLyrics } from '/src/model/lyrics'
 import { useUi } from '/src/model/ui'
-import { activeLineIndex, countInBeats, lineProgress } from '/src/lib/lrc'
+import { activeLineIndex, countInBeats } from '/src/lib/lrc'
 import { centerLine } from '/src/lib/lyricsScroll'
 import { useI18n } from '/src/i18n'
 
@@ -189,6 +197,7 @@ const MAX_OFFSET = 60
 
 const props = defineProps({
   compact: { type: Boolean, default: false },
+  immersive: { type: Boolean, default: false },
   // Stage layout: huge centred lines, the sung part filling in as it goes.
   karaoke: { type: Boolean, default: false },
   // The app's player, or the projected window's read-only copy of it.
@@ -238,6 +247,7 @@ const canAdjust = computed(() => {
   const track = props.player.currentTrack.value
   return (
     !props.readonly &&
+    !props.immersive &&
     !loading.value &&
     lines.value.length > 0 &&
     !!track?.file &&
@@ -288,9 +298,27 @@ async function saveOffset() {
 }
 
 // A positive offset shows every line later: the song's clock runs behind.
-const clock = computed(
-  () => props.player.currentTime.value + 0.25 - offset.value
-)
+const position = ref(0)
+watchEffect((cleanup) => {
+  const player = props.player
+  position.value = player.currentTime.value
+  if (
+    !lines.value.length ||
+    !player.isPlaying?.value ||
+    player.isBuffering?.value ||
+    !player.lyricTime
+  )
+    return
+  let id
+  function frame() {
+    position.value = player.lyricTime()
+    id = requestAnimationFrame(frame)
+  }
+  id = requestAnimationFrame(frame)
+  cleanup(() => cancelAnimationFrame(id))
+})
+const clock = computed(() => position.value - offset.value)
+const readClock = () => clock.value
 const active = computed(() => activeLineIndex(lines.value, clock.value))
 const countIn = computed(() =>
   props.karaoke ? countInBeats(lines.value, clock.value, COUNT_IN_DOTS) : 0
@@ -299,11 +327,13 @@ const countIn = computed(() =>
 function lineClass(i) {
   return [
     'origin-left py-2 text-left leading-tight font-semibold',
-    props.compact
-      ? 'now-playing-lyric-compact'
-      : props.wide
-        ? 'now-playing-lyric now-playing-lyric--wide'
-        : 'now-playing-lyric',
+    props.immersive
+      ? 'text-[clamp(1.65rem,3vw,3.5rem)] font-bold tracking-tight'
+      : props.compact
+        ? 'now-playing-lyric-compact'
+        : props.wide
+          ? 'now-playing-lyric now-playing-lyric--wide'
+          : 'now-playing-lyric',
     i === active.value
       ? 'scale-100 text-white'
       : i < active.value
@@ -325,11 +355,6 @@ function karaokeLineClass(i) {
   ]
 }
 
-function fillPercent(i) {
-  if (i !== active.value) return i < active.value ? 100 : 0
-  return lineProgress(lines.value, i, clock.value) * 100
-}
-
 function userScrolled() {
   // Leave the user's scroll position alone for a moment.
   manualUntil = Date.now() + 4000
@@ -341,7 +366,27 @@ async function centerActive() {
   centerLine(scroller.value, lineEls.value, active.value)
 }
 
+watchEffect((cleanup) => {
+  if (!scroller.value || typeof ResizeObserver === 'undefined') return
+  // Layout changes (including native fullscreen) can cancel a smooth scroll
+  // mid-flight. Settle immediately after resize and glide on playback ticks.
+  const observer = new ResizeObserver(([entry]) => {
+    if (Date.now() < manualUntil) return
+    const el = lineEls.value[Math.max(0, active.value)]
+    if (el) {
+      entry.target.scrollTo({
+        top: el.offsetTop - (entry.target.clientHeight - el.offsetHeight) / 2,
+        behavior: 'instant',
+      })
+    }
+  })
+  observer.observe(scroller.value)
+  cleanup(() => observer.disconnect())
+})
 watch(active, centerActive)
 // Opened mid-song, or switched between the Lyrics and Karaoke layouts.
-watch([scroller, () => props.karaoke], centerActive)
+watch([scroller, () => props.karaoke, () => props.immersive], () => {
+  manualUntil = 0
+  centerActive()
+})
 </script>

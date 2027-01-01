@@ -979,6 +979,7 @@ _LRC_LEADING_TAGS = re.compile(
     r'^\s*((?:\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\])+)'
 )
 _LRC_TIME = re.compile(r'\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]')
+_LRC_WORD = re.compile(r'<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>')
 #: Digits of a fraction in milliseconds (``.345``), not centiseconds.
 _MILLIS_DIGITS = 3
 #: ``SYLT`` time-stamp format: absolute milliseconds (ID3v2.4, 4.9).
@@ -1029,7 +1030,11 @@ def shift_lrc(text: str, offset_ms: int) -> str:
         tags = _LRC_TIME.sub(
             lambda tag: _shift_time_tag(tag, shift), found.group(1)
         )
-        return line[: found.start(1)] + tags + line[found.end(1) :]
+        words = _LRC_WORD.sub(
+            lambda tag: '<' + _shift_time_tag(tag, shift)[1:-1] + '>',
+            line[found.end(1) :],
+        )
+        return line[: found.start(1)] + tags + words
 
     return '\n'.join(move(line) for line in kept)
 

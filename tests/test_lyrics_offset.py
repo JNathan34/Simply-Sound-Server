@@ -34,6 +34,13 @@ needs_ffmpeg = pytest.mark.skipif(
 # ── shift_lrc ─────────────────────────────────────────────────────────
 
 
+def test_moves_word_cues_together_with_line_times() -> None:
+    source = '[offset:100]\n[00:01]<00:01.024>First <00:02>second<00:03.00>'
+    assert shift_lrc(source, 350) == (
+        '[00:01.25]<00:01.274>First <00:02.25>second<00:03.25>'
+    )
+
+
 def test_moves_every_line_later() -> None:
     assert shift_lrc(_LRC, 1500) == (
         '[ti:Harbor Lights]\n'

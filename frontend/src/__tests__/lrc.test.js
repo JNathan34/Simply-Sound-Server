@@ -3,8 +3,39 @@ import {
   activeLineIndex,
   countInBeats,
   lineProgress,
+  lyricChunks,
   parseLrc,
 } from '../lib/lrc.js'
+
+describe('lyricChunks', () => {
+  it('keeps explicit word timing through repeats, header shifts and final markers', () => {
+    const lines = parseLrc(
+      '[00:01][00:10] <00:01.25>First part <00:02>next<00:03>\n[offset:250]'
+    )
+    expect(lines.map((l) => l.time)).toEqual([0.75, 9.75])
+    for (const line of lines) {
+      expect(line.text).toBe('First part next')
+      expect(lyricChunks(line)).toEqual([
+        { value: 'First part ', at: 0.25, end: 1 },
+        { value: 'next', at: 1, end: 2 },
+      ])
+    }
+  })
+
+  it('weights plain words, limits rests, and handles missing and malformed cues', () => {
+    const [line, bad] = parseLrc(
+      '[00:05]A longer, word\n[00:08]<00:10>a <00:09>b'
+    )
+    const chunks = lyricChunks(line, 7)
+    expect(chunks.map((c) => c.value).join('')).toBe(line.text)
+    expect(chunks[1].end - chunks[1].at).toBeGreaterThan(chunks[0].end)
+    expect(chunks[2].end).toBe(2)
+    expect(lyricChunks(line, 99).at(-1).end).toBeLessThan(5)
+    expect(lyricChunks(bad)).toHaveLength(2)
+    expect(lyricChunks({ text: '一二三', time: 0 })).toHaveLength(3)
+    expect(lyricChunks({ text: '', time: 0 })).toEqual([])
+  })
+})
 
 describe('lineProgress', () => {
   const words = 'x'.repeat(40) // 40 chars: 10 seconds at most

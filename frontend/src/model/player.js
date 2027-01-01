@@ -1118,6 +1118,11 @@ export function usePlayer() {
     isBuffering,
     playError,
     currentTime: shownTime,
+    // The audio clock is more precise than the browser's timeupdate events.
+    lyricTime: () =>
+      !remote.value && audio && !audio.seeking
+        ? audio.currentTime
+        : shownTime.value,
     duration: shownDuration,
     progressPct,
     volume,

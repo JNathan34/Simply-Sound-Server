@@ -1,6 +1,9 @@
 // LRC (time-synced lyrics) parsing for the Now playing lyrics panel.
 
 const TIME_TAG = /\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g
+const WORD_TAG = /<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g
+const seconds = (min, sec, frac = '0') =>
+  Number(min) * 60 + Number(sec) + Number(frac) / 10 ** frac.length
 // `[offset:+500]`: every line shows that many milliseconds sooner.
 const OFFSET_TAG = /^\s*\[offset:\s*([+-]?\d+)\s*\]\s*$/i
 
@@ -18,16 +21,83 @@ export function parseLrc(source) {
     if (header) offset += Number(header[1]) / 1000
     const tags = [...raw.matchAll(TIME_TAG)]
     if (!tags.length) continue
-    const text = raw.replace(TIME_TAG, '').trim()
-    for (const [, min, sec, frac = '0'] of tags) {
-      const fraction = Number(frac) / 10 ** frac.length
-      lines.push({ time: Number(min) * 60 + Number(sec) + fraction, text })
+    const times = tags.map(([, m, s, f]) => seconds(m, s, f))
+    const marks = []
+    let removed = 0
+    const clean = raw
+      .replace(TIME_TAG, '')
+      .replace(WORD_TAG, (tag, m, s, f, index) => {
+        marks.push({ index: index - removed, at: seconds(m, s, f) - times[0] })
+        removed += tag.length
+        return ''
+      })
+    const text = clean.trim()
+    const leading = clean.length - clean.trimStart().length
+    for (const mark of marks) {
+      mark.index = Math.min(text.length, Math.max(0, mark.index - leading))
+    }
+    for (const time of times) {
+      lines.push(marks.length ? { time, text, marks } : { time, text })
     }
   }
   if (offset) {
-    for (const line of lines) line.time = Math.max(0, line.time - offset)
+    for (const line of lines) {
+      const shifted = line.time - offset
+      line.time = Math.max(0, shifted)
+      if (shifted < 0 && line.marks) {
+        line.marks = line.marks.map((mark) => ({
+          ...mark,
+          at: mark.at + shifted,
+        }))
+      }
+    }
   }
   return lines.sort((a, b) => a.time - b.time)
+}
+
+// Use enhanced LRC when supplied. Otherwise estimate word lengths within the
+// line, stopping short of long rests. All times here are relative to the line.
+export function lyricChunks({ text, time, marks }, nextTime) {
+  const available = nextTime > time ? nextTime - time : Infinity
+  if (marks?.length && marks.every((m, i) => !i || m.at >= marks[i - 1].at)) {
+    const bounds = text.slice(0, marks[0].index).trim()
+      ? [{ index: 0, at: 0 }]
+      : []
+    for (const mark of marks) {
+      const at = Math.max(0, mark.at)
+      if (bounds.at(-1)?.at !== at) bounds.push({ ...mark, at })
+    }
+    const timed = bounds
+      .map(({ index, at }, i) => {
+        const next = bounds[i + 1]
+        const value = text.slice(index, next?.index)
+        const end = Math.min(
+          available,
+          next?.at ?? at + Math.max(0.9, value.length * 0.145)
+        )
+        return { value, at, end }
+      })
+      .filter((c) => c.value.trim() && c.end > c.at)
+    if (timed.length) return timed
+  }
+  const words =
+    text.match(
+      /(?:[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[^\s\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+)\s*/gu
+    ) || []
+  const weights = words.map(
+    (word) =>
+      3 +
+      Math.min(word.trim().length, 10) +
+      (/[, .!?;:…]$/.test(word.trim()) ? 2 : 0)
+  )
+  const total = weights.reduce((a, b) => a + b, 0)
+  const span = Math.min(available, Math.max(1.6, total * 0.115))
+  let pos = 0
+  return words.map((value, i) => {
+    const at = (pos * span) / total
+    pos += weights[i]
+    return { value, at, end: (pos * span) / total }
+  })
 }
 
 /** Index of the line being sung at `seconds`, or -1 before the first. */
