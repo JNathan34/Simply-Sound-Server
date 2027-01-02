@@ -338,6 +338,22 @@ class PlayHistory:
                 return {}
         return dict(title=row['title'], artist=row['artist'])
 
+    def leaderboard_totals(self, ids: list[int], since: Optional[str]):
+        totals = {}
+        with self._connect() as conn:
+            for start in range(0, len(ids), 400):
+                group = ids[start:start + 400]
+                marks = ','.join('?' for _ in group)
+                rows = conn.execute(
+                    'SELECT user_id, COUNT(*) AS plays, COALESCE(SUM(seconds),0) AS seconds '
+                    f'FROM play_history WHERE user_id IN ({marks}) AND played_at >= ? '
+                    'GROUP BY user_id',
+                    (*group, since or ''),
+                )
+                for row in rows:
+                    totals[row['user_id']] = (int(row['plays']), int(row['seconds']))
+        return totals
+
     def profile_totals(self, user_id: int) -> dict[str, int]:
         """Lifetime counts only. Seconds are the duration of recorded plays."""
         with self._connect() as conn:

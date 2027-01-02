@@ -68,6 +68,7 @@ from downtify.core.server_port import (
     resolve_port,
 )
 from downtify.services import activity as activity_service
+from downtify.player.account_stats import period_for
 from downtify.services import state as app_state
 from downtify.services import subsonic as subsonic_service
 
@@ -205,6 +206,26 @@ async def personal_dj(request: Request, response: Response, cmd: dj.Mix):
 def sound_social(request: Request, response: Response, cmd: social.Command):
     response.headers['Cache-Control'] = 'private, no-store'
     me = _listener(request)
+    if cmd.action == 'leaderboard':
+        social.require(cmd.days in {0, 7, 30}, 422)
+        history = app_state.state.play_history
+        social.require(history is not None, 503)
+        members = _store().users.social.leaderboard_members(me.user_id)
+        totals = history.leaderboard_totals(
+            [m['id'] for m in members], period_for(cmd.days, cmd.offsetMinutes).since
+        )
+        for member in members:
+            member['mine'] = member['id'] == me.user_id
+            member['plays'], member['seconds'] = totals.get(member['id'], (0, 0))
+        members.sort(key=lambda m: (-m['plays'], m['name'].casefold(), m['id']))
+        previous = None
+        for place, member in enumerate(members, 1):
+            if previous != member['plays']:
+                rank = place
+            member['rank'] = rank
+            previous = member['plays']
+        return {'leaderboard': members}
+
     result = _store().users.social.command(
         me.user_id, me.username, cmd, app_state.state.now_playing
     )

@@ -31,6 +31,8 @@ class Profile(BaseModel):
 
 
 class Command(BaseModel):
+    days: int = Field(default=30, ge=0, le=30)
+    offsetMinutes: int = Field(default=0, ge=-840, le=840)
     action: str = Field(max_length=20)
     foreground: bool = False
     manualRead: bool = False
@@ -167,6 +169,23 @@ class Social:
             dict(id=peer, **songs.get(peer, {}))
             for peer in sorted((allowed & online) | songs.keys())
         ]
+
+    def leaderboard_members(self, uid):
+        # The viewer can always compare privately. Never trust client-supplied IDs.
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                """SELECT u.id, COALESCE(NULLIF(p.name,''),u.username) AS name,
+                          COALESCE(p.thumb,'') AS avatar
+                   FROM users u
+                   LEFT JOIN sound_people p ON p.id=u.id
+                   LEFT JOIN sound_showcase s ON s.id=u.id
+                   WHERE u.id=? OR (COALESCE(s.share_stats,1)=1 AND u.id IN (
+                       SELECT a.recipient FROM sound_links a JOIN sound_links b
+                       ON b.sender=a.recipient AND b.recipient=a.sender
+                       WHERE a.sender=?))""",
+                (uid, uid),
+            ).fetchall()
+            return [dict(row) for row in rows]
 
     def command(self, uid, username, cmd, players=None):
         if cmd.action in {

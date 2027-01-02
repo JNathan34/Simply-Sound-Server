@@ -1985,6 +1985,9 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     assert set(found) == {'id', 'handle', 'name', 'state', 'avatar'}
     request = bob('invite', peer=found['id'])['people'][0]
     assert request['state'] == 'pending'
+    history = PlayHistory(tmp_path / 'listens.db')
+    monkeypatch.setattr(app_state.state, 'play_history', history)
+    assert all(m['mine'] for m in bob('leaderboard', peer=found['id'])['leaderboard'])
     assert request['name'] == 'Alice A'
     assert request['avatar']
     assert 'banner' not in request
@@ -1996,10 +1999,10 @@ def test_sound_listeners_can_socialise(client, tmp_path, monkeypatch):
     assert incoming['state'] == 'request'
     b = incoming['id']
     assert alice('accept', peer=b)['people'][0]['state'] == 'friend'
+    tied = alice('leaderboard')['leaderboard']
+    assert sorted(m['rank'] for m in tied) == [1, 1]
     assert own['pins'] == ['one']
     assert own['shareStats'] is True
-    history = PlayHistory(tmp_path / 'listens.db')
-    monkeypatch.setattr(app_state.state, 'play_history', history)
     from tests.test_banner import crop, fixture
 
     animated = dict(data, banner=fixture(), bannerCrop=crop().model_dump())
@@ -2099,6 +2102,12 @@ def _check_friend_profile(alice, bob, a, b, data, history):
     history.record(a, play)
     history.record(a, play)
     history.record(b, play_row(artist='Other', title='Three', seconds=130))
+    for days in (0, 7, 30):
+        board = bob('leaderboard', days=days)['leaderboard']
+        assert [(m['id'], m['plays'], m['seconds'], m['mine'], m['rank']) for m in board] == [
+            (a, 2, 480, False, 1), (b, 1, 130, True, 2)
+        ]
+    bob('leaderboard', 422, days=5)
     totals = dict(tracks=1, artists=1, plays=2, seconds=480)
     assert alice('profile')['profile']['totals'] == totals
     assert bob('profile', peer=a)['profile']['totals'] == totals
@@ -2127,6 +2136,7 @@ def _check_friend_profile(alice, bob, a, b, data, history):
     assert not cleared['anthem']
     assert cleared['totals'] == totals
     assert cleared['shareStats'] is False
+    assert [m['id'] for m in bob('leaderboard')['leaderboard']] == [b]
     assert 'totals' not in bob('profile', peer=a)['profile']
     # A later profile edit that omits the preference must preserve an opt-out.
     edited = alice('update_profile', profile=dict(data, bio='Edited'))['profile']
