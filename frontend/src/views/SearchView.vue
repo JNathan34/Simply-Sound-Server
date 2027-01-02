@@ -83,7 +83,7 @@
         />
 
         <UiEmpty
-          v-else-if="search.error.value && !search.songs.value.length"
+          v-else-if="search.error.value && !hasResults"
           icon="alert"
           :title="t('search.failed')"
           :body="search.error.value"
@@ -133,6 +133,43 @@
                 t('search.showAllSongs', { count: search.songs.value.length })
               }}
             </button>
+          </section>
+
+          <section
+            v-if="show('playlists') && search.playlists.value.length"
+            class="flex flex-col gap-4"
+          >
+            <h2
+              v-if="filter === 'all'"
+              class="text-display text-xl font-semibold"
+            >
+              {{ t('library.playlists') }}
+            </h2>
+            <div
+              class="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6"
+            >
+              <RouterLink
+                v-for="row in visiblePlaylists"
+                :key="row.id"
+                :to="{
+                  name: 'Link',
+                  query: { url: 'https://www.deezer.com/playlist/' + row.id },
+                }"
+                class="group flex min-w-0 flex-col gap-1"
+              >
+                <CoverArt
+                  :name="row.title"
+                  :src="row.cover"
+                  icon="playlist"
+                  class="mb-2 aspect-square w-full transition-opacity group-hover:opacity-80"
+                />
+                <strong class="truncate">{{ row.title }}</strong>
+                <span class="truncate text-sm text-muted">
+                  {{ row.creator || 'Deezer' }} ·
+                  {{ t('common.tracks', { count: row.count }) }}
+                </span>
+              </RouterLink>
+            </div>
           </section>
 
           <section
@@ -232,6 +269,7 @@ import UiSkeletonRows from '/src/components/ui/UiSkeletonRows.vue'
 import PageHeader from '/src/components/library/PageHeader.vue'
 import MusicVideoCard from '/src/components/search/MusicVideoCard.vue'
 import MusicVideoPreview from '/src/components/search/MusicVideoPreview.vue'
+import CoverArt from '/src/components/ui/CoverArt.vue'
 import ReleaseCard from '/src/components/search/ReleaseCard.vue'
 import SongRow from '/src/components/search/SongRow.vue'
 import { useSearch } from '/src/model/search'
@@ -284,6 +322,15 @@ const filters = computed(() => [
     label: t('search.artists'),
     count: search.artists.value.length,
   },
+  ...(search.playlists.value.length
+    ? [
+        {
+          id: 'playlists',
+          label: t('library.playlists'),
+          count: search.playlists.value.length,
+        },
+      ]
+    : []),
   // Only when there are some: library-only mode and a failed lookup
   // have none to offer.
   ...(search.videos.value.length
@@ -306,11 +353,17 @@ const hasResults = computed(
     search.songs.value.length ||
     search.albums.value.length ||
     search.artists.value.length ||
+    search.playlists.value.length ||
     search.videos.value.length
 )
 
 const visibleSongs = computed(() =>
   filter.value === 'all' ? search.songs.value.slice(0, 8) : search.songs.value
+)
+const visiblePlaylists = computed(() =>
+  filter.value === 'all'
+    ? search.playlists.value.slice(0, 6)
+    : search.playlists.value
 )
 const visibleAlbums = computed(() =>
   filter.value === 'all' ? search.albums.value.slice(0, 6) : search.albums.value

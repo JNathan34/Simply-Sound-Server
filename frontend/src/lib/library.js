@@ -548,6 +548,12 @@ const SORTERS = {
 export const SORT_KEYS = Object.keys(SORTERS)
 
 /** Track count for a grouped album/artist/playlist, or an index row. */
+export function pendingPlaylist(batch) {
+  return Boolean(
+    batch?.expected_count && batch.downloaded_count < batch.expected_count
+  )
+}
+
 export function itemTrackCount(item) {
   // Playlists always know how many files the M3U lists. Prefer that over
   // `tracks.length`, which is only the songs already fetched.

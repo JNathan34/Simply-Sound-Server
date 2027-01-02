@@ -10,6 +10,7 @@ import {
   groupingArtistName,
   indexTracksBySong,
   itemTrackCount,
+  pendingPlaylist,
   isActOf,
   isGuestOn,
   isVariousArtists,
@@ -18,6 +19,19 @@ import {
   songKey,
   sortItems,
 } from '../lib/library.js'
+
+it('only shows playlist download progress for an incomplete import', () => {
+  expect(pendingPlaylist(null)).toBe(false)
+  expect(pendingPlaylist({ downloaded_count: 705, expected_count: 871 })).toBe(
+    true
+  )
+  expect(pendingPlaylist({ downloaded_count: 145, expected_count: 145 })).toBe(
+    false
+  )
+  expect(pendingPlaylist({ downloaded_count: 0, expected_count: 0 })).toBe(
+    false
+  )
+})
 
 const rows = [
   {

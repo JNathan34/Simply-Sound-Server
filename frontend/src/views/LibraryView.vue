@@ -372,6 +372,7 @@ import {
   artistKey,
   filterItems,
   itemTrackCount,
+  pendingPlaylist,
   sortItems,
 } from '/src/lib/library'
 import { artistPhotoSource } from '/src/lib/artistPhotoProxy'
@@ -731,7 +732,7 @@ function tileProps(item) {
 
 function playlistSubtitle(item) {
   const batch = item.batch
-  if (batch?.expected_count) {
+  if (pendingPlaylist(batch)) {
     return t('playlists.progress', {
       have: batch.downloaded_count,
       total: batch.expected_count,

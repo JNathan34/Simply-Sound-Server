@@ -585,6 +585,7 @@
   flex-direction: column;
 }
 .chat-scroll {
+  background: color-mix(in srgb, var(--thread-accent, transparent) 7%, transparent);
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -627,7 +628,7 @@
   min-width: 0;
 }
 .mine .bubble {
-  background: color-mix(in srgb, #1ad05c 20%, var(--c-surface));
+  background: color-mix(in srgb, var(--thread-accent, #1ad05c) 27%, var(--c-surface));
 }
 .first:not(.mine) .bubble {
   border-start-start-radius: 3px;
@@ -652,7 +653,7 @@
   margin-top: 5px;
 }
 .receipt.seen {
-  color: #1ad05c;
+  color: #45f28e;
 }
 [data-theme='light'] .receipt.seen {
   color: #006d32;

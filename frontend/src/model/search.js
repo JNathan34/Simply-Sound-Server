@@ -10,6 +10,7 @@ const query = ref('')
 const songs = ref([])
 const albums = ref([])
 const artists = ref([])
+const playlists = ref([])
 const videos = ref([])
 const loading = ref(false)
 const error = ref('')
@@ -20,6 +21,7 @@ watch(libraryOnly, () => {
   songs.value = []
   albums.value = []
   artists.value = []
+  playlists.value = []
   videos.value = []
   loading.value = false
   error.value = ''
@@ -32,6 +34,7 @@ async function searchFor(text) {
     songs.value = []
     albums.value = []
     artists.value = []
+    playlists.value = []
     videos.value = []
     return
   }
@@ -42,15 +45,21 @@ async function searchFor(text) {
   const withAlbums = useAccount().searchAlbums.value !== false
   // Albums, artists and videos are extras: their failure never hides
   // songs. Library-only mode has no music videos to offer.
-  const [songRes, albumRes, artistRes, videoRes] = await Promise.allSettled([
-    API.search(term),
-    withAlbums ? API.searchAlbums(term) : Promise.resolve({ data: [] }),
-    API.searchArtists(term),
-    libraryOnly.value
-      ? Promise.resolve({ data: [] })
-      : API.searchMusicVideos(term),
-  ])
+  const [songRes, albumRes, artistRes, videoRes, playlistRes] =
+    await Promise.allSettled([
+      API.search(term),
+      withAlbums ? API.searchAlbums(term) : Promise.resolve({ data: [] }),
+      API.searchArtists(term),
+      libraryOnly.value
+        ? Promise.resolve({ data: [] })
+        : API.searchMusicVideos(term),
+      libraryOnly.value
+        ? Promise.resolve({ data: [] })
+        : API.searchPlaylists(term),
+    ])
   if (mine !== serial) return
+  playlists.value =
+    playlistRes.status === 'fulfilled' ? playlistRes.value.data || [] : []
   if (songRes.status === 'fulfilled') {
     songs.value = songRes.value.data || []
   } else {
@@ -68,5 +77,15 @@ async function searchFor(text) {
 }
 
 export function useSearch() {
-  return { query, songs, albums, artists, videos, loading, error, searchFor }
+  return {
+    query,
+    songs,
+    albums,
+    artists,
+    playlists,
+    videos,
+    loading,
+    error,
+    searchFor,
+  }
 }

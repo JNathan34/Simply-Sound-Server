@@ -1,5 +1,9 @@
 <template>
-  <div class="chat-column" @keydown.esc="attachments = false" :style="viewport">
+  <div
+    class="chat-column"
+    @keydown.esc="attachments = false"
+    :style="[viewport, { '--thread-accent': colours[colour] }]"
+  >
     <header class="flex items-center gap-3 border-b border-line-2 px-4 py-3">
       <RouterLink
         :to="{ name: 'Friends' }"
@@ -33,6 +37,7 @@
         }}</span
         ><span class="sm:hidden">{{ invited ? 'Sent' : 'Invite' }}</span>
       </button>
+      <UiMenu :items="colourOptions" label="Customise chat" />
     </header>
     <div
       ref="list"
@@ -98,18 +103,30 @@
               :to="message.collection.to"
               class="flex items-center gap-3 text-left"
             >
-              <AppIcon
-                :name="
+              <CoverArt
+                :src="collections.get(message.id)?.cover || ''"
+                :covers="collections.get(message.id)?.covers || []"
+                :name="message.collection.label"
+                :icon="
                   message.collection.type === 'album' ? 'music' : 'playlist'
                 "
-                :size="23"
+                class="size-16"
               />
-              <span class="min-w-0">
-                <strong class="block line-clamp-2">{{
-                  message.collection.label
+              <span class="min-w-0 flex-1">
+                <small
+                  class="block font-semibold uppercase tracking-wider opacity-75"
+                  >{{ message.collection.type }}</small
+                >
+                <strong class="line-clamp-2">{{
+                  collections.get(message.id)?.title ||
+                  message.collection.label.split(' — ')[0]
                 }}</strong>
-                <span class="text-sm">Open {{ message.collection.type }}</span>
+                <span class="block truncate text-sm opacity-80">{{
+                  message.collection.label.split(' — ').slice(1).join(' — ') ||
+                  'Open ' + message.collection.type
+                }}</span>
               </span>
+              <AppIcon name="chevron-right" :size="18" />
             </RouterLink>
             <button
               v-else-if="message.look"
@@ -145,9 +162,12 @@
                       : ''
                   "
                   :name="tracks.get(message.body).title"
-                  class="size-11"
+                  class="size-16"
                 />
                 <span class="min-w-0"
+                  ><small
+                    class="block font-semibold uppercase tracking-wider opacity-75"
+                    >Song</small
                   ><strong class="block truncate">{{
                     tracks.get(message.body).title
                   }}</strong
@@ -284,6 +304,8 @@
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import CoverArt from '../ui/CoverArt.vue'
+import UiMenu from '../ui/UiMenu.vue'
+import { useLibrary } from '/src/model/library'
 import Avatar from './Avatar.vue'
 import ListeningStatus from './ListeningStatus.vue'
 import Invitation from './Invitation.vue'
@@ -312,6 +334,56 @@ const draft = ref(''),
   upload = ref(null),
   working = ref(false)
 const { tracks, session } = rooms
+const library = useLibrary()
+const collections = computed(() => {
+  const result = new Map()
+  for (const { id, collection } of messages.value) {
+    if (!collection) continue
+    const q = collection.to.query
+    result.set(
+      id,
+      collection.type === 'playlist'
+        ? library.findPlaylist(q.name)
+        : library.findAlbum(q.artist, q.title)
+    )
+  }
+  return result
+})
+const colours = {
+  default: null,
+  mint: '#27db93',
+  ocean: '#50b8ff',
+  violet: '#af8eff',
+  rose: '#ff7fa6',
+  amber: '#ffba52',
+}
+const colour = ref('default')
+const savingColour = ref(false)
+let styleVersion = 0
+const colourOptions = computed(() => [
+  { heading: 'Chat colour · Only you' },
+  ...Object.keys(colours).map((key) => ({
+    label: key[0].toUpperCase() + key.slice(1),
+    checked: key === colour.value,
+    disabled: savingColour.value,
+    action: () => chooseColour(key),
+  })),
+])
+async function chooseColour(key) {
+  if (savingColour.value || key === colour.value) return
+  savingColour.value = true
+  styleVersion++
+  try {
+    const result = await API.social('chat_style', { peer, text: key })
+    if (result.chatStyle !== key) throw new Error()
+    colour.value = key
+  } catch {
+    ui.toast('Couldn’t save chat colour. Try again.')
+  } finally {
+    styleVersion++
+    savingColour.value = false
+  }
+}
 const dayFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 function chatCard(message) {
   message = { ...message, day: dayFormat.format(message.time) }
@@ -441,7 +513,8 @@ function adjustViewport() {
   scheduleSeen()
 }
 async function read(older = false) {
-  const ticket = ++request
+  const ticket = ++request,
+    version = styleVersion
   if (!alive) return
   loading.value = true
   try {
@@ -451,6 +524,16 @@ async function read(older = false) {
       before: older ? messages.value[0].id : 0,
     })
     if (!alive || ticket !== request) return
+    if (
+      !older &&
+      !savingColour.value &&
+      version === styleVersion &&
+      Object.hasOwn(colours, data.chatStyle)
+    )
+      colour.value = data.chatStyle
+    const incoming = data.messages.find((m) => !m.mine && m.status === 'sent')
+    if (incoming)
+      API.social('delivered', { receipts: [incoming.id] }).catch(() => {})
     const oldHeight = list.value.scrollHeight,
       stick = atEnd
     const first = !ready.value
@@ -461,6 +544,26 @@ async function read(older = false) {
       data.messages.map(chatCard),
       older
     )
+    if (
+      (first || latestChanged || older) &&
+      messages.value.some((m) => m.collection)
+    ) {
+      library
+        .load()
+        .then(async () => {
+          if (messages.value.some((m) => m.collection?.type === 'album'))
+            await library.ensureAlbums()
+          if (
+            messages.value.some(
+              (m) =>
+                m.collection?.type === 'playlist' &&
+                !collections.value.get(m.id)
+            )
+          )
+            await library.refreshPlaylists()
+        })
+        .catch(() => {})
+    }
     ready.value = true
     error.value = false
     if (data.messages.some((m) => m.kind === 'song'))

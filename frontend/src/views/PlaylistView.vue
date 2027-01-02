@@ -17,7 +17,7 @@
       >
         <template #subtitle>
           <span
-            v-if="batch"
+            v-if="batch?.spotify_playlist_id"
             class="mr-1 inline-flex translate-y-0.5 items-center gap-1.5 font-semibold text-spotify"
           >
             <AppIcon name="spotify" :size="14" />Spotify
@@ -26,11 +26,6 @@
           <template v-if="sharingLine"> · {{ sharingLine }}</template>
         </template>
         <template #actions>
-          <PlaylistStatus
-            v-if="batch?.expected_count"
-            :playlist="playlist"
-            class="w-full max-w-sm basis-full"
-          />
           <PlayButton
             :label="t('actions.playItem', { name: playlist.title })"
             :playing="isThisPlaying"
@@ -429,7 +424,6 @@ import CollectionHero from '/src/components/library/CollectionHero.vue'
 import DetailState from '/src/components/library/DetailState.vue'
 import PlayButton from '/src/components/library/PlayButton.vue'
 import PlaylistReorder from '/src/components/library/PlaylistReorder.vue'
-import PlaylistStatus from '/src/components/library/PlaylistStatus.vue'
 import TrackList from '/src/components/library/TrackList.vue'
 import TrackSortSelect from '/src/components/library/TrackSortSelect.vue'
 import DownloadState from '/src/components/search/DownloadState.vue'
@@ -441,7 +435,7 @@ import { usePlayer } from '/src/model/player'
 import { usePlaylistActions } from '/src/model/playlistActions'
 import { useTrackActions } from '/src/model/trackActions'
 import { useUi } from '/src/model/ui'
-import { sortTracks, trackRowKey } from '/src/lib/library'
+import { pendingPlaylist, sortTracks, trackRowKey } from '/src/lib/library'
 import { songDownloadState } from '/src/lib/downloadState'
 import {
   filterPlaylistSongs,
@@ -764,7 +758,12 @@ const facts = computed(() => {
   const p = playlist.value
   const { hours, minutes } = splitLength(p.duration)
   return [
-    t('common.tracks', { count: p.tracks.length || p.fileCount || 0 }),
+    pendingPlaylist(batch.value)
+      ? t('playlists.progress', {
+          have: batch.value.downloaded_count,
+          total: batch.value.expected_count,
+        })
+      : t('common.tracks', { count: p.tracks.length || p.fileCount || 0 }),
     p.duration
       ? hours
         ? t('common.lengthHours', { hours, minutes })
