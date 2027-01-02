@@ -12,11 +12,28 @@ import os
 from ipaddress import ip_address
 from typing import Any, Optional
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    HTTPException,
+    Request,
+    Response,
+)
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
-from downtify.auth import access, browser_login, chat, dj, dj_chats, listening, preview_friend, recovery, social
+from downtify.auth import (
+    access,
+    browser_login,
+    chat,
+    dj,
+    dj_chats,
+    listening,
+    preview_friend,
+    recovery,
+    social,
+    wallpapers,
+)
 from downtify.auth.core import (
     SESSION_COOKIE,
     SESSION_TTL,
@@ -31,7 +48,12 @@ from downtify.auth.core import (
     trusted_proxies_from_env,
 )
 from downtify.auth.oidc import clean_oidc_username
-from downtify.auth.users import MIN_PASSWORD_LENGTH, ROLE_ADMIN, PendingApproval, UserError
+from downtify.auth.users import (
+    MIN_PASSWORD_LENGTH,
+    ROLE_ADMIN,
+    PendingApproval,
+    UserError,
+)
 from downtify.core.server_identity import server_info
 from downtify.core.server_port import (
     MAX_PORT,
@@ -113,6 +135,32 @@ def message_media(request: Request, key: int):
             'X-Content-Type-Options': 'nosniff',
             'Content-Disposition': 'attachment',
         },
+    )
+
+
+@router.post('/api/puffdeck/wallpaper/{owner}/{name}')
+async def upload_wallpaper(request: Request, owner: int, name: str):
+    if _listener(request).user_id != owner:
+        raise HTTPException(403)
+    payload = bytearray()
+    async for chunk in request.stream():
+        if len(payload) + len(chunk) > wallpapers.MAX_BYTES:
+            raise HTTPException(413)
+        payload.extend(chunk)
+    await asyncio.to_thread(
+        wallpapers.upload, _store().users.db, owner, name, bytes(payload)
+    )
+    return Response(status_code=204)
+
+
+@router.get('/api/puffdeck/wallpaper/{owner}/{name}')
+def download_wallpaper(request: Request, owner: int, name: str):
+    if _listener(request).user_id != owner:
+        raise HTTPException(403)
+    return Response(
+        wallpapers.download(_store().users.db, owner, name),
+        media_type='application/octet-stream',
+        headers={'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'},
     )
 
 

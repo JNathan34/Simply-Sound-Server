@@ -1057,6 +1057,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_m('POST'), r'^/api/auth/ws-ticket$', CLIENT),
         (_m('POST'), r'^/api/puffdeck$', CLIENT),
         (_m('POST'), r'^/api/puffdeck/(?:dj(?:/chats)?|account)$', CLIENT),
+        (_m('GET', 'POST'), r'^/api/puffdeck/wallpaper/[0-9]+/[^/]+$', CLIENT),
         (_m('POST'), r'^/api/puffdeck/upload/[0-9]+$', CLIENT),
         (_m('GET'), r'^/api/puffdeck/media/[0-9]+$', CLIENT),
         (_m('GET', 'POST'), r'^/api/me/details$', CLIENT),

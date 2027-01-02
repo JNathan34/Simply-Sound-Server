@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -2547,6 +2548,54 @@ def test_own_account_details(client):
     assert _sign_in(client, 'another', 'test-account-password').status_code == 200
     assert client.get(url).json()['email'] == ''
     assert client.post(url, json=dict(email='next@example.org', password='test-account-password')).status_code == 400
+
+
+def test_private_wallpaper_and_preference_sync(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(app_state.state, 'play_history', PlayHistory(tmp_path / 'history.db'))
+    for user in ('listener1', 'listener2'):
+        app_state.state.auth.users.create(user, PASSWORD)
+    phone, tablet, other = [
+        _sign_in_app(client, user).json() for user in ('listener1', 'listener1', 'listener2')
+    ]
+    uid = phone['accountId']
+    name = 'fa3134e9-0d96-4a76-92ed-455a729b70a1.gif'
+    url = f'/api/puffdeck/wallpaper/{uid}/{name}'
+    image = BytesIO()
+    Image.new('RGB', (8, 8)).save(image, 'GIF')
+    raw = image.getvalue()
+
+    def auth(device):
+        return {'Authorization': 'Bearer ' + device['token']}
+
+    def prefs(device, stamp=0, fields=None, **values):
+        body = {'accountId': device['accountId'], 'action': 'sync'}
+        if stamp:
+            body.update(action='preferences', time=stamp, fields=fields, value=json.dumps(values))
+        response = client.post('/api/puffdeck/account', headers=auth(device), json=body)
+        assert response.status_code == 200, response.text[:100]
+        return json.loads(response.json().get('preferences', '{}'))
+
+    assert client.get(url).status_code == 401
+    assert client.post(url, headers=auth(other), content=raw).status_code == 403
+    assert client.post(url, headers=auth(phone), content=b'invalid').status_code == 422
+    for _ in range(2):
+        assert client.post(url, headers=auth(phone), content=raw).status_code == 204
+    theme = json.dumps({'active': {'photo': name, 'backdrop': 'Photo'}, 'syncedPhotos': [name]})
+    prefs(phone, 5, theme='dark')
+    prefs(phone, 10, ['theme_studio_v1'], theme_studio_v1=theme)
+    prefs(tablet, 8, ['library_start'], library_start='Artists', theme_studio_v1='{}')
+    prefs(tablet, 9, ['theme_studio_v1'], theme_studio_v1='{}')
+    assert prefs(tablet) == {'theme': 'dark', 'library_start': 'Artists', 'theme_studio_v1': theme}
+    response = client.get(url, headers=auth(tablet))
+    assert response.status_code == 200
+    assert response.content == raw
+    assert 'no-store' in response.headers['cache-control']
+    assert client.get(url, headers=auth(other)).status_code == 403
+    other_url = f"/api/puffdeck/wallpaper/{other['accountId']}/{name}"
+    assert client.get(other_url, headers=auth(other)).status_code == 404
+    assert prefs(other) == {}
+    prefs(tablet, 15, ['theme_studio_v1'], theme_studio_v1='{}')
+    assert client.get(url, headers=auth(phone)).status_code == 404
 
 
 def test_account_playback_survives_device_change(client, tmp_path, monkeypatch):

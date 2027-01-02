@@ -7,6 +7,7 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
+from downtify.auth import wallpapers
 from downtify.player.play_history import parse_played_at, play_row
 
 
@@ -22,6 +23,7 @@ class AccountRequest(BaseModel):
         'web_searches',
     ]
     accountId: int = Field(gt=0)
+    fields: list[str] | None = Field(default=None, max_length=128)
     after: int = Field(default=0, ge=0)
     play: str = Field(default='', max_length=64)
     track: str = Field(default='', max_length=256)
@@ -32,6 +34,7 @@ class AccountRequest(BaseModel):
 
 
 def init(conn):
+    wallpapers.init(conn)
     conn.execute("""
         CREATE TABLE IF NOT EXISTS sound_state (
             owner BIGINT REFERENCES users(id) ON DELETE CASCADE,
@@ -70,6 +73,47 @@ def command(db, state, uid, cmd):
     return {'accountId': uid}
 
 
+def _merge_preferences(conn, uid, cmd, payload):
+    # Serialise edits to this document and merge only keys the device edited.
+    # A full write from an older client still establishes the base timestamp.
+    conn.execute(
+        """INSERT INTO sound_state (owner,kind,ref,value,changed)
+           VALUES (?,'preferences','','{}',0)
+           ON CONFLICT (owner,kind,ref) DO UPDATE SET changed=sound_state.changed""",
+        (uid,),
+    )
+    previous = conn.execute(
+        "SELECT value,changed FROM sound_state WHERE owner=? AND kind='preferences'",
+        (uid,),
+    ).fetchone()
+    row = conn.execute(
+        "SELECT value FROM sound_state WHERE owner=? AND kind='pref_times'",
+        (uid,),
+    ).fetchone()
+    times = json.loads(row['value']) if row else {'*': previous['changed']}
+    merged = json.loads(previous['value'])
+    for key in cmd.fields:
+        if not key or len(key) > 128 or key == '*':
+            raise HTTPException(422)
+        if cmd.time < times.get(key, times['*']):
+            continue
+        if key in payload:
+            merged[key] = payload[key]
+        else:
+            merged.pop(key, None)
+        times[key] = cmd.time
+    value = json.dumps(merged, ensure_ascii=False, separators=(',', ':'))
+    if len(value) > 262144 or len(times) > 256:
+        raise HTTPException(422)
+    conn.execute(
+        """INSERT INTO sound_state (owner,kind,ref,value,changed)
+           VALUES (?,'pref_times','',?,?) ON CONFLICT (owner,kind,ref)
+           DO UPDATE SET value=excluded.value, changed=excluded.changed""",
+        (uid, json.dumps(times), cmd.time),
+    )
+    return value, max(previous['changed'], cmd.time)
+
+
 def save(db, uid, cmd):
     recent = cmd.action == 'recent'
     if (recent and (not cmd.key or len(cmd.value) > 8192)) or (
@@ -93,13 +137,28 @@ def save(db, uid, cmd):
     except (ValueError, RecursionError):
         raise HTTPException(422) from None
     with db.connect() as conn:
-        conn.execute(
+        value, changed = cmd.value, cmd.time
+        if cmd.action == 'preferences' and cmd.fields is not None:
+            value, changed = _merge_preferences(conn, uid, cmd, payload)
+        updated = conn.execute(
             """INSERT INTO sound_state (owner,kind,ref,value,changed)
                VALUES (?,?,?,?,?) ON CONFLICT (owner,kind,ref) DO UPDATE
                SET value=excluded.value, changed=excluded.changed
                WHERE sound_state.changed <= excluded.changed""",
-            (uid, cmd.action, cmd.key if recent else '', cmd.value, cmd.time),
+            (uid, cmd.action, cmd.key if recent else '', value, changed),
         )
+        if cmd.action == 'preferences' and updated.rowcount:
+            if cmd.fields is None:
+                conn.execute(
+                    "DELETE FROM sound_state WHERE owner=? AND kind='pref_times'",
+                    (uid,),
+                )
+            # Old clients cannot represent the opt-in list. Only an explicit
+            # edit from a capable client should garbage-collect images.
+            elif 'theme_studio_v1' in cmd.fields:
+                wallpapers.reconcile(
+                    conn, uid, json.loads(value).get('theme_studio_v1')
+                )
         if recent:
             conn.execute(
                 """DELETE FROM sound_state WHERE owner=? AND kind='recent'
@@ -172,7 +231,7 @@ def snapshot(db, history, uid, after):
         data['recent'] = []
         for row in conn.execute(
             'SELECT kind,value,changed FROM sound_state WHERE owner=? '
-            "AND kind NOT IN ('web_contexts','web_searches') "
+            "AND kind NOT IN ('web_contexts','web_searches','pref_times') "
             'ORDER BY changed DESC,ref',
             (uid,),
         ).fetchall():
