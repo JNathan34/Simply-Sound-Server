@@ -153,6 +153,7 @@
               <button
                 v-if="tracks.has(message.body)"
                 class="flex max-w-full items-center gap-3 text-left"
+                :aria-label="(playing(message.body) ? 'Pause ' : 'Play ') + tracks.get(message.body).title"
                 @click="play(message.body)"
               >
                 <CoverArt
@@ -175,7 +176,7 @@
                     tracks.get(message.body).artist
                   }}</span></span
                 >
-                <AppIcon name="play" :size="19" />
+                <AppIcon :name="playing(message.body) ? 'pause' : 'play'" :size="19" />
               </button>
               <span v-else>Song unavailable</span>
             </template>
@@ -636,8 +637,17 @@ async function unsend(m) {
     social.fail(e)
   }
 }
+const player = usePlayer()
+function current(id) {
+  const file = tracks.value.get(id)?.file
+  return !!file && player.currentTrack.value?.file === file
+}
+function playing(id) {
+  return current(id) && player.isPlaying.value
+}
 function play(id) {
-  usePlayer().setPlaylist([tracks.value.get(id)], {
+  if (current(id)) return player.toggle()
+  player.setPlaylist([tracks.value.get(id)], {
     startIndex: 0,
     context: null,
   })
