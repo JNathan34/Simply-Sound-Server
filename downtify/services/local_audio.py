@@ -286,7 +286,8 @@ async def import_audio(
         != 'application/octet-stream'
     ):
         raise HTTPException(415, 'Expected an audio upload')
-    if (
+    standalone = kind == 'local' and sid == 'device' and position is None
+    if not standalone and (
         kind not in {'playlist', 'album'}
         or not sid.isascii()
         or not sid.isalnum()
@@ -298,9 +299,12 @@ async def import_audio(
     async with _slots:
         try:
             batch = request.query_params.get('batch')
-            source = await asyncio.to_thread(
-                _batch_source, resolve, kind, sid, uid, batch
-            )
+            if standalone:
+                source = dict(kind='local', name='Local Files', spotify_id='')
+            else:
+                source = await asyncio.to_thread(
+                    _batch_source, resolve, kind, sid, uid, batch
+                )
         except Exception as exc:
             raise HTTPException(
                 502, 'Could not verify the Spotify collection. Try again.'

@@ -244,3 +244,20 @@ def test_invalid_and_foreign(client, app_dirs, monkeypatch):
     assert not list(app_dirs[0].rglob('*.mp3'))
     client.cookies.clear()
     assert post(client).status_code in {401, 403}
+
+
+def test_standalone_local_file(client):
+    def upload(body, **params):
+        return client.post(
+            '/api/v1/import-audio',
+            params=dict(kind='local', sid='device', name='demo.mp3', **params),
+            content=body,
+            headers={'Content-Type': 'application/octet-stream'},
+        )
+
+    assert upload(b'invalid').status_code == 422
+    assert upload(AUDIO, position=2).status_code == 400
+    first = upload(AUDIO)
+    assert first.status_code == 200, first.text
+    assert first.json() == {'title': 'demo', 'already_added': False}
+    assert upload(AUDIO).json()['already_added']
