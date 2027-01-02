@@ -55,7 +55,7 @@ def _queue_job_visible(job: dict[str, Any], request: Request) -> bool:
 
 
 @router.get('/api/queue')
-def get_queue(request: Request) -> list[dict[str, Any]]:
+def get_queue(request: Request, mine: bool = False) -> list[dict[str, Any]]:
     """The download queue: everyone's for an admin, one's own otherwise.
 
     Every row carries ``position``: the 1-based place among the still
@@ -66,9 +66,14 @@ def get_queue(request: Request) -> list[dict[str, Any]]:
     waiting on it.
     """
 
+    # The personal Downloads screen pairs account usage with that same
+    # account's jobs, even when the device belongs to an administrator.
+    uid = deps.request_user_id(request)
     rows: list[dict[str, Any]] = []
     position = 0
     for job in state.download_jobs.values():
+        if mine and uid not in download_service.job_users(job):
+            continue
         if not _queue_job_visible(job, request):
             continue
         row = dict(job)

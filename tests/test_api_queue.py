@@ -78,3 +78,17 @@ def test_queue_rows_carry_waiting_positions():
         assert rows['q-1']['user_ids'] == [5]
     finally:
         app_state.state.download_jobs.clear()
+
+
+def test_admin_personal_queue_omits_other_accounts_quota_errors(monkeypatch):
+    monkeypatch.setattr(app_state.state, 'download_jobs', {
+        'other': dict(status='error', user_ids={2}, message='Storage quota reached'),
+        'mine': dict(status='queued', user_ids={1}),
+        'shared': dict(status='queued', user_ids={1, 2}),
+    })
+    request = _request(1)
+    request.state.principal = Principal('device', 'client', '', 1, 'boss', 'admin')
+    assert len(queue_routes.get_queue(request)) == 3
+    rows = queue_routes.get_queue(request, mine=True)
+    assert [row['position'] for row in rows] == [1, 2]
+    assert len(queue_routes.get_queue(_request(2))) == 2

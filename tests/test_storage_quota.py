@@ -355,3 +355,23 @@ def test_reset_pokes_the_apps_feed(quota_state, tmp_path, monkeypatch):
 )
 def test_who_may_call_what(method, path, scope):
     assert classify(method, path) == scope
+
+
+def test_admin_above_default_and_personal_limit_is_unlimited(
+    quota_state, monkeypatch
+):
+    monkeypatch.setattr(
+        quota, 'library_live_sizes', lambda: {'key-a': 6 * GB}
+    )
+    quota_state.set_default(5 * GB)
+    quota_state.set(1, MB)
+    app_state.state.track_owners.add('key-a', 1, 'A.mp3')
+    quota_state.set(2, MB)
+    # Role on a previously paired client can predate promotion.
+    status = storage_quota_routes.my_storage(_request(1))
+    assert status['used'] == 6 * GB
+    assert status['source'] == SOURCE_ADMIN and status['unlimited']
+    assert status['limit'] is None and not status['exceeded']
+    asyncio.run(quota.ensure_storage_quota(_request(1)))
+    assert quota.storage_quota_refusal([1]) is None
+    assert quota.storage_quota_refusal([2])

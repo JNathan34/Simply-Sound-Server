@@ -77,9 +77,8 @@ def my_storage(request: Request) -> dict[str, Any]:
     principal = deps.principal_of(request)
     if principal is None or not principal.user_id:
         raise HTTPException(status_code=401, detail='Sign in required')
-    return quota.storage_status(
-        principal.user_id, is_admin=bool(principal.is_admin)
-    )
+    # Use the same live account role as the worker, including after promotion.
+    return quota.storage_status(principal.user_id)
 
 
 def _everyone() -> dict[str, Any]:
