@@ -53,7 +53,13 @@
             <span v-if="details.subtitle" class="line-clamp-2">{{
               details.subtitle
             }}</span>
-            <span v-if="details.tracks.length" class="tabular">
+            <PlaylistFacts
+              v-if="details.kind === 'playlist' && details.tracks.length"
+              :url="url"
+              :count="details.tracks.length"
+              :length-label="lengthLabel"
+            />
+            <span v-else-if="details.tracks.length" class="tabular">
               {{
                 [
                   details.year,
@@ -73,7 +79,7 @@
               <UiButton
                 v-if="newSongs.length"
                 variant="primary"
-                size="lg"
+                :size="actionSize"
                 icon="download"
                 :loading="submitting"
                 @click="download(newSongs)"
@@ -100,7 +106,7 @@
                   newSongs.length && newSongs.length < details.tracks.length
                 "
                 variant="ghost"
-                size="lg"
+                :size="actionSize"
                 @click="download(details.tracks)"
               >
                 {{ t('link.redownloadAll') }}
@@ -111,7 +117,7 @@
             <UiButton
               v-if="details.kind === 'playlist' && details.tracks.length"
               variant="ghost"
-              size="lg"
+              :size="actionSize"
               icon="disc"
               :loading="submitting"
               :title="t('link.downloadAsAlbumHint')"
@@ -122,7 +128,7 @@
             <UiButton
               v-if="details.kind === 'playlist' && details.tracks.length"
               variant="primary"
-              size="lg"
+              :size="actionSize"
               icon="playlist"
               :loading="savingPlaylist"
               @click="savePlaylist"
@@ -134,7 +140,7 @@
             <UiButton
               v-if="saveable"
               variant="ghost"
-              size="lg"
+              :size="actionSize"
               :icon="savedLink ? 'bookmark' : 'bookmark-outline'"
               :loading="savingLink"
               :aria-pressed="Boolean(savedLink)"
@@ -150,7 +156,7 @@
               <template #trigger>
                 <UiButton
                   variant="ghost"
-                  size="lg"
+                  :size="actionSize"
                   icon="check"
                   :loading="watching"
                 >
@@ -161,7 +167,7 @@
             <UiButton
               v-else-if="watchable"
               variant="ghost"
-              size="lg"
+              :size="actionSize"
               icon="radar"
               :loading="watching"
               @click="watch"
@@ -175,7 +181,7 @@
             <UiButton
               v-if="details.kind === 'artist'"
               variant="ghost"
-              size="lg"
+              :size="actionSize"
               icon="trending"
               :to="{ name: 'TopSongs', query: { url } }"
             >
@@ -183,7 +189,7 @@
             </UiButton>
             <UiButton
               variant="plain"
-              size="lg"
+              :size="actionSize"
               icon="arrow-up-right"
               :href="url"
             >
@@ -215,7 +221,11 @@
             </span>
           </p>
 
-          <LocalFilesImport v-if="details.spotify_id" :key="url" :collection="details" />
+          <LocalFilesImport
+            v-if="details.spotify_id"
+            :key="url"
+            :collection="details"
+          />
 
           <!-- Tracks -->
           <template v-if="details.tracks.length">
@@ -335,7 +345,11 @@
             />
           </div>
 
-          <UiEmpty v-else-if="!details.spotify_id" icon="search" :title="t('link.empty')" />
+          <UiEmpty
+            v-else-if="!details.spotify_id"
+            icon="search"
+            :title="t('link.empty')"
+          />
         </div>
       </div>
     </Transition>
@@ -346,6 +360,7 @@
 import { computed, ref, watch as watchValue } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '/src/components/ui/AppIcon.vue'
+import PlaylistFacts from '/src/components/search/PlaylistFacts.vue'
 import CoverArt from '/src/components/ui/CoverArt.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiChips from '/src/components/ui/UiChips.vue'
@@ -509,6 +524,9 @@ const mosaic = computed(() =>
   ].slice(0, 4)
 )
 
+const actionSize = computed(() =>
+  details.value?.kind === 'playlist' ? 'md' : 'lg'
+)
 const lengthLabel = computed(() => {
   const total = (details.value?.tracks || []).reduce(
     (sum, song) => sum + (song.duration || 0),
@@ -629,7 +647,8 @@ async function download(songs, { asAlbum = false } = {}) {
     // tracks are sent.
     const withOrder = songs.map((song) => ({
       ...song,
-      downtify_track_order: song.downtify_track_order ?? details.value.tracks.indexOf(song),
+      downtify_track_order:
+        song.downtify_track_order ?? details.value.tracks.indexOf(song),
     }))
     const count = await dm.fromSongs(withOrder, {
       playlistUrl: isPlaylist ? url.value : '',

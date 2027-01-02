@@ -33,6 +33,7 @@ import re
 import threading
 import time
 from collections import deque
+from functools import lru_cache
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Optional
 from urllib.parse import urlsplit
@@ -1516,6 +1517,26 @@ def _finder_album_row(
         'fans': int(row.get('fans') or 0),
     })
     return release
+
+
+def playlist_stats(playlist_id: str) -> dict[str, int]:
+    # Search rows omit both fields. Only fetch details for playlists in view.
+    if not re.fullmatch(r'[0-9]{1,20}', playlist_id):
+        raise ValueError('Invalid playlist id')
+    return _playlist_stats(playlist_id, int(time.monotonic() // 900))
+
+
+@lru_cache(maxsize=2048)
+def _playlist_stats(playlist_id: str, _window: int) -> dict[str, int]:
+    _throttle()
+    data = _get_json(f'https://api.deezer.com/playlist/{playlist_id}', limit=1)
+    if str(data.get('id')) != playlist_id or data.get('public') is False:
+        raise ValueError('Playlist unavailable')
+    return {
+        key: data[key]
+        for key in ('duration', 'fans', 'nb_tracks')
+        if type(data.get(key)) is int and data[key] >= 0
+    }
 
 
 def search_playlists(query: str, limit: int = 25) -> list[dict[str, Any]]:

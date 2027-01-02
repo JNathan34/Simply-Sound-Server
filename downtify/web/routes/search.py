@@ -149,6 +149,18 @@ def finder_search_endpoint(
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
+@router.get('/api/finder/playlist-stats')
+def playlist_stats_endpoint(
+    id: str = Query(..., pattern=r'^[0-9]{1,20}$'),
+) -> dict[str, int]:
+    if library_only.enabled(state.settings):
+        return {}
+    try:
+        return deezer.playlist_stats(id)
+    except ValueError as exc:
+        raise HTTPException(status_code=502, detail='Playlist details unavailable') from exc
+
+
 @router.get('/api/finder/playlists')
 def playlist_search_endpoint(
     query: str = Query('', max_length=256), limit: int = Query(25, ge=1, le=50)

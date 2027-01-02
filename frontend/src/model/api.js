@@ -1808,6 +1808,8 @@ export default {
   resumeDownload,
   search,
   searchAlbums,
+  playlistStats: (id) =>
+    API.get('/api/finder/playlist-stats', { params: { id } }),
   searchPlaylists: (query) =>
     API.get('/api/finder/playlists', { params: { query } }),
   searchArtists,

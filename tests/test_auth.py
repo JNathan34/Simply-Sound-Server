@@ -2205,6 +2205,30 @@ def test_public_playlist_search(client, monkeypatch):
     assert response.json() == [dict(id='987', title='Top songs', count=30, creator='Morgan', cover='')]
 
 
+def test_public_playlist_stats(client, monkeypatch):
+    from downtify.metadata import deezer
+
+    calls = []
+    def catalogue(url, **params):
+        calls.append(url)
+        assert params == {'limit': 1}
+        return dict(id=987, public=True, duration=12600, nb_tracks=48, fans=0)
+
+    monkeypatch.setattr(deezer, '_get_json', catalogue)
+    deezer._playlist_stats.cache_clear()
+    app_state.state.auth.users.create('listener', PASSWORD)
+    token = _sign_in_app(client, 'listener').json()['token']
+    headers = {'Authorization': 'Bearer ' + token}
+    url = '/api/finder/playlist-stats'
+    assert client.get(url, params={'id': '../'}, headers=headers).status_code == 422
+    for _ in range(2):
+        result = client.get(url, params={'id': '987'}, headers=headers)
+        assert result.json() == dict(duration=12600, nb_tracks=48, fans=0)
+    assert calls == ['https://api.deezer.com/playlist/987']
+    assert client.get(url, params={'id': '432'}, headers=headers).status_code == 502
+    deezer._playlist_stats.cache_clear()
+
+
 def test_listener_chat(client, monkeypatch):
     from io import BytesIO
 

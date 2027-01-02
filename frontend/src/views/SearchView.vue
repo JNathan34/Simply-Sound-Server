@@ -165,9 +165,13 @@
                 />
                 <strong class="truncate">{{ row.title }}</strong>
                 <span class="truncate text-sm text-muted">
-                  {{ row.creator || 'Deezer' }} ·
-                  {{ t('common.tracks', { count: row.count }) }}
+                  {{ row.creator || 'Deezer' }}
                 </span>
+                <PlaylistFacts
+                  class="text-xs text-muted"
+                  :url="'https://www.deezer.com/playlist/' + row.id"
+                  :count="row.count"
+                />
               </RouterLink>
             </div>
           </section>
@@ -269,6 +273,7 @@ import UiSkeletonRows from '/src/components/ui/UiSkeletonRows.vue'
 import PageHeader from '/src/components/library/PageHeader.vue'
 import MusicVideoCard from '/src/components/search/MusicVideoCard.vue'
 import MusicVideoPreview from '/src/components/search/MusicVideoPreview.vue'
+import PlaylistFacts from '/src/components/search/PlaylistFacts.vue'
 import CoverArt from '/src/components/ui/CoverArt.vue'
 import ReleaseCard from '/src/components/search/ReleaseCard.vue'
 import SongRow from '/src/components/search/SongRow.vue'
