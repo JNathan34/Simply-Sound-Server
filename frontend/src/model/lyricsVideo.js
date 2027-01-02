@@ -1,6 +1,7 @@
-import { computed, onScopeDispose, ref, watch } from 'vue'
+import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import { useDocumentVisibility, useMediaQuery } from '@vueuse/core'
 import API from './api'
+import { indexVideos } from '../lib/videoFolder'
 import { useMusicVideo, musicVideoCrop } from './musicVideo'
 
 // Only user-supplied direct media, never a web page or an embed. Temporary
@@ -63,6 +64,10 @@ export function useLyricsVideo(track, { active, mobile, playVideos }) {
   const enabled = computed(() => override.value ?? auto.value)
   const visible = computed(() => !!file.value && visibility.value === 'visible')
   const dialog = ref(false)
+  const ready = ref(false)
+  const folder = shallowRef(null)
+  const match = computed(() => file.value && folder.value?.match(track.value))
+  const folderURL = ref('')
   const local = ref('')
   const saved = ref('')
   const pending = ref(false)
@@ -70,6 +75,7 @@ export function useLyricsVideo(track, { active, mobile, playVideos }) {
   const failed = ref(false)
   const saving = ref(false)
   const saveError = ref(false)
+  const visit = ref(0)
   let generation = 0
 
   function clearLocal() {
@@ -80,6 +86,9 @@ export function useLyricsVideo(track, { active, mobile, playVideos }) {
     file,
     () => {
       generation++
+      // A quick close and reopen can resolve to the same filename before the
+      // queued lookup runs. Recheck the choice even on that same song.
+      visit.value++
       clearLocal()
       override.value = null
       saved.value = ''
@@ -97,7 +106,7 @@ export function useLyricsVideo(track, { active, mobile, playVideos }) {
   // A private link wins over the shared library video. Resolve that choice
   // before starting either player so the first frames only load once.
   watch(
-    [file, visible, enabled, dialog],
+    [file, visible, enabled, dialog, visit],
     async ([song, shown, on, open]) => {
       if (
         !shown ||
@@ -127,12 +136,53 @@ export function useLyricsVideo(track, { active, mobile, playVideos }) {
   const allowed = computed(
     () => visible.value && enabled.value && !failed.value
   )
+  // Only the current song gets an object URL. Saved links and an explicit
+  // one-off choice win over automatic matches.
+  watch(
+    () =>
+      allowed.value &&
+      checked.value &&
+      !local.value &&
+      !saved.value &&
+      match.value,
+    (clip, _, cleanup) => {
+      if (!clip) return
+      const url = URL.createObjectURL(clip)
+      folderURL.value = url
+      cleanup(() => {
+        URL.revokeObjectURL(url)
+        folderURL.value = ''
+      })
+    },
+    { flush: 'sync' }
+  )
+  function selectFolder(files) {
+    folder.value = files ? indexVideos(files) : null
+    failed.value = false
+    if (match.value && !local.value && !saved.value) chooseVideo(true)
+  }
+  const looking = ref(false)
   const library = useMusicVideo(
     track,
-    () => allowed.value && checked.value && !local.value && !saved.value
+    () =>
+      allowed.value &&
+      checked.value &&
+      !local.value &&
+      !saved.value &&
+      !match.value,
+    looking
   )
   const src = computed(() =>
-    allowed.value ? local.value || saved.value || library.value : ''
+    allowed.value
+      ? local.value || saved.value || folderURL.value || library.value
+      : ''
+  )
+  watch(
+    src,
+    () => {
+      ready.value = false
+    },
+    { flush: 'sync' }
   )
   const crop = computed(() =>
     src.value && src.value === library.value ? musicVideoCrop(file.value) : null
@@ -187,7 +237,10 @@ export function useLyricsVideo(track, { active, mobile, playVideos }) {
     failed,
     saved,
     local,
-    pending,
+    ready,
+    folder,
+    selectFolder,
+    pending: computed(() => pending.value || (looking.value && !src.value)),
     saving,
     saveError,
     chooseVideo,

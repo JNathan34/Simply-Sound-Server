@@ -7,8 +7,8 @@ export const DRIFT_LIMIT = 0.35
 
 /**
  * What to do to the <video> so it shows the moment the song is at:
- * `{ seek, play, pause }` — `seek` a time or null. Past the video's end
- * (a song longer than its video) it holds the last frame.
+ * `{ seek, play, pause }` — `seek` a time or null. Shorter videos loop in time
+ * with the song, including after a seek, late start or resume.
  */
 export function videoSyncAction({
   audioTime = 0,
@@ -18,15 +18,12 @@ export function videoSyncAction({
   videoPaused = true,
 }) {
   const end = Number(duration) || 0
-  const target = Math.max(0, Number(audioTime) || 0)
+  const time = Math.max(0, Number(audioTime) || 0)
+  const target = end > 0 ? time % end : time
   const position = Number(videoTime) || 0
-  if (end && target >= end) {
-    // A seek can jump straight past the clip, before its final frame was
-    // reached. Seek once just inside the end, and hold there until rewind.
-    const seek = end - position > DRIFT_LIMIT ? end - 0.05 : null
-    return { seek, play: false, pause: !videoPaused }
-  }
-  const drift = Math.abs(target - position)
+  // The two clocks can be on opposite sides of the same loop boundary.
+  const delta = Math.abs(target - position)
+  const drift = end > 0 ? Math.min(delta, Math.abs(end - delta)) : delta
   return {
     seek: drift > DRIFT_LIMIT ? target : null,
     play: playing && videoPaused,

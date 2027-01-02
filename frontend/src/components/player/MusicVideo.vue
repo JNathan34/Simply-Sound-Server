@@ -5,6 +5,7 @@
     ref="video"
     class="size-full"
     muted
+    loop
     playsinline
     preload="none"
     disablepictureinpicture
@@ -13,8 +14,6 @@
     @loadeddata="onFrameAvailable"
     @seeked="onSeeked"
     @playing="onFrameAvailable"
-    @pause="stopFrames"
-    @ended="onEnded"
     @error="fail"
   />
 </template>
@@ -29,46 +28,21 @@ const props = defineProps({
   // The app's player (model/player.js): its time, state and speed.
   player: { type: Object, required: true },
   label: { type: String, default: '' },
-  ambient: Boolean,
 })
-const emit = defineEmits(['ready', 'failed', 'idle', 'frame'])
+const emit = defineEmits(['ready', 'failed', 'idle'])
 const video = shallowRef(null)
 let attached = false
 let failed = false
 let ready = false
-let playRequest, idleTimer, frameTimer
-
-function stopFrames() {
-  clearTimeout(frameTimer)
-  frameTimer = undefined
-}
-
-function onEnded() {
-  playRequest = undefined
-  stopFrames()
-}
-
-// The backdrop samples this same muted stream. No second player or fetch.
-function sampleFrame() {
-  const el = video.value
-  if (!ready || !props.ambient || frameTimer != null) return
-  if (el.readyState >= 2 && !el.seeking) emit('frame', el)
-  if (props.player.isPlaying.value && !el.paused && !el.ended) {
-    frameTimer = setTimeout(() => {
-      frameTimer = undefined
-      sampleFrame()
-    }, 200)
-  }
-}
+let playRequest, idleTimer
 
 function onFrameAvailable() {
   const el = video.value
-  if (!attached || el.readyState < 2 || el.seeking) return
+  if (!attached || !el || el.readyState < 2 || el.seeking) return
   if (!ready) {
     ready = true
     emit('ready')
   }
-  sampleFrame()
 }
 
 function onSeeked() {
@@ -85,7 +59,6 @@ function release() {
   playRequest = undefined
   clearTimeout(idleTimer)
   idleTimer = undefined
-  stopFrames()
   const el = video.value
   el.pause()
   // pause() alone lets browsers keep buffering the file.
@@ -130,7 +103,8 @@ function sync(initial = false) {
     playing,
     videoPaused: el.paused,
   })
-  const target = initial && audioTime < el.duration ? audioTime : action.seek
+  const target =
+    initial && el.duration > 0 ? audioTime % el.duration : action.seek
   if (
     el.readyState >= 1 &&
     !el.seeking &&
@@ -141,16 +115,20 @@ function sync(initial = false) {
   }
   if (!playing || action.pause) {
     playRequest = undefined
-    stopFrames()
     if (!el.paused) el.pause()
   } else if (action.play && !playRequest && !el.ended) {
     // play() initiates loading with preload=none. Ignore any rejection
     // from an earlier play interrupted by pause(), load() or a new source.
     const request = el.play()
     playRequest = request
-    request.catch(() => {
-      if (playRequest === request) fail()
-    })
+    request.then(
+      () => {
+        if (playRequest === request) playRequest = undefined
+      },
+      () => {
+        if (playRequest === request) fail()
+      }
+    )
   }
 }
 
@@ -172,10 +150,6 @@ watch(
     emit('idle')
     sync()
   }
-)
-watch(
-  () => props.ambient,
-  (enabled) => (enabled ? sampleFrame() : stopFrames())
 )
 
 onBeforeUnmount(release)

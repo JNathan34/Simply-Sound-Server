@@ -20,7 +20,7 @@ beforeEach(() => {
     playbackRate: ref(1),
     currentTime: ref(8),
   }
-  props = shallowReactive({ src: '/test/clip', player, ambient: true })
+  props = shallowReactive({ src: '/test/clip', player })
   el = {
     readyState: 0,
     currentTime: 0,
@@ -79,7 +79,6 @@ it('waits for active playback, seeks at metadata, then follows the audio clock a
   expect(el.muted).toBe(true)
   expect(el.currentTime).toBe(8.125)
   expect(emit).toHaveBeenCalledWith('ready')
-  expect(emit).toHaveBeenCalledWith('frame', el)
   player.currentTime.value = 34
   player.playbackRate.value = 1.5
   await nextTick()
@@ -103,18 +102,13 @@ it('aligns the first frame and settles a paused scrub that overlaps an existing 
   expect(el.paused).toBe(true)
 })
 
-it('samples at most five times a second, stops on demand, and releases on unmount', async () => {
+it('uses native playback without a frame sampler and releases on unmount', async () => {
   await start()
-  emit.mockClear()
   component.onFrameAvailable()
   vi.advanceTimersByTime(1000)
-  expect(emit).toHaveBeenCalledTimes(5)
-  props.ambient = false
-  await nextTick()
+  expect(emit).toHaveBeenCalledTimes(1)
+  expect(emit).toHaveBeenCalledWith('ready')
   expect(vi.getTimerCount()).toBe(0)
-  props.ambient = true
-  await nextTick()
-  expect(emit).toHaveBeenCalledTimes(6)
   app.unmount()
   app = null
   expect(el.paused).toBe(true)
@@ -151,24 +145,20 @@ it('freezes immediately, keeps short pauses cheap and detaches on long pauses', 
   expect(el.paused).toBe(false)
 })
 
-it('holds the end of a short clip, then restarts on rewind', async () => {
-  await start()
+it('keeps a short clip moving across loops, late starts and rewinds', async () => {
   player.currentTime.value = 98
+  await start()
+  expect(el.currentTime).toBe(8)
+  expect(el.paused).toBe(false)
+  player.currentTime.value = 192
   await nextTick()
-  expect(el.currentTime).toBeCloseTo(89.95)
-  expect(el.paused).toBe(true)
-  el.ended = true
-  component.onEnded()
-  player.currentTime.value = 102
-  await nextTick()
+  expect(el.currentTime).toBe(12)
   expect(el.play).toHaveBeenCalledTimes(1)
   expect(vi.getTimerCount()).toBe(0)
   player.currentTime.value = 2
   await nextTick()
   expect(el.currentTime).toBe(2)
-  el.ended = false
-  component.onSeeked()
-  expect(el.play).toHaveBeenCalledTimes(2)
+  expect(el.paused).toBe(false)
 })
 
 it('ignores a cancelled play and never retries a broken clip on each time update', async () => {

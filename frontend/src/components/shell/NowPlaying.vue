@@ -22,6 +22,7 @@
           :video="video.src"
           :crop="video.crop"
           :player="player"
+          @video-ready="video.ready = $event"
           @video-failed="video.failed = true"
         />
 
@@ -72,6 +73,7 @@
               v-if="video.file"
               :source="video"
               :title="track.title"
+              @file-selected="keepLyricsOpen"
             />
           </div>
           <div
@@ -830,8 +832,15 @@ function leaveFull() {
     document.exitFullscreen().catch(() => {})
   nextTick(() => expandButton.value?.focus())
 }
+// Some browsers leave native fullscreen after a directory selection. Keep
+// the in-app lyrics layout in that case, without forcing the browser back in.
+let selectedAt = -Infinity
+function keepLyricsOpen() {
+  selectedAt = performance.now()
+}
 function syncFullscreen() {
-  if (immersive.value && !document.fullscreenElement) leaveFull()
+  if (document.fullscreenElement) selectedAt = -Infinity
+  else if (immersive.value && performance.now() - selectedAt > 750) leaveFull()
 }
 function onEscape(event) {
   if (event.key !== 'Escape' || video.dialog) return

@@ -49,7 +49,7 @@ describe('videoSyncAction', () => {
     ).toBe(true)
   })
 
-  it('holds the last frame past the end of a shorter video', () => {
+  it('continues at the corresponding time in a shorter video', () => {
     expect(
       videoSyncAction({
         audioTime: 230,
@@ -58,7 +58,39 @@ describe('videoSyncAction', () => {
         playing: true,
         videoPaused: false,
       })
-    ).toEqual({ seek: null, play: false, pause: true })
+    ).toEqual({ seek: 30, play: false, pause: false })
+  })
+
+  it('resumes a short clip late in a song and allows natural loop boundaries', () => {
+    expect(
+      videoSyncAction({ audioTime: 64, duration: 10, playing: true })
+    ).toEqual({
+      seek: 4,
+      play: true,
+      pause: false,
+    })
+    expect(
+      videoSyncAction({
+        audioTime: 40.05,
+        videoTime: 9.95,
+        duration: 10,
+        playing: true,
+        videoPaused: false,
+      }).seek
+    ).toBeNull()
+    expect(
+      videoSyncAction({
+        audioTime: 42,
+        videoTime: 8,
+        duration: 10,
+        playing: false,
+        videoPaused: false,
+      })
+    ).toEqual({
+      seek: 2,
+      play: false,
+      pause: true,
+    })
   })
 })
 

@@ -2,7 +2,7 @@
   <button
     type="button"
     class="visual-toggle"
-    :class="{ available: source.src }"
+    :class="{ available: source.ready }"
     title="Song video"
     aria-label="Song video"
     aria-haspopup="dialog"
@@ -10,7 +10,17 @@
   >
     <AppIcon :name="source.failed ? 'alert' : 'film'" :size="18" />
     <span class="hidden sm:inline">{{
-      source.failed ? 'Video unavailable' : 'Video'
+      source.failed
+        ? 'Retry video'
+        : source.ready
+          ? 'Video'
+          : source.pending
+            ? 'Checking…'
+            : source.src
+              ? 'Video ready'
+              : source.enabled
+                ? 'Add video'
+                : 'Cover art'
     }}</span>
   </button>
   <dialog
@@ -46,8 +56,8 @@
         </button>
         <button
           type="button"
-          :aria-pressed="source.enabled && !source.failed"
-          @click="source.chooseVideo(true)"
+          :aria-pressed="!!source.src"
+          @click="enableVideo"
           :disabled="source.pending"
         >
           <AppIcon name="film" />{{ source.failed ? 'Retry video' : 'Video' }}
@@ -60,13 +70,32 @@
             : source.pending
               ? 'Checking for a video…'
               : source.enabled && !source.src
-                ? 'No video for this song yet. Choose a file or link below.'
+                ? 'No matching video. Choose a file, folder or link below.'
                 : 'Cover art uses less data. Video follows this song and plays without sound.'
         }}
       </p>
-      <button type="button" class="file-button" @click="picker.click()">
-        <AppIcon name="folder" /> Choose a video on this device
-      </button>
+      <div class="visual-options">
+        <button type="button" @click="picker.click()">
+          <AppIcon name="film" />Choose file
+        </button>
+        <button
+          v-if="canPickFolder"
+          ref="folderButton"
+          type="button"
+          @click="directory.click()"
+        >
+          <AppIcon name="folder" />Choose folder
+        </button>
+      </div>
+      <input
+        v-if="canPickFolder"
+        ref="directory"
+        type="file"
+        webkitdirectory
+        multiple
+        class="hidden"
+        @change="pickFolder"
+      />
       <input
         ref="picker"
         class="hidden"
@@ -74,7 +103,19 @@
         accept="video/mp4,video/webm,video/quicktime,.m4v"
         @change="pick"
       />
-      <p class="hint">Plays locally for this song. Nothing is uploaded.</p>
+      <p class="hint">
+        <template v-if="canPickFolder"
+          >Name videos “Artist - Title” or match the song’s filename.
+        </template>
+        Files stay on this device for this tab.
+      </p>
+      <div v-if="source.folder" class="folder-status">
+        <span role="status"
+          >{{ source.folder.count }}
+          {{ source.folder.count === 1 ? 'video' : 'videos' }} in folder</span
+        >
+        <button type="button" @click="disconnect">Disconnect</button>
+      </div>
 
       <label class="block text-sm font-semibold" for="visual-link"
         >Direct video link</label
@@ -145,7 +186,30 @@ const props = defineProps({
   source: { type: Object, required: true },
   title: String,
 })
+const emit = defineEmits(['file-selected'])
 const picker = ref(null)
+const directory = ref(null)
+const folderButton = ref(null)
+function disconnect() {
+  // Keep Escape inside the modal when the focused Disconnect button disappears.
+  folderButton.value?.focus()
+  props.source.selectFolder(null)
+}
+const canPickFolder =
+  typeof document !== 'undefined' &&
+  'webkitdirectory' in document.createElement('input')
+function pickFolder(event) {
+  if (event.target.files?.length) {
+    emit('file-selected')
+    props.source.selectFolder(event.target.files)
+  }
+  event.target.value = ''
+}
+function enableVideo() {
+  if (props.source.enabled && !props.source.src && !props.source.failed)
+    picker.value.click()
+  else props.source.chooseVideo(true)
+}
 const modal = ref(null)
 const link = ref('')
 const remember = ref(false)
@@ -162,7 +226,10 @@ function open() {
   modal.value.showModal()
 }
 function pick(event) {
-  props.source.openFile(event.target.files?.[0])
+  if (event.target.files?.length) {
+    emit('file-selected')
+    props.source.openFile(event.target.files[0])
+  }
   event.target.value = ''
 }
 watch(canSave, (can) => {
@@ -187,7 +254,6 @@ watch(
 
 <style scoped>
 .visual-toggle,
-.file-button,
 .close,
 .start,
 .visual-options button {
@@ -213,6 +279,16 @@ watch(
 }
 .visual-toggle.available svg {
   color: #77f7a5;
+}
+.folder-status {
+  display: flex;
+  justify-content: space-between;
+  margin: -6px 0 16px;
+  font-size: 13px;
+}
+.folder-status button {
+  cursor: pointer;
+  color: var(--color-accent);
 }
 .visual-toggle:hover {
   background: rgb(255 255 255 / 20%);
@@ -242,7 +318,6 @@ form {
   gap: 8px;
 }
 .visual-options button,
-.file-button,
 .link-field {
   border: 1px solid var(--color-line-3);
   flex: 1;
@@ -251,11 +326,8 @@ form {
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
-.file-button,
 .link-field {
   width: 100%;
-}
-.link-field {
   margin-top: 8px;
   padding: 10px 12px;
   border-radius: 12px;

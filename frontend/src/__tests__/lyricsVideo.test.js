@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
 import { directVideoLink, useLyricsVideo } from '../model/lyricsVideo'
+import { indexVideos } from '../lib/videoFolder'
 import { forgetMusicVideos } from '../model/musicVideo'
 
 const api = vi.hoisted(() => ({
@@ -156,5 +157,55 @@ describe('lyrics media', () => {
     await settle()
     expect(video.src.value).toBe('/library')
     expect(video.saved.value).toBe('')
+  })
+
+  it('matches artist and title or a unique filename, never ambiguous videos', () => {
+    const clip = { name: 'Artist - Daybreak (Official Video).mp4' }
+    const other = {
+      name: 'Daybreak.webm',
+      webkitRelativePath: 'Local/Another/Daybreak.webm',
+    }
+    const folder = indexVideos([
+      clip,
+      other,
+      { name: 'Daybreak.mov' },
+      { name: '03. Coast.m4v' },
+      { name: 'ignore.txt' },
+    ])
+    expect(folder.count).toBe(4)
+    expect(folder.match({ artist: 'artist', title: 'Daybreak' })).toBe(clip)
+    expect(folder.match({ artist: 'Another', title: 'Daybreak' })).toBe(other)
+    expect(folder.match({ file: 'Daybreak.wav' })).toBeNull()
+    expect(folder.match({ file: 'Music/03. Coast.flac' }).name).toBe(
+      '03. Coast.m4v'
+    )
+  })
+
+  it('uses one folder video at a time, releases it on track change and honours explicit picks', async () => {
+    const { track, video, active } = setup()
+    const revoke = vi.spyOn(URL, 'revokeObjectURL')
+    const clip = (name) => Object.assign(new Blob(['test']), { name })
+    video.selectFolder([clip('a.mp4'), clip('b.webm')])
+    await settle()
+    const first = video.src.value
+    expect(first).toMatch(/^blob:/)
+    expect(api.getMusicVideo).not.toHaveBeenCalled()
+    track.value = { file: 'b.wav' }
+    await settle()
+    expect(revoke).toHaveBeenCalledWith(first)
+    const second = video.src.value
+    expect(second).toMatch(/^blob:/)
+    expect(second).not.toBe(first)
+    video.openFile(clip('one.mp4'))
+    expect(revoke).toHaveBeenCalledWith(second)
+    active.value = false
+    expect(video.src.value).toBe('')
+    active.value = true
+    await settle()
+    expect(video.src.value).toMatch(/^blob:/)
+    video.selectFolder(null)
+    await settle()
+    expect(video.src.value).toBe('/library')
+    expect(api.setVideoLink).not.toHaveBeenCalled()
   })
 })

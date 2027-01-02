@@ -15,30 +15,17 @@
       alt=""
       class="absolute inset-0 size-full scale-125 object-cover opacity-55 blur-[90px] saturate-150"
     />
-    <!-- A tiny, blurred sample from the visible player gives the lyrics
-         their colour without opening a second stream. -->
-    <canvas
-      v-if="split && video"
-      ref="wash"
-      width="48"
-      height="30"
-      class="absolute inset-0 size-full scale-125 blur-[65px] saturate-125 transition-opacity duration-500"
-      :class="videoReady ? 'opacity-100' : 'opacity-0'"
-    />
     <div
-      ref="root"
-      class="absolute inset-y-0 left-0 overflow-hidden"
-      :class="split ? ['lyrics-picture', { narrow }] : 'w-full'"
+      v-if="split && track?.hasCover"
+      class="absolute inset-y-0 left-0 lyrics-picture"
+      :class="{ narrow }"
     >
-      <img
-        v-if="split && track?.hasCover"
-        :src="track.cover"
-        alt=""
-        class="absolute inset-0 size-full object-cover"
-      />
+      <img :src="track.cover" alt="" class="size-full object-cover" />
+    </div>
+    <!-- One full-size stream. Only the area under the words is softened. -->
+    <div ref="root" class="absolute inset-0 overflow-hidden">
       <MusicVideo
         v-if="video"
-        :ambient="split"
         :key="video"
         :src="video"
         :player="player"
@@ -48,13 +35,16 @@
           placement ? '' : 'inset-0 object-cover',
         ]"
         :style="placementStyle"
-        @frame="paint"
         @idle="videoReady = false"
         @ready="videoReady = true"
         @failed="onFailed"
       />
     </div>
-    <div v-if="split" class="absolute inset-0 lyrics-shade" />
+    <div
+      v-if="split"
+      class="absolute inset-0 lyrics-shade"
+      :class="{ footage: videoReady, narrow }"
+    />
     <div
       v-else
       class="absolute inset-0 bg-linear-to-b from-black/25 via-black/45 to-black/80"
@@ -88,16 +78,10 @@ const props = defineProps({
   // Black bars burnt into the video's picture (GET /api/music-video).
   crop: { type: Object, default: null },
 })
-const emit = defineEmits(['video-failed'])
+const emit = defineEmits(['video-failed', 'video-ready'])
 
 const videoReady = ref(false)
-const wash = ref(null)
-function paint(frame) {
-  // Drawing is sufficient. Never read pixels from cross-origin streams.
-  const canvas = wash.value
-  if (canvas && frame.videoWidth && frame.readyState >= 2)
-    canvas.getContext('2d')?.drawImage(frame, 0, 0, canvas.width, canvas.height)
-}
+watch(videoReady, (value) => emit('video-ready', value), { flush: 'sync' })
 const root = ref(null)
 const { width: boxWidth, height: boxHeight } = useElementSize(root)
 const placement = computed(() =>
@@ -157,5 +141,22 @@ const tint = computed(
       #000c
     ),
     linear-gradient(to right, #0001 24%, rgb(0 0 0 / 62%) 45%, rgb(0 0 0 / 48%));
+}
+.lyrics-shade.footage {
+  background:
+    linear-gradient(to bottom, #0008, transparent 21%, transparent 65%, #000c),
+    linear-gradient(to right, #0001 12%, #0003 28%, #0009 45%, #0008);
+}
+.lyrics-shade.footage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(7px);
+  mask-image: linear-gradient(to right, transparent 26%, black 49%);
+}
+@media (min-width: 1280px) {
+  .lyrics-shade.footage.narrow::before {
+    mask-image: linear-gradient(to right, transparent 16%, black 37%);
+  }
 }
 </style>

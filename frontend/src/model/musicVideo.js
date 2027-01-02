@@ -48,7 +48,7 @@ export function forgetMusicVideos(file) {
  * has none it asks again every MISS_TTL_MS, so a video that arrives
  * while the song plays still shows up.
  */
-export function useMusicVideo(track, enabled) {
+export function useMusicVideo(track, enabled, looking = ref(false)) {
   const url = ref('')
   let timer = null
   let lookup = 0
@@ -61,8 +61,10 @@ export function useMusicVideo(track, enabled) {
   async function check(file) {
     stop()
     const mine = ++lookup
+    looking.value = true
     const found = await musicVideoURL(file)
     if (mine !== lookup || track.value?.file !== file || !enabled()) return
+    looking.value = false
     url.value = found
     if (!found) timer = setTimeout(() => check(file), MISS_TTL_MS + 50)
   }
@@ -77,6 +79,7 @@ export function useMusicVideo(track, enabled) {
     ([file, stream, podcast, on]) => {
       stop()
       lookup += 1
+      looking.value = false
       url.value = ''
       if (!on || !file || stream || podcast) return
       check(file)

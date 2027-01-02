@@ -17,7 +17,9 @@ Run your own music library in a browser and take it with you on [Simply Sound fo
 
 ### Video beside lyrics
 
-Open **Now playing → Lyrics → Video** to choose a file on this device or enter a direct HTTPS link to a video you have permission to use (MP4, WebM, MOV or M4V in a browser-supported codec). The picture follows the song from the same starting point. The expand button opens full screen.
+Desktop lyrics play one muted music video across the background, with a soft blur behind the words. The picture follows playback, seeking and speed changes. Short clips loop. The expand button opens full screen.
+
+Open **Now playing → Lyrics → Add video** to choose a file on this device or enter a direct HTTPS link to a video you have permission to use (MP4, WebM, MOV or M4V in a browser-supported codec). On browsers with folder selection, **Choose folder** matches video filenames such as \`Artist - Title.mp4\` or the song's filename with a video extension. The folder stays available across songs in the current tab until you disconnect it, reload or sign out. Its contents are never uploaded.
 
 Local files stay on the device for this view. A signed-in listener can remember a link privately for that song. Links with a query string are temporary. The browser streams from the host, which sees the request and may buffer or cache data according to its own settings. Simply Sound stores only the link. If no link is selected, an existing library video can play, with cover art as the fallback.
 
