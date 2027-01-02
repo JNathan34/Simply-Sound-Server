@@ -1518,6 +1518,35 @@ def _finder_album_row(
     return release
 
 
+def search_playlists(query: str, limit: int = 25) -> list[dict[str, Any]]:
+    """Only public catalogue summaries. Resolve a track list on selection."""
+    query = query.strip()
+    if not query:
+        return []
+    data = _get_json('https://api.deezer.com/search/playlist', q=query, limit=limit)
+    results, seen = [], set()
+    for row in data.get('data') or []:
+        if not isinstance(row, dict) or row.get('public') is False:
+            continue
+        key = str(row.get('id') or '')
+        title = str(row.get('title') or '').strip()
+        count = row.get('nb_tracks')
+        if not (key.isascii() and key.isdigit() and title and key not in seen
+                and isinstance(count, int) and 0 < count <= 2147483647):
+            continue
+        seen.add(key)
+        creator = row.get('user') or row.get('creator')
+        cover = row.get('picture_medium') or row.get('picture_big') or ''
+        results.append(dict(
+            id=key, title=title, count=count,
+            creator=str(creator.get('name') or '') if isinstance(creator, dict) else '',
+            cover=cover if isinstance(cover, str) and cover.startswith('https://') else '',
+        ))
+        if len(results) == limit:
+            break
+    return results
+
+
 def finder_search(
     query: str, limit: int = 25
 ) -> dict[str, list[dict[str, Any]]]:

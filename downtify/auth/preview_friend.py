@@ -351,8 +351,13 @@ def command(conn, uid, cmd):
         if cmd.foreground:
             presence(conn, uid, result, PEER)
         return result
+    if cmd.action == 'chat_style':
+        return chat.set_style(conn, uid, cmd)
     if cmd.action == 'messages':
-        return history(conn, uid, cmd.before)
+        result = history(conn, uid, cmd.before)
+        if cmd.manualRead and not cmd.before:
+            result['chatStyle'] = chat.style(conn, uid, PEER)
+        return result
     if cmd.action == 'read':
         return {}
     if cmd.action == 'unsend':

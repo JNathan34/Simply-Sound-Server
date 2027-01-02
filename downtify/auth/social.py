@@ -202,6 +202,10 @@ class Social:
         if cmd.action == 'search':
             with self.db.connect() as conn:
                 return search(conn, uid, cmd.query)
+        if cmd.action == 'chat_style':
+            with self.db.transaction(lock=True) as conn:
+                chat.check(conn, uid, cmd.peer)
+                return chat.set_style(conn, uid, cmd)
         if cmd.action == 'messages':
             return chat.history(self.db, uid, cmd.peer, cmd.before, cmd.manualRead)
         if cmd.action in {'read', 'delivered'}:
@@ -388,6 +392,10 @@ def friends(conn, uid, cmd):
             )
             conn.execute(
                 'DELETE FROM sound_inbox WHERE sender=? AND recipient=?',
+                (a, b),
+            )
+            conn.execute(
+                'DELETE FROM sound_chat_styles WHERE owner=? AND peer=?',
                 (a, b),
             )
             conn.execute(

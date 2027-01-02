@@ -1730,6 +1730,9 @@ def test_private_preview_messages(client, preview_contact):
     c = preview_contact
     send, owner, stranger = c.send, c.owner, c.stranger
     path, picture = c.path, c.picture
+    assert send('chat_style', text='violet')['chatStyle'] == 'violet'
+    assert send('messages', manualRead=True)['chatStyle'] == 'violet'
+    c.call(stranger, 'chat_style', 403, peer=bot.PEER, text='mint')
     messages = send('messages')['messages']
     assert {m['mine'] for m in messages} == {False, True}
     assert any(m['kind'] == 'song' and not m['mine'] for m in messages)
@@ -2184,6 +2187,24 @@ def _check_receipts(send, alice, bob, other, a, b, key):
     send(alice, 'unsend', peer=b, before=newest)
 
 
+def test_public_playlist_search(client, monkeypatch):
+    from downtify.metadata import deezer
+
+    def catalogue(url, **params):
+        assert url.endswith('/search/playlist')
+        assert params == {'q': 'Top songs 2026', 'limit': 25}
+        item = dict(id=987, title='Top songs', nb_tracks=30, user={'name': 'Morgan'})
+        return {'data': [None, {}, dict(item, public=False), item, item, dict(item, id='../')]}
+
+    monkeypatch.setattr(deezer, '_get_json', catalogue)
+    app_state.state.auth.users.create('listener', PASSWORD)
+    token = _sign_in_app(client, 'listener').json()['token']
+    response = client.get('/api/finder/playlists', params={'query': ' Top songs 2026 '},
+                          headers={'Authorization': 'Bearer ' + token})
+    assert response.status_code == 200
+    assert response.json() == [dict(id='987', title='Top songs', count=30, creator='Morgan', cover='')]
+
+
 def test_listener_chat(client, monkeypatch):
     from io import BytesIO
 
@@ -2226,6 +2247,11 @@ def test_listener_chat(client, monkeypatch):
     )
     send(bob, 'accept', peer=a)
     send(bob, 'message', 422, peer=a, text='  ')
+    send(other, 'chat_style', 403, peer=b, text='mint')
+    send(alice, 'chat_style', 422, peer=b, text='unknown')
+    assert send(alice, 'chat_style', peer=b, text='mint')['chatStyle'] == 'mint'
+    assert send(alice, 'messages', peer=b, manualRead=True)['chatStyle'] == 'mint'
+    assert send(bob, 'messages', peer=a, manualRead=True)['chatStyle'] == 'default'
     send(bob, 'message', 422, peer=a, text='a' * 2001)
     send(alice, 'message', peer=b, text='Hi 🎵')
     alert, = send(bob, 'room_inbox')['people']

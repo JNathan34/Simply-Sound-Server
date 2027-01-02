@@ -16,6 +16,12 @@ MAX_TOTAL = 256 * 1024 * 1024
 
 def init(conn):
     conn.execute("""
+        CREATE TABLE IF NOT EXISTS sound_chat_styles (
+            owner BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            peer BIGINT NOT NULL, style TEXT NOT NULL,
+            PRIMARY KEY(owner, peer)
+        )""")
+    conn.execute("""
         CREATE TABLE IF NOT EXISTS sound_messages (
             sent BIGINT PRIMARY KEY,
             sender BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -82,6 +88,24 @@ def preview(row):
     return {'song': 'Song', 'photo': 'Photo', 'gif': 'GIF', 'video': 'Video'}[
         row['kind']
     ]
+
+
+def style(conn, uid, peer):
+    row = conn.execute(
+        'SELECT style FROM sound_chat_styles WHERE owner=? AND peer=?', (uid, peer)
+    ).fetchone()
+    return row['style'] if row else 'default'
+
+
+def set_style(conn, uid, cmd):
+    if cmd.text not in {'default', 'mint', 'ocean', 'violet', 'rose', 'amber'}:
+        raise HTTPException(422)
+    conn.execute(
+        """INSERT INTO sound_chat_styles(owner,peer,style) VALUES(?,?,?)
+           ON CONFLICT(owner,peer) DO UPDATE SET style=excluded.style""",
+        (uid, cmd.peer, cmd.text),
+    )
+    return dict(chatStyle=cmd.text)
 
 
 def check(conn, uid, peer):
@@ -191,6 +215,7 @@ def save(conn, uid, peer, kind, body='', mime='', content=None):
 def history(db, uid, peer, before, manual_read=False):
     with db.connect() as conn:
         check(conn, uid, peer)
+        theme = style(conn, uid, peer) if manual_read and not before else None
         rows = conn.execute(
             """
             SELECT sent,sender,kind,body,seen,delivered FROM sound_messages WHERE sent<? AND (
@@ -228,6 +253,7 @@ def history(db, uid, peer, before, manual_read=False):
             for r in rows[:50]
         ],
         more=len(rows) > 50,
+        **({'chatStyle': theme} if theme else {}),
     )
 
 
