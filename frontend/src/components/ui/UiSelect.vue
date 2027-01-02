@@ -15,6 +15,7 @@
     <span class="sr-only">{{ label }}</span>
     <select
       :value="modelValue"
+      :disabled="disabled"
       class="h-full w-full cursor-pointer appearance-none bg-transparent pr-9 outline-none"
       :class="icon ? 'pl-9' : 'pl-3.5'"
       @change="onChange"
@@ -43,6 +44,7 @@ import AppIcon from './AppIcon.vue'
 const props = defineProps({
   modelValue: { type: [String, Number], default: '' },
   options: { type: Array, required: true },
+  disabled: Boolean,
   label: { type: String, default: '' },
   icon: { type: String, default: '' },
   block: { type: Boolean, default: false },

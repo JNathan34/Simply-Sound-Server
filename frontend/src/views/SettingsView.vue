@@ -102,6 +102,24 @@
                 />
               </SettingRow>
               <SettingRow
+                :label="t('settings.libraryStart')"
+                :description="t('settings.libraryStartHint')"
+              >
+                <UiSelect
+                  v-model="account.libraryStart.value"
+                  :label="t('settings.libraryStart')"
+                  :disabled="!account.ready.value"
+                  icon="library"
+                  :options="[
+                    { value: 'last', label: t('settings.libraryLast') },
+                    ...libraryTabs.map((value) => ({
+                      value,
+                      label: t('library.' + value),
+                    })),
+                  ]"
+                />
+              </SettingRow>
+              <SettingRow
                 :label="t('settings.language')"
                 :description="t('settings.languageHint')"
               >
@@ -1622,6 +1640,7 @@ import {
 } from '/src/model/settings'
 import { usePlayer } from '/src/model/player'
 import { useAccount } from '/src/model/account'
+import { libraryTabs } from '/src/lib/libraryStart'
 import { useAuth } from '/src/model/auth'
 import { settingsSectionsFor } from '/src/lib/auth'
 import { usePlayerPrefs } from '/src/model/playerPrefs'

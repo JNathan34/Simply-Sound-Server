@@ -358,6 +358,7 @@ import TrackSortSelect from '/src/components/library/TrackSortSelect.vue'
 import API from '/src/model/api'
 import { useSharedTrack } from '/src/model/sharedTrack'
 import { useAccount } from '/src/model/account'
+import { openingTab } from '/src/lib/libraryStart'
 import { useAuth } from '/src/model/auth'
 import { useVideoLibrary } from '/src/model/videoLibrary'
 import { useLibrary } from '/src/model/library'
@@ -395,21 +396,32 @@ const auth = useAuth()
 const account = useAccount()
 const visibility = useVisibility()
 
-const TABS = ['albums', 'artists', 'playlists', 'tracks', 'videos']
 // Only visits to the Videos tab load it.
 const VideoLibrary = lazyComponent(
   () => import('/src/components/library/videos/VideoLibrary.vue')
 )
 const videoLibrary = useVideoLibrary()
-const lastTab = useLocalStorage('downtify-library-tab', 'tracks')
-const tab = computed(() => {
-  const requested = String(route.params.tab || '')
-  return TABS.includes(requested) ? requested : lastTab.value
-})
-watch(tab, (value) => (lastTab.value = value), { immediate: true })
-if (!route.params.tab) {
-  router.replace({ name: 'Library', params: { tab: tab.value } })
-}
+const tab = computed(() =>
+  openingTab(route.params.tab, account.libraryStart.value, account.libraryLast.value)
+)
+// Wait for account preferences before resolving a bare /library URL.
+// Keep the concrete tab in history so Back returns to the list you left.
+watch(
+  [account.ready, () => route.params.tab, tab],
+  ([ready, requested, selected]) => {
+    if (!ready || route.name !== 'Library') return
+    if (account.libraryStart.value === 'last') account.libraryLast.value = selected
+    if (!requested) {
+      router.replace({
+        name: 'Library',
+        params: { tab: selected },
+        query: route.query,
+        hash: route.hash,
+      })
+    }
+  },
+  { immediate: true }
+)
 
 function loadTab(current) {
   if (current === 'tracks') library.ensureTracks()

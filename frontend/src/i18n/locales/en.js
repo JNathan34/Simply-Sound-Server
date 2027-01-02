@@ -2510,6 +2510,9 @@ export default {
     searchLoading: 'Looking…',
     searchNothing: 'Nothing in Settings matches “{query}”',
     playlistsGroup: 'Playlists',
+    libraryStart: 'Library opens on',
+    libraryStartHint: 'Choose the first tab you see when you open Library on the web.',
+    libraryLast: 'Last tab used',
     showPublicPlaylists: 'Show public playlists',
     showPublicPlaylistsHint:
       'List other people’s public playlists in the Library. Playlists you follow always show.',

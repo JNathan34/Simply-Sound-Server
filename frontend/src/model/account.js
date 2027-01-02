@@ -22,6 +22,8 @@ import { usePlayer } from '/src/model/player'
 import { usePlayerPrefs } from '/src/model/playerPrefs'
 import { useTheme } from '/src/model/theme'
 
+const libraryStart = ref('last')
+const libraryLast = ref('tracks')
 const searchAlbums = ref(true)
 // Other people's public playlists in the lists (the server also applies
 // it, so apps agree). On unless switched off.
@@ -39,6 +41,8 @@ function current() {
   const { showLyrics, normalizeVolume, playVideos } = usePlayerPrefs()
   return {
     theme: theme.mode.value,
+    library_start: libraryStart.value,
+    library_last: libraryLast.value,
     locale: currentLocale.value,
     show_lyrics: showLyrics.value,
     play_videos: playVideos.value,
@@ -51,6 +55,8 @@ function current() {
 function apply(prefs) {
   const theme = useTheme()
   const { showLyrics, normalizeVolume, playVideos } = usePlayerPrefs()
+  libraryStart.value = prefs.library_start || 'last'
+  libraryLast.value = prefs.library_last || 'tracks'
   if (prefs.theme) theme.setMode(prefs.theme)
   if (prefs.locale && prefs.locale !== currentLocale.value)
     setLocale(prefs.locale)
@@ -101,6 +107,8 @@ async function start() {
       playVideos,
       normalizeVolume,
       searchAlbums,
+      libraryStart,
+      libraryLast,
       showPublicPlaylists,
     ],
     () => save(),
@@ -217,6 +225,8 @@ function startPlaybackReports() {
 export function useAccount() {
   const auth = useAuth()
   return {
+    libraryStart,
+    libraryLast,
     searchAlbums,
     showPublicPlaylists,
     playlistSharing,

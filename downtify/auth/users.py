@@ -67,6 +67,8 @@ _USERNAME_RE = re.compile(r'^[A-Za-z0-9._-]{3,32}$')
 #: their type. Anything else sent is ignored.
 PREFERENCES: dict[str, type] = {
     'theme': str,
+    'library_start': str,
+    'library_last': str,
     'locale': str,
     'show_lyrics': bool,
     # Show a song's music video in Now playing (issue #680).
@@ -166,7 +168,11 @@ def clean_preferences(values: Any) -> dict[str, Any]:
         if key not in values:
             continue
         value = values[key]
-        if kind is bool:
+        if key in {'library_start', 'library_last'}:
+            tabs = ('tracks', 'albums', 'artists', 'playlists', 'videos')
+            if value in tabs or (key == 'library_start' and value == 'last'):
+                clean[key] = value
+        elif kind is bool:
             clean[key] = bool(value)
         elif value is None:
             clean[key] = ''

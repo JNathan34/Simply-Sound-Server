@@ -231,9 +231,17 @@ def test_preferences_are_per_user_and_typed(tmp_path):
         {'theme': 'light', 'search_albums': 0, 'password': 'x'},
     )
     users.set_preferences(maria['id'], {'locale': 'pt-BR'})
+    users.set_preferences(
+        maria['id'], {'library_start': 'artists', 'library_last': 'albums'}
+    )
+    users.set_preferences(
+        maria['id'], {'library_start': 'invalid', 'library_last': 'last'}
+    )
     assert users.preferences(maria['id']) == {
         'theme': 'light',
         'search_albums': False,
+        'library_start': 'artists',
+        'library_last': 'albums',
         'locale': 'pt-BR',
     }
     assert users.preferences(admin['id']) == {}
