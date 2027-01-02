@@ -37,6 +37,7 @@ def test_mixed_rows(monkeypatch):
             artist='Test Artist',
             album_name='Early Tapes',
             position=1,
+            duration_ms=172000,
         )
     ]
     assert not spotify._id_from_uri(LOCAL['uri'])
@@ -45,6 +46,52 @@ def test_mixed_rows(monkeypatch):
     ])
     assert rows == []
     assert rows.local_files[0]['name'] == 'Demo: One'
+
+
+def test_local_duration_prefers_metadata():
+    local = {**LOCAL, 'trackDuration': {'totalMilliseconds': 172490}}
+    rows = spotify._parse_playlist_tracks({'trackList': [local]})
+    assert rows.local_files[0]['duration_ms'] == 172490
+
+
+def test_multi_file_import_keeps_spotify_slots_and_resolves_once(
+    client, monkeypatch
+):
+    calls = []
+    other = {'uri': 'spotify:local:Test+Artist:Early+Tapes:Demo+Two:145'}
+
+    def resolve(sid):
+        calls.append(sid)
+        return (
+            'Demos',
+            '',
+            spotify._parse_playlist_tracks({
+                'trackList': [LOCAL, TRACK, other]
+            }),
+        )
+
+    # M3U reconciliation has its own independent Spotify metadata cache.
+    monkeypatch.setattr(
+        spotify, 'playlist_info_and_tracks', lambda sid: ('Demos', [TRACK])
+    )
+    monkeypatch.setattr(spotify, 'playlist_page_from_id', resolve)
+    for position in (2, 0, 2):
+        result = client.post(
+            '/api/v1/import-audio',
+            params=dict(
+                kind='playlist',
+                sid='abc',
+                name='demo.mp3',
+                batch='fixture-12',
+                position=position,
+            ),
+            content=AUDIO if position else AUDIO + AUDIO,
+            headers={'Content-Type': 'application/octet-stream'},
+        )
+        assert result.status_code == 200, result.text
+    assert calls == ['abc']
+    rows = state.playlist_catalog.list_tracks('Demos')
+    assert sorted(row['track_order'] for row in rows) == [0, 2]
 
 
 def post(client, data=AUDIO, kind='playlist', position=1):
@@ -171,6 +218,17 @@ def test_tagged_audio(client, monkeypatch, tmp_path, ext):
     track = client.get('/api/v1/library').json()['tracks'][0]
     assert track['title'] == 'Demo: One'
     assert track['artist'] == 'Test Artist'
+
+
+def test_batch_rejects_changed_browser_account(client):
+    response = client.post(
+        '/api/v1/import-audio',
+        params=dict(kind='playlist', sid='abc', name='demo.mp3', account='-1'),
+        content=AUDIO,
+        headers={'Content-Type': 'application/octet-stream'},
+    )
+    assert response.status_code == 403
+    assert 'Account changed' in response.text
 
 
 def test_invalid_and_foreign(client, app_dirs, monkeypatch):

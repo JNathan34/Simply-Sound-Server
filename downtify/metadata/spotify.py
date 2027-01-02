@@ -825,6 +825,29 @@ def _fill_album_from_open_page(song: dict[str, Any], track_id: str) -> None:
         song['album_track_total'] = len(track_items)
 
 
+def _local_duration_ms(track, uri):
+    for field in ('duration_ms', 'duration', 'trackDuration'):
+        value = track.get(field)
+        raw = (
+            value.get('totalMilliseconds')
+            if isinstance(value, dict)
+            else value
+        )
+        if str(raw).isascii() and str(raw).isdigit() and len(str(raw)) <= 8:
+            if 0 < int(raw) <= 86400000:
+                return int(raw)
+    if uri.startswith('spotify:local:') and uri.count(':') == 5:
+        seconds = uri.rsplit(':', 1)[1]
+        if (
+            seconds.isascii()
+            and seconds.isdigit()
+            and len(seconds) <= 5
+            and int(seconds) <= 86400
+        ):
+            return int(seconds) * 1000
+    return 0
+
+
 class CollectionTracks(list):
     """Only real catalog songs are iterable by the queue and monitors.
 
@@ -859,6 +882,7 @@ class CollectionTracks(list):
         names = _artist_names(track)
         self.local_files.append({
             'position': position,
+            'duration_ms': _local_duration_ms(track, uri),
             'name': str(
                 track.get('name') or track.get('title') or title
             ).strip(),

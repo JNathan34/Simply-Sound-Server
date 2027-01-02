@@ -9,6 +9,8 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
+from collections import OrderedDict
 from pathlib import Path
 
 import mutagen
@@ -34,6 +36,42 @@ _FORMATS = {
 }
 _publish = threading.Lock()
 _slots = asyncio.Semaphore(3)
+
+# Keep one verified track list per multi-file selection. A long import should
+# not fetch the same playlist again for every song or change order mid-batch.
+_batches = OrderedDict()
+_batch_lock = threading.Lock()
+
+
+def _batch_source(resolve, kind, sid, uid, batch):
+    if not batch or len(batch) > 64 or not batch.replace('-', '').isalnum():
+        return resolve(kind, sid)
+    key = (uid, kind, sid, batch)
+    with _batch_lock:
+        now = time.monotonic()
+        while _batches and next(iter(_batches.values()))[0] <= now:
+            _batches.popitem(last=False)
+        if key in _batches:
+            return _batches[key][1]
+    source = resolve(kind, sid)
+    # Retain only slot metadata and the last catalog position, never audio.
+    compact = {
+        k: source[k]
+        for k in ('name', 'kind', 'subtitle', 'spotify_id', 'local_files')
+        if k in source
+    }
+    compact['last_order'] = max(
+        (
+            item.get('downtify_track_order', i)
+            for i, item in enumerate(source['tracks'])
+        ),
+        default=-1,
+    )
+    with _batch_lock:
+        _batches.setdefault(key, (time.monotonic() + 600, compact))
+        while len(_batches) > 32:
+            _batches.popitem(last=False)
+        return _batches[key][1]
 
 
 def _tags(source, position, fallback):
@@ -158,10 +196,11 @@ def _playlist_slot(source, uid, name, stored, position):
             None,
         )
         if position is None:
-            orders = [
-                i.get('downtify_track_order', j)
-                for j, i in enumerate(source['tracks'])
-            ]
+            orders = [source.get('last_order', -1)]
+            orders.extend(
+                item.get('downtify_track_order', i)
+                for i, item in enumerate(source.get('tracks', []))
+            )
             orders += [i['position'] for i in source.get('local_files', [])]
             orders += [r['track_order'] for r in rows]
             position = max(orders, default=-1) + 1
@@ -237,6 +276,9 @@ async def import_audio(
     uid = deps.request_user_id(request)
     if not uid:
         raise HTTPException(403, 'Sign in to import audio')
+    account = request.query_params.get('account')
+    if account is not None and account != str(uid):
+        raise HTTPException(403, 'Account changed. Reopen this playlist.')
     if state.downloader is None or state.track_owners is None:
         raise HTTPException(503, 'Library not ready')
     if (
@@ -255,7 +297,10 @@ async def import_audio(
     fallback = Path(name.replace('\\', '/')).stem.strip() or 'Imported track'
     async with _slots:
         try:
-            source = await asyncio.to_thread(resolve, kind, sid)
+            batch = request.query_params.get('batch')
+            source = await asyncio.to_thread(
+                _batch_source, resolve, kind, sid, uid, batch
+            )
         except Exception as exc:
             raise HTTPException(
                 502, 'Could not verify the Spotify collection. Try again.'
