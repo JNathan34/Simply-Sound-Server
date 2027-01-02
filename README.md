@@ -9,7 +9,7 @@ Run your own music library in a browser and take it with you on [Simply Sound fo
 ## Inside the web player
 
 <p align="center">
-  <a href="docs/showcase/home.png"><img src="docs/showcase/home.png" width="49%" alt="Web home with recent albums and library totals"></a>
+  <a href="docs/showcase/home.png"><img src="docs/showcase/home.png" width="49%" alt="Web home with album spotlight and recent listening"></a>
   <a href="docs/showcase/tracks.png"><img src="docs/showcase/tracks.png" width="49%" alt="Tracks with album artwork, duration and playback controls"></a>
 </p>
 
