@@ -387,7 +387,7 @@ def _fetch_lrclib(song: dict[str, Any]) -> Optional[Lyrics]:
         return None
 
     if response.status_code == 404:
-        return None
+        return _search_lrclib(song)
     if response.status_code != 200:
         logger.warning(
             'lrclib returned HTTP {} for {!r}', response.status_code, title
@@ -401,7 +401,15 @@ def _fetch_lrclib(song: dict[str, Any]) -> Optional[Lyrics]:
 
     found = _lrclib_lyrics(data)
     if found is not None and found.synced:
-        return found
+        length = data.get('duration')
+        if _edition(data.get('trackName') or title) == _edition(title) and (
+            not length
+            or not duration
+            or abs(float(length) - float(duration)) <= 3
+        ):
+            return found
+        # Never use an unrelated cut just because the album title matched.
+        found = Lyrics(plain=found.plain) if found.plain else None
     # No exact match, or one without timestamps: LRCLIB's search finds
     # the same song filed under a slightly different album or length.
     searched = _search_lrclib(song)
@@ -516,6 +524,22 @@ def _core_title(text: Any) -> str:
     return re.sub(r'\s+', ' ', stripped).strip()
 
 
+_EDITION = re.compile(
+    r'\b(?:live|remix|karaoke|instrumental|acoustic|sped up|slowed|'
+    r'nightcore|radio edit|extended)\b'
+)
+
+
+def _edition(title: Any) -> set[str]:
+    # Only qualifiers, not e.g. a song named "Live Forever".
+    qualifiers = re.split(r'[\[(]| [-–—] ', str(title or ''), maxsplit=1)
+    return (
+        set(_EDITION.findall(_normalize(qualifiers[-1])))
+        if len(qualifiers) == 2
+        else set()
+    )
+
+
 def _netease_score(
     candidate: dict[str, Any], title: str, artist: str, duration: float
 ) -> float:
@@ -523,6 +547,8 @@ def _netease_score(
 
     name = _core_title(candidate.get('name'))
     wanted_title = _core_title(title)
+    if _edition(candidate.get('name')) != _edition(title):
+        return -1
     if not name or not wanted_title:
         return -1
     if name == wanted_title:
@@ -539,7 +565,7 @@ def _netease_score(
     ]
     wanted_artist = _normalize(artist)
     artist_matched = bool(wanted_artist) and any(
-        wanted_artist == a or wanted_artist in a or a in wanted_artist
+        a and (wanted_artist == a or wanted_artist in a or a in wanted_artist)
         for a in artists
     )
     if artist_matched:
@@ -549,9 +575,9 @@ def _netease_score(
     if duration:
         # NetEase reports milliseconds.
         delta = abs(float(candidate.get('duration') or 0) / 1000 - duration)
-        if delta > 15:
+        if delta > 5:
             return -1
-        score += max(0.0, 1 - delta / 15)
+        score += max(0.0, 2 - delta / 2)
 
     # Services write artists differently ("馮沁苑LaJiao" vs
     # "冯沁苑(买辣椒也用券)"), so a name that doesn't line up is only
@@ -996,16 +1022,16 @@ def _lrc_time(ms: int, millis: bool) -> str:
     return f'[{minutes:02d}:{seconds:02d}.{fraction // 10:02d}]'
 
 
-def _shift_time_tag(match: re.Match[str], shift_ms: int) -> str:
+def timestamp_ms(match: re.Match[str]) -> int:
     minutes, seconds, fraction = match.groups()
     fraction = fraction or ''
     ms = (int(minutes) * 60 + int(seconds)) * 1000
     if fraction:
         ms += int(fraction.ljust(_MILLIS_DIGITS, '0'))
-    return _lrc_time(ms + shift_ms, len(fraction) == _MILLIS_DIGITS)
+    return ms
 
 
-def shift_lrc(text: str, offset_ms: int) -> str:
+def shift_lrc(text: str, offset_ms: int, *, rate: float = 1.0) -> str:
     """*text* (LRC) with every line's time moved *offset_ms* later
     (earlier when negative), stopping at ``00:00.00``.
 
@@ -1021,17 +1047,18 @@ def shift_lrc(text: str, offset_ms: int) -> str:
             header += int(found.group(1))
         else:
             kept.append(line)
-    shift = offset_ms - header
+
+    def retime(tag: re.Match[str]) -> str:
+        ms = round((timestamp_ms(tag) - header) * rate) + offset_ms
+        return _lrc_time(ms, len(tag[3] or '') == _MILLIS_DIGITS)
 
     def move(line: str) -> str:
         found = _LRC_LEADING_TAGS.match(line)
-        if not found or not shift:
+        if not found or (offset_ms == header and rate == 1.0):
             return line
-        tags = _LRC_TIME.sub(
-            lambda tag: _shift_time_tag(tag, shift), found.group(1)
-        )
+        tags = _LRC_TIME.sub(retime, found.group(1))
         words = _LRC_WORD.sub(
-            lambda tag: '<' + _shift_time_tag(tag, shift)[1:-1] + '>',
+            lambda tag: '<' + retime(tag)[1:-1] + '>',
             line[found.end(1) :],
         )
         return line[: found.start(1)] + tags + words
@@ -1039,7 +1066,7 @@ def shift_lrc(text: str, offset_ms: int) -> str:
     return '\n'.join(move(line) for line in kept)
 
 
-def _shift_sylt(path: Path, offset_ms: int) -> bool:
+def _shift_sylt(path: Path, offset_ms: int, rate: float) -> bool:
     """Move the times of an MP3's millisecond ``SYLT`` frames."""
 
     try:
@@ -1055,13 +1082,16 @@ def _shift_sylt(path: Path, offset_ms: int) -> bool:
         return False
     for frame in frames:
         frame.text = [
-            (text, max(0, int(time) + offset_ms)) for text, time in frame.text
+            (text, max(0, round(int(time) * rate) + offset_ms))
+            for text, time in frame.text
         ]
     tags.save(str(path), v2_version=4)
     return True
 
 
-def shift_track_lyrics(path: Path, offset_ms: int) -> list[str]:
+def shift_track_lyrics(
+    path: Path, offset_ms: int, *, from_playback: bool = False
+) -> list[str]:
     """Move the time-synced lyrics saved with *path* by *offset_ms*.
 
     Rewrites the ``.lrc`` sidecar the player reads and, when the file's
@@ -1071,12 +1101,27 @@ def shift_track_lyrics(path: Path, offset_ms: int) -> list[str]:
     lyrics. A sidecar that can't be written raises ``OSError``.
     """
 
+    # A browser adjustment is relative to the preview the listener heard.
+    # Only an explicit save can commit the automatic timing to disk.
+    rate = 1.0
+    if from_playback:
+        from downtify.tagging.lyrics_sync import alignment  # noqa: PLC0415
+
+        shift, rate = alignment(path, read_track_lyrics(path)['synced'])
+        offset_ms += shift
+
+    def adjusted(source: str) -> str:
+        result = shift_lrc(source, offset_ms, rate=rate)
+        if from_playback and '[ss:manual]' not in source:
+            return '[ss:manual]\n' + result
+        return result
+
     changed: list[str] = []
     for sidecar in lrc_candidates(path):
         text = _read_lrc_text(sidecar)
         if not text:
             continue
-        sidecar.write_text(shift_lrc(text, offset_ms), encoding='utf-8')
+        sidecar.write_text(adjusted(text), encoding='utf-8')
         changed.append('sidecar')
         break
 
@@ -1084,8 +1129,8 @@ def shift_track_lyrics(path: Path, offset_ms: int) -> list[str]:
         return changed
     embedded = _embedded_lyrics(path)
     if looks_like_lrc(embedded):
-        _embed_lyrics_text(path, shift_lrc(embedded, offset_ms))
+        _embed_lyrics_text(path, adjusted(embedded))
         changed.append('tags')
-    elif path.suffix.lower() == '.mp3' and _shift_sylt(path, offset_ms):
+    elif path.suffix.lower() == '.mp3' and _shift_sylt(path, offset_ms, rate):
         changed.append('tags')
     return changed

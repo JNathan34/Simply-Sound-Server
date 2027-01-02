@@ -42,7 +42,7 @@ from downtify.tagging.cover_art import extract_cover_art
 from downtify.tagging.cover_thumbs import (
     normalize_size as normalize_cover_size,
 )
-from downtify.tagging.lyrics import read_track_lyrics
+from downtify.tagging.lyrics_sync import playback_lyrics
 from downtify.web import deps
 from downtify.web.static import (
     read_library_file,
@@ -371,7 +371,7 @@ async def delete_downloads_batch(
 
 @router.get('/lyrics')
 def get_lyrics(file: str) -> dict:
-    """Lyrics saved with a library track, for the player.
+    """Playback lyrics with auto_timed=true when aligned to local audio.
 
     ``{"synced": "<LRC text>", "plain": "<text>"}`` - the ``.lrc``
     sidecar and the lyrics embedded in the file's tags; either may be
@@ -380,7 +380,7 @@ def get_lyrics(file: str) -> dict:
     full = read_library_file(file)
     if full is None:
         raise HTTPException(status_code=404, detail='File not found')
-    return read_track_lyrics(full)
+    return playback_lyrics(full)
 
 
 @router.get('/cover')

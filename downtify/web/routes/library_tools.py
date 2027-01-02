@@ -693,7 +693,7 @@ async def shift_lyrics_endpoint(request: Request) -> dict[str, Any]:
     old_key = content_key_for(full) or ''
     try:
         changed = await asyncio.to_thread(
-            lyrics.shift_track_lyrics, full, offset
+            lyrics.shift_track_lyrics, full, offset, from_playback=True
         )
     except OSError as exc:
         logger.opt(exception=True).warning(

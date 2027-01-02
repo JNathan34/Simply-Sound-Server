@@ -562,6 +562,27 @@ def _library(client) -> dict[str, Any]:
 
 
 @_needs_ffmpeg
+def test_automatic_timing_reaches_phone_and_web(client, app_dirs, monkeypatch):
+    from downtify.tagging import lyrics_sync  # noqa: PLC0415
+
+    downloads, _ = app_dirs
+    audio = downloads / 'Timing.mp3'
+    _make_mp3(audio)
+    sidecar = audio.with_suffix('.lrc')
+    text = '[00:00.000]<00:00.000>Test <00:00.300>cue'
+    sidecar.write_text(text)
+    monkeypatch.setattr(lyrics_sync, 'alignment', lambda *_: (4500, 1.0))
+    track = _library(client)['tracks'][0]['id']
+    phone = client.get(f'/api/v1/tracks/{track}/lyrics')
+    web = client.get('/lyrics', params={'file': audio.name})
+    assert phone.status_code == web.status_code == 200
+    assert phone.json() == web.json()
+    assert phone.json()['auto_timed'] is True
+    assert phone.json()['synced'] == '[00:04.500]<00:04.500>Test <00:04.800>cue'
+    assert sidecar.read_text() == text
+
+
+@_needs_ffmpeg
 def test_library_feed_over_http(client, app_dirs):
     downloads, _data = app_dirs
     _make_mp3(downloads / 'Portishead - Roads.mp3')

@@ -53,7 +53,7 @@ from downtify.services import activity as activity_service
 from downtify.services import likes as like_service
 from downtify.services import state as app_state
 from downtify.tagging.cover_thumbs import normalize_size
-from downtify.tagging.lyrics import read_track_lyrics
+from downtify.tagging.lyrics_sync import playback_lyrics
 from downtify.tagging.metadata_edit import edit_file, validate_changes
 from downtify.web import deps
 from downtify.web.routes import library_tools as library_tools_routes
@@ -169,10 +169,10 @@ def track(track_id: str, request: Request) -> dict[str, Any]:
 
 @router.get('/tracks/{track_id}/lyrics')
 def track_lyrics(track_id: str, request: Request) -> dict[str, Any]:
-    """``{synced, plain}``: the ``.lrc`` sidecar and the embedded lyrics."""
+    """``{synced, plain}``: auto_timed is true for corrected playback cues."""
 
     _row, full = _track_path(track_id, request)
-    return read_track_lyrics(full)
+    return playback_lyrics(full)
 
 
 @router.get('/playlists')
