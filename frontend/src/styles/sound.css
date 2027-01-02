@@ -961,3 +961,23 @@
     background: var(--c-bg);
   }
 }
+
+@keyframes thread-motion {
+  from { background-position: 0% 0% }
+  to { background-position: 100% 100% }
+}
+.custom-thread .chat-day { color: var(--canvas-ink); }
+.custom-thread .bubble {
+  background: color-mix(in srgb, var(--received) var(--chat-opacity), transparent);
+  color: var(--received-ink);
+  font-size: var(--chat-font);
+  line-height: 1.35;
+  border-radius: var(--chat-radius);
+}
+.custom-thread .mine .bubble {
+  background: color-mix(in srgb, var(--sent) var(--chat-opacity), transparent);
+  color: var(--sent-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .custom-thread { animation: none !important; }
+}

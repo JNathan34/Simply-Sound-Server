@@ -42,6 +42,8 @@
     <div
       ref="list"
       class="chat-scroll"
+      :style="studioStyle"
+      :class="{ 'custom-thread': !!studioStyle }"
       @scroll="scrolled"
       @click="attachments = false"
     >
@@ -153,7 +155,10 @@
               <button
                 v-if="tracks.has(message.body)"
                 class="flex max-w-full items-center gap-3 text-left"
-                :aria-label="(playing(message.body) ? 'Pause ' : 'Play ') + tracks.get(message.body).title"
+                :aria-label="
+                  (playing(message.body) ? 'Pause ' : 'Play ') +
+                  tracks.get(message.body).title
+                "
                 @click="play(message.body)"
               >
                 <CoverArt
@@ -176,7 +181,10 @@
                     tracks.get(message.body).artist
                   }}</span></span
                 >
-                <AppIcon :name="playing(message.body) ? 'pause' : 'play'" :size="19" />
+                <AppIcon
+                  :name="playing(message.body) ? 'pause' : 'play'"
+                  :size="19"
+                />
               </button>
               <span v-else>Song unavailable</span>
             </template>
@@ -293,6 +301,16 @@
         <AppIcon name="send-chat" :size="19" />
       </button>
     </form>
+    <ChatStudio
+      v-if="studio"
+      :initial="colour"
+      :name="person.name"
+      :busy="savingColour"
+      :slot-key="wallpaperSlot"
+      :picture="picture"
+      @close="studio = false"
+      @save="chooseColour"
+    />
     <SongPicker
       :open="picker"
       title="Share a song"
@@ -302,7 +320,7 @@
   </div>
 </template>
 <script setup>
-import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import CoverArt from '../ui/CoverArt.vue'
 import UiMenu from '../ui/UiMenu.vue'
@@ -312,6 +330,13 @@ import ListeningStatus from './ListeningStatus.vue'
 import Invitation from './Invitation.vue'
 import MessageMedia from './MessageMedia.vue'
 import SongPicker from './SongPicker.vue'
+import ChatStudio from './ChatStudio.vue'
+import {
+  chatStyle,
+  parseStyle,
+  loadWallpaper,
+  saveWallpaper,
+} from '/src/lib/chatStyle'
 import { social } from '/src/model/social'
 import { rooms } from '/src/model/rooms'
 import { messagePage, sharedCollection } from '/src/lib/social'
@@ -359,10 +384,38 @@ const colours = {
   amber: '#ffba52',
 }
 const colour = ref('default')
+const studio = ref(false)
+const picture = ref('')
+const wallpaperSlot = computed(() => social.account.value + '/' + peer)
+const studioStyle = computed(() =>
+  chatStyle(parseStyle(colour.value), picture.value)
+)
+watch(
+  [colour, wallpaperSlot],
+  async ([key, slot], _, cleanup) => {
+    picture.value = ''
+    let active = true
+    cleanup(() => {
+      active = false
+      if (picture.value) URL.revokeObjectURL(picture.value)
+    })
+    const id = parseStyle(key)?.image
+    if (!id) return
+    const file = await loadWallpaper(slot, id).catch(() => null)
+    if (active && file) picture.value = URL.createObjectURL(file)
+  },
+  { immediate: true }
+)
 const savingColour = ref(false)
 let styleVersion = 0
 const colourOptions = computed(() => [
-  { heading: 'Chat colour · Only you' },
+  {
+    label: 'Chat studio',
+    action: () => {
+      studio.value = true
+    },
+  },
+  { heading: 'Quick colours · Only you' },
   ...Object.keys(colours).map((key) => ({
     label: key[0].toUpperCase() + key.slice(1),
     checked: key === colour.value,
@@ -371,13 +424,21 @@ const colourOptions = computed(() => [
   })),
 ])
 async function chooseColour(key) {
-  if (savingColour.value || key === colour.value) return
+  if (savingColour.value) return
+  if (key === colour.value) {
+    studio.value = false
+    return
+  }
   savingColour.value = true
   styleVersion++
   try {
     const result = await API.social('chat_style', { peer, text: key })
     if (result.chatStyle !== key) throw new Error()
+    if (parseStyle(colour.value)?.image && !parseStyle(key)?.image) {
+      saveWallpaper(wallpaperSlot.value, '', null).catch(() => {})
+    }
     colour.value = key
+    studio.value = false
   } catch {
     ui.toast('Couldn’t save chat colour. Try again.')
   } finally {
@@ -529,7 +590,7 @@ async function read(older = false) {
       !older &&
       !savingColour.value &&
       version === styleVersion &&
-      Object.hasOwn(colours, data.chatStyle)
+      (Object.hasOwn(colours, data.chatStyle) || parseStyle(data.chatStyle))
     )
       colour.value = data.chatStyle
     const incoming = data.messages.find((m) => !m.mine && m.status === 'sent')

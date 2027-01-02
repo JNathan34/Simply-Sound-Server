@@ -1730,6 +1730,9 @@ def test_private_preview_messages(client, preview_contact):
     c = preview_contact
     send, owner, stranger = c.send, c.owner, c.stranger
     path, picture = c.path, c.picture
+    preview = 'CS1:{"look":{"backdrop":"Waves","secondary":6634521},"opacity":88}'
+    assert send('chat_style', text=preview)['chatStyle'] == preview
+    assert send('messages', manualRead=True)['chatStyle'] == preview
     assert send('chat_style', text='violet')['chatStyle'] == 'violet'
     assert send('messages', manualRead=True)['chatStyle'] == 'violet'
     c.call(stranger, 'chat_style', 403, peer=bot.PEER, text='mint')
@@ -2273,6 +2276,13 @@ def test_listener_chat(client, monkeypatch):
     send(bob, 'message', 422, peer=a, text='  ')
     send(other, 'chat_style', 403, peer=b, text='mint')
     send(alice, 'chat_style', 422, peer=b, text='unknown')
+    custom = 'CS1:{"look":{"backdrop":"Stars","speed":75,"textSize":105},"opacity":90}'
+    assert send(alice, 'chat_style', peer=b, text=custom)['chatStyle'] == custom
+    assert send(alice, 'messages', peer=b, manualRead=True)['chatStyle'] == custom
+    assert send(bob, 'messages', peer=a, manualRead=True)['chatStyle'] == 'default'
+    for invalid in ('{}x', '[]', '{"look":{"speed":101}}', '{"image":"file:/photo"}',
+                    '{"look":{"photo":"secret"}}', '{"opacity":3}', '{"look":{"accent":true}}'):
+        send(alice, 'chat_style', 422, peer=b, text='CS1:' + invalid)
     assert send(alice, 'chat_style', peer=b, text='mint')['chatStyle'] == 'mint'
     assert send(alice, 'messages', peer=b, manualRead=True)['chatStyle'] == 'mint'
     assert send(bob, 'messages', peer=a, manualRead=True)['chatStyle'] == 'default'

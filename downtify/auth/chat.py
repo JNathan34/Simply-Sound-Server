@@ -1,6 +1,7 @@
 """Private listener conversations. Media never appears under the public music tree."""
 
 import json
+import re
 import subprocess
 from io import BytesIO
 from time import time_ns
@@ -97,8 +98,53 @@ def style(conn, uid, peer):
     return row['style'] if row else 'default'
 
 
+def valid_style(text):
+    if text in {'default', 'mint', 'ocean', 'violet', 'rose', 'amber'}:
+        return True
+    if not text.startswith('CS1:') or len(text) > 1024:
+        return False
+    try:
+        data = json.loads(text[4:])
+    except (ValueError, RecursionError):
+        return False
+    if not isinstance(data, dict) or data.keys() - {'look', 'opacity', 'image'}:
+        return False
+    # Local wallpaper references are opaque. Never accept paths or uploaded image data.
+    image = data.get('image', '')
+    if not isinstance(image, str) or (image and not re.fullmatch(
+        r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}', image
+    )):
+        return False
+    opacity = data.get('opacity', 100)
+    if type(opacity) is not int or not 80 <= opacity <= 100:
+        return False
+    look = data.get('look', {})
+    if not isinstance(look, dict):
+        return False
+    limits = {
+        'accent': (0, 0xffffff), 'secondary': (0, 0xffffff),
+        'canvas': (0, 0xffffff), 'cards': (0, 0xffffff),
+        'rounding': (0, 150), 'textSize': (85, 120),
+        'strength': (0, 100), 'speed': (0, 100),
+    }
+    for field, value in look.items():
+        if field == 'backdrop':
+            if value not in ('Solid', 'Gradient', 'Aurora', 'Waves', 'Stars'):
+                return False
+        elif field == 'coverColors':
+            if type(value) is not bool:
+                return False
+        elif field in limits:
+            low, high = limits[field]
+            if type(value) is not int or not low <= value <= high:
+                return False
+        else:
+            return False
+    return True
+
+
 def set_style(conn, uid, cmd):
-    if cmd.text not in {'default', 'mint', 'ocean', 'violet', 'rose', 'amber'}:
+    if not valid_style(cmd.text):
         raise HTTPException(422)
     conn.execute(
         """INSERT INTO sound_chat_styles(owner,peer,style) VALUES(?,?,?)
