@@ -1,6 +1,10 @@
 <template>
   <div
-    class="mx-auto flex max-w-[1680px] flex-col gap-6 px-4 pt-6 sm:px-6 md:pt-8 lg:px-10"
+    class="mx-auto flex min-h-full max-w-[1680px] flex-col gap-6 px-4 pt-6 sm:px-6 md:pt-8 lg:px-10"
+    @touchstart.passive="beginSwipe"
+    @touchmove.passive="checkSwipe"
+    @touchcancel.passive="cancelSwipe"
+    @touchend.passive="finishSwipe"
   >
     <PageHeader :title="t('library.title')" :subtitle="summary">
       <ExternalPlaylistImport v-if="tab === 'playlists'" />
@@ -566,6 +570,64 @@ const tabs = computed(() => [
     to: { name: 'Library', params: { tab: 'videos' } },
   },
 ])
+
+// Let the browser handle scrolling, zooming, system edges and the tab strip.
+let swipe = null
+function cancelSwipe() {
+  swipe = null
+}
+function beginSwipe(event) {
+  cancelSwipe()
+  if (event.touches.length !== 1 || event.defaultPrevented) return
+  const { clientX: x, clientY: y, identifier } = event.touches[0]
+  if (x < 28 || x > window.innerWidth - 28) return
+  if (
+    event.target.closest(
+      'input, textarea, select, video, [contenteditable], [role="slider"], [role="tablist"]'
+    )
+  ) {
+    return
+  }
+  for (
+    let el = event.target;
+    el && el !== event.currentTarget;
+    el = el.parentElement
+  ) {
+    if (
+      el.scrollWidth > el.clientWidth &&
+      /auto|scroll/.test(getComputedStyle(el).overflowX)
+    ) {
+      return
+    }
+  }
+  swipe = { x, y, identifier, time: event.timeStamp, tab: tab.value }
+}
+function checkSwipe(event) {
+  if (!swipe) return
+  const touch = event.touches[0]
+  if (
+    event.touches.length !== 1 ||
+    Math.abs(touch.clientY - swipe.y) > Math.max(12, Math.abs(touch.clientX - swipe.x))
+  ) {
+    cancelSwipe()
+  }
+}
+function finishSwipe(event) {
+  const start = swipe
+  cancelSwipe()
+  if (!start || event.defaultPrevented || event.touches.length) return
+  const end = event.changedTouches[0]
+  if (end.identifier !== start.identifier || start.tab !== tab.value) return
+  if (event.timeStamp - start.time > 800) return
+  const dx = end.clientX - start.x
+  const dy = end.clientY - start.y
+  if (Math.abs(dx) < Math.max(56, 1.6 * Math.abs(dy))) return
+  const direction =
+    getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1
+  const index = tabs.value.findIndex((item) => item.id === start.tab)
+  const next = tabs.value[index - Math.sign(dx) * direction]
+  if (index >= 0 && next) router.push(next.to)
+}
 
 const summary = computed(() => {
   if (!library.loaded.value) return ''
