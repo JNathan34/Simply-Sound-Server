@@ -510,6 +510,7 @@ export default {
     slskdQualitySettings: 'slskd quality settings',
   },
   nav: {
+    dj: 'AI DJ',
     friends: 'Friends',
     rooms: 'Rooms',
     main: 'Main',

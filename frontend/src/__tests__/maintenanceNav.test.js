@@ -88,6 +88,7 @@ async function render(component, path) {
       { path: '/', name: 'Home', component: page },
       { path: '/search', name: 'Search', component: page },
       { path: '/library', name: 'Library', component: page },
+      { path: '/dj', name: 'Dj', component: page },
       { path: '/friends', name: 'Friends', component: page },
       { path: '/rooms', name: 'Rooms', component: page },
       { path: '/queue', name: 'Queue', component: page },
@@ -253,12 +254,14 @@ describe('sidebar layout', () => {
     social.account.value = 12
     try {
       const desktop = await render(SideNav, '/')
+      expect(desktop).toContain('href="/dj"')
       expect(desktop).toContain('href="/friends"')
       expect(desktop).toContain('href="/rooms"')
       expect(await render(BottomNav, '/')).toContain('href="/friends"')
     } finally {
       social.account.value = null
     }
+    expect(await render(SideNav, '/')).not.toContain('href="/dj"')
     expect(await render(SideNav, '/')).not.toContain('href="/friends"')
   })
   it('keeps the logo and the bottom block out of the scrolling part', async () => {

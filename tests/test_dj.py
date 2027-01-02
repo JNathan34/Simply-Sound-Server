@@ -117,10 +117,10 @@ def test_device_link_and_isolation(tmp_path, monkeypatch):
         await asyncio.gather(*jobs.tasks.values())
         assert state['connected']
         assert 'code' not in state
-        for other in (b, c):
-            assert await jobs.request(other, status, None) == {}
-            with pytest.raises(HTTPException):
-                await jobs.request(other, mix, None)
+        assert await jobs.request(c, status, None) == {'connected': True}
+        assert await jobs.request(b, status, None) == {}
+        with pytest.raises(HTTPException):
+            await jobs.request(b, mix, None)
         result = await jobs.request(a, mix, None)
         await asyncio.gather(*jobs.tasks.values())
         assert result['songs'] == [dict(index=0)]
@@ -132,7 +132,8 @@ def test_device_link_and_isolation(tmp_path, monkeypatch):
         assert not jobs.tasks
         assert result['songs'] == [dict(index=0)]
         assert await jobs.request(b, status, None) == {}
-        await jobs.request(a, dj.Mix(action='disconnect'), None)
+        assert await jobs.request(c, status, None) == {'connected': True}
+        await jobs.request(c, dj.Mix(action='disconnect'), None)
         assert await jobs.request(a, status, None) == {}
         assert not list(tmp_path.iterdir())
 
@@ -144,7 +145,7 @@ def test_abandoned_login_and_server_capacity(tmp_path, monkeypatch):
     monkeypatch.setattr(dj.shutil, 'which', lambda _: 'test')
     jobs = dj.Jobs()
     phones = [
-        SimpleNamespace(user_id=1, device_id=str(i), kind='device')
+        SimpleNamespace(user_id=i + 1, device_id=str(i), kind='device')
         for i in range(6)
     ]
     connect = dj.Mix(action='connect')
@@ -253,3 +254,15 @@ def test_chat_limits_and_free_text():
         )
     with pytest.raises(ValueError, match='empty reply'):
         dj.validate(cmd, dict(kind='answer', message='', options=[], songs=[]))
+
+
+def test_conflicting_old_logins_need_confirmation(tmp_path, monkeypatch):
+    monkeypatch.setenv('SIMPLY_DJ_HOME', str(tmp_path))
+    store = SimpleNamespace(list_devices=lambda uid: [{'id': 'a'}, {'id': 'b'}])
+    for device in ('a', 'b'):
+        (tmp_path / dj.identity(1, device)).write_text('fixture')
+    other = tmp_path / dj.identity(2, 'b')
+    other.write_text('other')
+    dj.migrate(store, 1)
+    assert not dj.account_file(1).exists()
+    assert list(tmp_path.iterdir()) == [other]

@@ -11,7 +11,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install -r requirements.txt pytest pytest-asyncio
-      - run: python -m pytest -q tests/test_auth.py tests/test_users.py tests/test_auth_cache.py tests/test_auth_offloop.py
+      - run: python -m pytest -q tests/test_dj.py tests/test_auth.py tests/test_users.py tests/test_auth_cache.py tests/test_auth_offloop.py
   server:
     runs-on: ubuntu-latest
     steps:

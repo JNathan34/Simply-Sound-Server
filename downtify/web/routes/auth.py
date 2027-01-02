@@ -125,17 +125,30 @@ def sound_account(
     return listening.command(_store().users.db, app_state.state, uid, cmd)
 
 
+def _dj_listener(request):
+    from dataclasses import replace
+
+    me = _listener(request)
+    if me.kind == 'session':
+        cookie = request.cookies.get(SESSION_COOKIE)
+        if not cookie:
+            raise HTTPException(403)
+        me = replace(me, device_id=dj.identity(me.user_id, 'web/' + cookie))
+    dj.migrate(_store(), me.user_id)
+    return me
+
+
 @router.post('/api/puffdeck/dj/chats')
 def dj_archive(request: Request, response: Response, cmd: dj_chats.Command):
     response.headers['Cache-Control'] = 'private, no-store'
-    return dj_chats.command(_store().users.db, _listener(request), cmd)
+    return dj_chats.command(_store().users.db, _dj_listener(request), cmd)
 
 
 @router.post('/api/puffdeck/dj')
 async def personal_dj(request: Request, response: Response, cmd: dj.Mix):
     response.headers['Cache-Control'] = 'private, no-store'
-    me = _listener(request)
-    if cmd.action in {'chat', 'ask', 'mix'} and me.kind == 'device':
+    me = await asyncio.to_thread(_dj_listener, request)
+    if cmd.action in {'chat', 'ask', 'mix'}:
         cmd._dj_name = await asyncio.to_thread(dj_chats.dj_name, _store().users.db, me.user_id)
     return await dj.jobs.request(me, cmd, app_state.state.play_history)
 

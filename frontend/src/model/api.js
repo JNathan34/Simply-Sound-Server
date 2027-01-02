@@ -1766,6 +1766,8 @@ function editMetadata(trackIds, changes, revisions) {
 }
 
 export default {
+  dj: (action, data = {}) => API.post('/api/puffdeck/dj', { action, ...data }).then(r => r.data),
+  djChats: (accountId, action, data = {}) => API.post('/api/puffdeck/dj/chats', { accountId, action, ...data }).then(r => r.data),
   browserHistory: (accountId, action = 'web_history', items) =>
     API.post('/api/puffdeck/account', {
       action,

@@ -872,11 +872,11 @@ class AuthStore:
                 (_iso(_now()), user_id),
             )
         self.end_user_sessions(user_id, keep_session)
-        if ids:
-            from downtify.auth import dj
+        from downtify.auth import dj
 
-            for device_id in ids:
-                dj.revoke(user_id, device_id)
+        dj.revoke(user_id)
+        for device_id in ids:
+            dj.revoke(user_id, device_id)
         return ids
 
     def revoke_everything(self) -> None:
@@ -887,6 +887,7 @@ class AuthStore:
 
         with self._lock:
             with self._connect() as conn:
+                users = conn.execute('SELECT id FROM users').fetchall()
                 devices = conn.execute('SELECT user_id, id FROM auth_devices WHERE revoked_at IS NULL').fetchall()
                 conn.execute(
                     'UPDATE auth_devices SET revoked_at = ? '
@@ -895,6 +896,8 @@ class AuthStore:
                 )
                 conn.execute('DELETE FROM auth_sessions')
             self.signer.rotate()
+        for user in users:
+            dj.revoke(user['id'])
         for row in devices:
             dj.revoke(row['user_id'], row['id'])
         self._signed_in.clear()

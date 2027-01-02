@@ -8,6 +8,7 @@ const CHARTS_TABS = 'tracks|albums|artists|playlists'
 // Exported for tests; the app uses the router below.
 export const routes = [
   { path: '/', name: 'Home', component: HomeView },
+  { path: '/dj', name: 'Dj', component: () => import('/src/views/DjView.vue') },
   {
     path: '/friends/:peer(\\d+)?',
     name: 'Friends',

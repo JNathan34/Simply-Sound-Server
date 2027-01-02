@@ -2,7 +2,6 @@
 
 import os
 import time
-from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import HTTPException
@@ -96,15 +95,15 @@ def summary(row):
 
 def command(db, me, cmd):
     uid = me.user_id
-    if me.kind != 'device' or uid != cmd.accountId:
+    if me.kind not in ('device', 'session') or not uid or uid != cmd.accountId:
         raise HTTPException(403)
     now = time.time_ns() // 1000000
     with db.connect() as conn:
         if cmd.action == 'start':
             home = os.getenv('SIMPLY_DJ_HOME')
-            key = dj.identity(uid, me.device_id)
+            key = (uid, dj.identity(uid, me.device_id))
             # Presence only. Opening the app must never spawn a Codex worker.
-            linked = bool(home and (Path(home) / key).is_file())
+            linked = bool(home and dj.account_file(uid).is_file())
             state = dj.jobs.states.get(key, {}) if linked else {}
             return dict(
                 connected=linked,

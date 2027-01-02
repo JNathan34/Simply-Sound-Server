@@ -1,4 +1,4 @@
-"""Personal DJ. One isolated Codex sign-in per authenticated phone, no API key fallback."""
+"""Personal DJ. One isolated Codex sign-in per listener account, no API key fallback."""
 
 import asyncio
 import contextlib
@@ -8,6 +8,8 @@ import os
 import shutil
 import tempfile
 import time
+import threading
+import weakref
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
@@ -363,11 +365,15 @@ async def worker(saved):
             yield api, str(work)
             if not auth.is_file() or auth.is_symlink():
                 raise ValueError('Missing Codex login')
-            with tempfile.NamedTemporaryFile(
-                dir=saved.parent, delete=False
-            ) as temp:
-                temp.write(auth.read_bytes())
-            os.replace(temp.name, saved)
+            # A password reset may race the last response from the worker.
+            with _files:
+                if asyncio.current_task() in _revoked:
+                    raise asyncio.CancelledError
+                with tempfile.NamedTemporaryFile(
+                    dir=saved.parent, delete=False
+                ) as temp:
+                    temp.write(auth.read_bytes())
+                os.replace(temp.name, saved)
         finally:
             if proc.returncode is None:
                 proc.kill()
@@ -378,17 +384,46 @@ def identity(uid, device):
     return hashlib.sha256(f'{uid}/{device}'.encode()).hexdigest()
 
 
-def revoke(uid, device):
-    """Also run for device unpairing, password resets and admin revocation."""
-    directory = os.getenv('SIMPLY_DJ_HOME')
-    if not directory:
+_files = threading.Lock()
+_revoked = weakref.WeakSet()
+
+
+def account_file(uid):
+    return Path(os.environ['SIMPLY_DJ_HOME']) / identity(uid, 'account-v2')
+
+
+def migrate(store, uid):
+    """Only adopt a login from an active pairing owned by this listener."""
+    if not os.getenv('SIMPLY_DJ_HOME'):
         return
-    key = identity(uid, device)
-    task = jobs.tasks.get(key)
-    if task and not task.done():
-        task.get_loop().call_soon_threadsafe(task.cancel)
-    with contextlib.suppress(FileNotFoundError):
-        (Path(directory) / key).unlink()
+    saved = account_file(uid)
+    if saved.exists():
+        return
+    with _files:
+        paths = [saved.parent / identity(uid, device['id'])
+                 for device in store.list_devices(uid)]
+        old = [path for path in paths if path.is_file()]
+        if old and not saved.exists():
+            # Conflicting legacy accounts require a fresh, explicit sign-in.
+            if len(old) == 1:
+                os.replace(old[0], saved)
+        for path in old:
+            path.unlink(missing_ok=True)
+
+
+def revoke(uid, device=None):
+    if not os.getenv('SIMPLY_DJ_HOME'):
+        return
+    saved = account_file(uid)
+    with _files:
+        if device:
+            (saved.parent / identity(uid, device)).unlink(missing_ok=True)
+        else:
+            saved.unlink(missing_ok=True)
+        for key, task in list(jobs.tasks.items()):
+            if key[0] == uid and (not device or key[1] == identity(uid, device)):
+                _revoked.add(task)
+                task.get_loop().call_soon_threadsafe(task.cancel)
 
 
 class Jobs:
@@ -450,7 +485,7 @@ class Jobs:
             self.last.pop(key, None)
 
     async def request(self, me, cmd, history):
-        if me.kind != 'device' or not me.device_id or not me.user_id:
+        if me.kind not in ('device', 'session') or not me.device_id or not me.user_id:
             raise HTTPException(403)
         directory = os.getenv('SIMPLY_DJ_HOME')
         if not directory or not shutil.which('codex'):
@@ -458,8 +493,21 @@ class Jobs:
         folder = Path(directory)
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         folder.chmod(0o700)
-        key = identity(me.user_id, me.device_id)
-        saved = folder / key
+        # Serialize token refresh per account, but never share pending codes or results.
+        uid = me.user_id
+        key = (uid, identity(uid, me.device_id))
+        saved = account_file(uid)
+        if cmd.action == 'disconnect':
+            # Remove the credential before yielding to a cancelled worker.
+            saved.unlink(missing_ok=True)
+            for peer in list(self.states):
+                if peer[0] == uid and peer != key:
+                    task = self.tasks.get(peer)
+                    if task:
+                        task.cancel()
+                        await asyncio.gather(task, return_exceptions=True)
+                    self.states.pop(peer, None)
+                    self.last.pop(peer, None)
         active = self.tasks.get(key)
         state = self.states.get(key)
         if cmd.action in {'disconnect', 'cancel'}:
@@ -472,14 +520,11 @@ class Jobs:
             self.tasks.pop(key, None)
             self.states.pop(key, None)
             self.last.pop(key, None)
-            if cmd.action == 'disconnect':
-                saved.unlink(missing_ok=True)
             return dict(connected=saved.is_file())
         if cmd.action == 'status':
-            if state is not None:
+            if active or (state is not None and state.get('connected') == saved.is_file()):
                 return state
-            if not saved.is_file():
-                return {}
+            return dict(connected=True) if saved.is_file() else {}
         if cmd.action == 'connect':
             # A phone may reopen the app after launching the sign-in browser.
             # Retain the same login and never echo an old conversation here.
@@ -489,7 +534,7 @@ class Jobs:
                 )
             if active and state and not state.get('connected'):
                 return state
-        if active:
+        if any(peer[0] == uid for peer in self.tasks):
             raise HTTPException(409, 'DJ request in progress')
         if len(self.tasks) >= 5:
             raise HTTPException(

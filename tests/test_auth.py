@@ -2496,6 +2496,9 @@ def test_dj_requires_linked_device_and_revokes_its_login(client, tmp_path, monke
     assert 'no-store' in retry.headers['cache-control']
     store.revoke_device(device['id'])
     assert not key.exists()
+    assert dj.account_file(1).is_file()
+    store.revoke_user(1)
+    assert not dj.account_file(1).exists()
     assert client.post(endpoint, json=status, headers=headers).status_code == 401
 
 
@@ -2631,7 +2634,18 @@ def test_dj_chats_private_and_resumable(client, tmp_path, monkeypatch):
     assert not send(a, 'start')['connected']
     (tmp_path / dj.identity(uid, a['device']['id'])).write_text('fake')
     assert send(a, 'start')['connected']
+    assert send(other, 'start')['connected']
+    assert not send(b, 'start')['connected']
+    assert _sign_in(client, username='listener1', password=PASSWORD).status_code == 200
+    body = dict(action='start', accountId=uid)
+    assert client.post(url, json=body).json()['connected']
+    endpoint = '/api/puffdeck/dj'
+    monkeypatch.setattr(dj.shutil, 'which', lambda _: 'codex')
+    assert client.post(endpoint, json={'action': 'status'}).json() == {'connected': True}
+    assert client.post(endpoint, json={'action': 'disconnect'}).status_code == 200
     assert not send(other, 'start')['connected']
+    assert not send(a, 'start')['connected']
+    client.cookies.clear()
     assert send(a, 'start')['options']['name'] == 'AI DJ'
     for bad in ('  ', 'a' * 33, 'a\u0000b'):
         send(a, 'options', 422, options=dict(name=bad))

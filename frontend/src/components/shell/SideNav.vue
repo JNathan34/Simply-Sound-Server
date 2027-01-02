@@ -520,6 +520,7 @@ const items = [
     label: 'nav.library',
     match: ['Album', 'Artist', 'Playlist'],
   },
+  { name: 'Dj', icon: 'sparkle', label: 'nav.dj', personal: true },
   { name: 'Friends', icon: 'users', label: 'nav.friends', personal: true },
   { name: 'Rooms', icon: 'room', label: 'nav.rooms', personal: true },
   {
