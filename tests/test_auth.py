@@ -2582,7 +2582,30 @@ def test_dj_chats_private_and_resumable(client, tmp_path, monkeypatch):
     (tmp_path / dj.identity(uid, a['device']['id'])).write_text('fake')
     assert send(a, 'start')['connected']
     assert not send(other, 'start')['connected']
+    assert send(a, 'start')['options']['name'] == 'AI DJ'
+    for bad in ('  ', 'a' * 33, 'a\u0000b'):
+        send(a, 'options', 422, options=dict(name=bad))
+    send(a, 'options', options=dict(name='  DJ   Nova  '))
     send(a, 'options', options=dict(personal=False, likes=False))
+    assert send(other, 'start')['options']['name'] == 'DJ Nova'
+    assert send(b, 'start')['options']['name'] == 'AI DJ'
+
+    async def inspect_prompt(me, cmd, history):
+        return {'prompt': dj.prompt(cmd, None, me.user_id)}
+
+    monkeypatch.setattr(dj.jobs, 'request', inspect_prompt)
+    for login, expected in ((other, 'DJ Nova'), (b, 'AI DJ')):
+        result = client.post('/api/puffdeck/dj',
+            headers={'Authorization': 'Bearer ' + login['token']},
+            json=dict(action='chat', personal=False, djName='Spoof', _dj_name='Spoof',
+                      turns=[dict(role='listener', text='What is your name?')]))
+        assert result.status_code == 200
+        prompt = result.json()['prompt']
+        assert '"djName": "' + expected + '"' in prompt
+        assert 'Spoof' not in prompt
+    send(a, 'options', options=dict(name='AI DJ', personal=False))
+    assert send(other, 'start')['options']['name'] == 'AI DJ'
+
     assert not send(other, 'start')['options']['personal']
     assert send(b, 'start')['options']['personal']
     key = 'a' * 36

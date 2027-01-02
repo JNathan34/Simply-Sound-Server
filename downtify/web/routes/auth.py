@@ -134,7 +134,10 @@ def dj_archive(request: Request, response: Response, cmd: dj_chats.Command):
 @router.post('/api/puffdeck/dj')
 async def personal_dj(request: Request, response: Response, cmd: dj.Mix):
     response.headers['Cache-Control'] = 'private, no-store'
-    return await dj.jobs.request(_listener(request), cmd, app_state.state.play_history)
+    me = _listener(request)
+    if cmd.action in {'chat', 'ask', 'mix'} and me.kind == 'device':
+        cmd._dj_name = await asyncio.to_thread(dj_chats.dj_name, _store().users.db, me.user_id)
+    return await dj.jobs.request(me, cmd, app_state.state.play_history)
 
 
 @router.post('/api/puffdeck')

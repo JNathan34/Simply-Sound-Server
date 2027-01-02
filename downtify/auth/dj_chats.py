@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from downtify.auth import dj
 
@@ -21,6 +21,27 @@ class Options(Record):
     personal: bool = True
     likes: bool = True
     suggestions: bool = True
+    name: str = Field(default='AI DJ', max_length=32)
+
+    @field_validator('name')
+    @classmethod
+    def display_name(cls, value):
+        name = ' '.join(value.split())
+        if not name or not name.isprintable():
+            raise ValueError('Use a visible DJ name')
+        return name
+
+
+def _options(conn, uid):
+    row = conn.execute(
+        "SELECT body FROM sound_dj WHERE owner=? AND id=''", (uid,)
+    ).fetchone()
+    return Options.model_validate_json(row[0]) if row else Options()
+
+
+def dj_name(db, uid):
+    with db.connect() as conn:
+        return _options(conn, uid).name
 
 
 class Pick(Record):
@@ -80,9 +101,6 @@ def command(db, me, cmd):
     now = time.time_ns() // 1000000
     with db.connect() as conn:
         if cmd.action == 'start':
-            row = conn.execute(
-                "SELECT body FROM sound_dj WHERE owner=? AND id=''", (uid,)
-            ).fetchone()
             home = os.getenv('SIMPLY_DJ_HOME')
             key = dj.identity(uid, me.device_id)
             # Presence only. Opening the app must never spawn a Codex worker.
@@ -91,16 +109,18 @@ def command(db, me, cmd):
             return dict(
                 connected=linked,
                 email=state.get('email', ''),
-                options=Options.model_validate_json(row[0])
-                if row
-                else Options(),
+                options=_options(conn, uid),
             )
         if cmd.action == 'options' and cmd.options is not None:
+            options = cmd.options
+            # Older phones send all three switches, but no display name.
+            if 'name' not in options.model_fields_set:
+                options = options.model_copy(update={'name': _options(conn, uid).name})
             conn.execute(
                 """INSERT INTO sound_dj (owner,id,title,body,revision,changed)
                    VALUES (?,'','',?,1,?) ON CONFLICT (owner,id) DO UPDATE
                    SET body=excluded.body, changed=excluded.changed""",
-                (uid, cmd.options.model_dump_json(), now),
+                (uid, options.model_dump_json(), now),
             )
             return {}
         if cmd.action == 'list':
